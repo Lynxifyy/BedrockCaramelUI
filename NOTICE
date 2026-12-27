@@ -1,0 +1,24 @@
+CaramelUI
+Copyright (c) 2026 Lynxifyy
+Licensed under the MIT License (see LICENSE).
+
+Third-party material
+--------------------
+
+src/font.js embeds the "font8x8_basic" 8x8 bitmap font.
+
+    Author: Daniel Hepper <daniel@hepper.net>
+    Licence: Public Domain
+    Based on font8x8.h by Marcel Sondaar / International Business Machines
+    (public domain VGA fonts).
+    Source: https://github.com/dhepper/font8x8
+
+The glyph table is reproduced verbatim as a base64 blob and expanded into a GL
+alpha atlas at run time; only the encoding changed.
+
+Offsets
+-------
+
+offsets/mcpe-26.60.4.json contains addresses and byte signatures derived from a
+copy of libminecraftpe.so for analysis. No Mojang code or assets are included in
+this repository.

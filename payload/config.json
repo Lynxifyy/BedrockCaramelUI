@@ -1,0 +1,47 @@
+{
+  "enabled": true,
+  "debug": true,
+  "minFixedBytes": 8,
+  "theme": {
+    "speed": 0.12,
+    "saturation": 0.85,
+    "alpha": 0.94
+  },
+  "menu": {
+    "title": {
+      "centerX": 0.5,
+      "centerY": 0.245,
+      "width": 0.44,
+      "height": 0.105,
+      "text": "CARAMEL UI",
+      "pixelSize": 0.058
+    },
+    "buttons": {
+      "centerX": 0.5,
+      "width": 0.232,
+      "height": 0.086,
+      "top": 0.664,
+      "gap": 0.017,
+      "labels": ["PLAY", "SETTINGS", "REALMS", "MARKETPLACE"],
+      "pixelSize": 0.03
+    },
+    "footer": {
+      "centerX": 0.5,
+      "text": "RGB",
+      "pixelSize": 0.006
+    },
+    "stripe": {
+      "height": 0.006
+    }
+  },
+  "badge": {
+    "show": true
+  },
+  "detect": {
+    "override": "auto",
+    "menuRoutes": ["play", "main_menu", "mainmenu", "menu", "title", "start"],
+    "routeTtlMs": 1500,
+    "frameTtlMs": 400,
+    "fallbackToUiFrame": false
+  }
+}
