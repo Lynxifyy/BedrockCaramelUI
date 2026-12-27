@@ -96,6 +96,10 @@ directory instead of calling `System.loadLibrary`. Two things matter there:
   Logging now goes through `dlsym("__android_log_print")`, `libcaramelui.so`
   depends on `libc.so` + `libdl.so` only, and CI rejects any other import
   (`-Wl,--no-undefined` plus a `readelf` check, so it cannot come back).
+* the loader looks for the gadget in this order: `$CARAMELUI_GADGET`, then
+  `libgadget.so` next to itself, then the bare name through the dynamic linker
+  (which covers the patched-APK `lib/<abi>/` case). If none exists it logs
+  `E/CaramelUI: no gadget found` and the game keeps running unmodified.
 
 ## 3. Emulator with `LD_PRELOAD` (development)
 

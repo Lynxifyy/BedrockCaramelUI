@@ -114,41 +114,49 @@ static int own_directory(char *out, size_t size) {
   return 0;
 }
 
-static int gadget_path(char *out, size_t size) {
-  const char *override = getenv("CARAMELUI_GADGET");
-  if (override != NULL && override[0] != '\0') {
-    if (snprintf(out, size, "%s", override) >= (int)size) {
-      return -1;
-    }
-    return 0;
-  }
-  char directory[PATH_MAX];
-  if (own_directory(directory, sizeof(directory)) != 0) {
-    return -1;
-  }
-  if (snprintf(out, size, "%slibgadget.so", directory) >= (int)size) {
-    return -1;
-  }
-  return 0;
-}
+#define GADGET_NAME "libgadget.so"
 
+/*
+ * Tried in order: $CARAMELUI_GADGET, the gadget next to this library (the usual
+ * case — launchers copy the mod folder), then the bare name so the dynamic linker
+ * can find it in the app's own lib directory (the patched-APK case).
+ */
 static void *ensure_gadget(void) {
   if (g_gadget != NULL) {
     return g_gadget;
   }
-  char path[PATH_MAX];
-  if (gadget_path(path, sizeof(path)) != 0) {
-    LOGE("cannot locate my own directory; set CARAMELUI_GADGET to the gadget path");
-    return NULL;
+
+  char beside[PATH_MAX];
+  int have_beside = 0;
+  char directory[PATH_MAX];
+  if (own_directory(directory, sizeof(directory)) == 0 &&
+      snprintf(beside, sizeof(beside), "%s" GADGET_NAME, directory) < (int)sizeof(beside)) {
+    have_beside = 1;
   }
-  g_gadget = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
-  if (g_gadget == NULL) {
-    LOGE("dlopen(%s) failed: %s", path, dlerror());
-    LOGE("the gadget must sit next to this library, as libgadget.so");
-    return NULL;
+
+  const char *candidates[3];
+  int candidate_count = 0;
+  const char *override = getenv("CARAMELUI_GADGET");
+  if (override != NULL && override[0] != '\0') {
+    candidates[candidate_count++] = override;
   }
-  LOGI("loaded %s", path);
-  return g_gadget;
+  if (have_beside) {
+    candidates[candidate_count++] = beside;
+  }
+  candidates[candidate_count++] = GADGET_NAME;
+
+  for (int index = 0; index < candidate_count; index++) {
+    const char *candidate = candidates[index];
+    g_gadget = dlopen(candidate, RTLD_NOW | RTLD_GLOBAL);
+    if (g_gadget != NULL) {
+      LOGI("loaded %s", candidate);
+      return g_gadget;
+    }
+    LOGE("dlopen(%s) failed: %s", candidate, dlerror());
+  }
+
+  LOGE("no gadget found: put " GADGET_NAME " next to this library, or set CARAMELUI_GADGET");
+  return NULL;
 }
 
 __attribute__((constructor)) static void caramelui_constructor(void) {
