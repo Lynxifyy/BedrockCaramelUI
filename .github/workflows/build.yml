@@ -119,6 +119,22 @@ jobs:
           readelf -d "$dir/libcaramelui.so" | grep -E 'NEEDED|SONAME'
           readelf -sW "$dir/libcaramelui.so" | grep -qw JNI_OnLoad
           readelf -h "$dir/libgadget.so" | grep -E 'Class:|Machine:'
+          # Launchers dlopen this from a private directory in a namespace that may
+          # not expose every library, so keep the dependency list to what every app
+          # has. A lazy __android_log_print import already broke a real mod loader.
+          needed=$(readelf -d "$dir/libcaramelui.so" |
+            sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | sort | tr '\n' ' ')
+          echo "NEEDED: $needed"
+          for lib in $needed; do
+            case "$lib" in
+              libc.so|libdl.so|libm.so) ;;
+              *) echo "unexpected dependency on the loader: $lib"; exit 1 ;;
+            esac
+          done
+          readelf -sW "$dir/libcaramelui.so" | awk '$7 == "UND" {print $8}' | sort -u
+          if readelf -sW "$dir/libcaramelui.so" | awk '$7 == "UND" {print $8}' | grep -q '^__android_log'; then
+            echo "libcaramelui.so imports a liblog symbol"; exit 1
+          fi
           case "${{ matrix.abi }}" in
             arm64-v8a) readelf -h "$dir/libgadget.so" | grep -q AArch64 ;;
             armeabi-v7a) readelf -h "$dir/libgadget.so" | grep -q 'ARM' ;;

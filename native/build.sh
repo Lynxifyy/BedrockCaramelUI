@@ -52,9 +52,11 @@ for abi in $ABIS; do
   mkdir -p "$OUT/$abi"
   # max-page-size=16384: Android 15 devices may use 16 KB pages, and Play
   # requires native libraries to be aligned for them.
+  # no-undefined: a symbol we forgot to link (liblog, for instance) must fail the
+  # build here instead of failing to load on a user's device.
   "$HOST/$CC" -std=c11 -Wall -Wextra -Werror -O2 -fPIC -shared \
     -fvisibility=hidden -fno-exceptions -fno-unwind-tables \
-    -Wl,-z,max-page-size=16384 -Wl,-soname,libcaramelui.so \
+    -Wl,-z,max-page-size=16384 -Wl,-soname,libcaramelui.so -Wl,--no-undefined \
     -o "$OUT/$abi/libcaramelui.so" "$ROOT/native/caramelui_loader.c" -ldl
   echo "built $OUT/$abi/libcaramelui.so ($abi, API $API)"
 done

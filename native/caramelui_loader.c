@@ -15,8 +15,15 @@
  * The gadget reads libgadget.config.so next to itself, which points at
  * libgadget.script.so — also next to it.
  *
- * Override the gadget path with the CARAMELUI_GADGET environment variable (useful
- * when the gadget lives outside the app's lib directory) and watch logcat:
+ * Logging is resolved at run time with dlsym(RTLD_DEFAULT, "__android_log_print")
+ * instead of being linked from liblog: native mod loaders dlopen this library from
+ * a private directory, in a namespace that does not always expose liblog, and a
+ * lazy __android_log_print import then fails the whole load with "cannot locate
+ * symbol __android_log_print". A loader that cannot be loaded cannot report
+ * anything, so the only hard dependencies here are libc and libdl.
+ *
+ * Override the gadget path with the CARAMELUI_GADGET environment variable and watch
+ * logcat:
  *
  *   adb logcat -s CaramelUI:* frida:*
  */
@@ -24,25 +31,69 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <limits.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
-#ifdef __ANDROID__
-#include <android/log.h>
-#define LOG_TAG "CaramelUI"
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
-#else
-#define LOGI(...) do { fputs("I/CaramelUI: ", stderr); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } while (0)
-#define LOGE(...) do { fputs("E/CaramelUI: ", stderr); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } while (0)
-#endif
+#define CARAMEL_TAG "CaramelUI"
+/* Values from <android/log.h>; spelled out so no liblog symbol is referenced. */
+#define CARAMEL_LOG_INFO 4
+#define CARAMEL_LOG_ERROR 6
 
 #ifndef JNI_VERSION_1_6
 #define JNI_VERSION_1_6 0x00010006
 #endif
 
+typedef int (*log_print_fn)(int priority, const char *tag, const char *format, ...);
+typedef int (*log_write_fn)(int priority, const char *tag, const char *text);
+
 static void *g_gadget = NULL;
+
+static void log_line(int priority, const char *format, ...) {
+  char message[512];
+  va_list args;
+  va_start(args, format);
+  vsnprintf(message, sizeof(message), format, args);
+  va_end(args);
+
+  const char *prefix = priority == CARAMEL_LOG_ERROR ? "E/" CARAMEL_TAG ": " : "I/" CARAMEL_TAG ": ";
+
+#ifdef __ANDROID__
+  static log_print_fn log_print = NULL;
+  static log_write_fn log_write = NULL;
+  static int resolved = 0;
+  if (!resolved) {
+    log_print = (log_print_fn)dlsym(RTLD_DEFAULT, "__android_log_print");
+    if (log_print == NULL) {
+      log_write = (log_write_fn)dlsym(RTLD_DEFAULT, "__android_log_write");
+    }
+    resolved = 1;
+  }
+  if (log_print != NULL) {
+    log_print(priority, CARAMEL_TAG, "%s", message);
+    return;
+  }
+  if (log_write != NULL) {
+    log_write(priority, CARAMEL_TAG, message);
+    return;
+  }
+#endif
+
+  if (write(2, prefix, strlen(prefix)) < 0) {
+    return;
+  }
+  if (write(2, message, strlen(message)) < 0) {
+    return;
+  }
+  if (write(2, "\n", 1) < 0) {
+    return;
+  }
+}
+
+#define LOGI(...) log_line(CARAMEL_LOG_INFO, __VA_ARGS__)
+#define LOGE(...) log_line(CARAMEL_LOG_ERROR, __VA_ARGS__)
 
 /* Directory of this library, with a trailing slash. */
 static int own_directory(char *out, size_t size) {
