@@ -67,7 +67,10 @@ abi_to_frida_arch() {
 
 node "$ROOT/tools/build.js"
 mkdir -p "$OUT"
-cp "$ROOT/dist/caramelui.js" "$OUT/caramelui.js"
+# `--out dist` is the default, so the payload can already be in place.
+if [ ! -f "$OUT/caramelui.js" ] || ! cmp -s "$ROOT/dist/caramelui.js" "$OUT/caramelui.js"; then
+  cp "$ROOT/dist/caramelui.js" "$OUT/caramelui.js"
+fi
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
