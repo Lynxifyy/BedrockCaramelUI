@@ -1,0 +1,66 @@
+CaramelUI — gadget package
+==========================
+
+This folder is one ABI of the CaramelUI mod, ready to drop into an APK's
+lib/<abi>/ directory.
+
+Files
+-----
+
+  libcaramelui.so         native loader: dlopens the gadget next to itself.
+                          This is the only library you have to load from Java.
+  libgadget.so            the official Frida gadget (frida-gadget), renamed.
+  libgadget.config.so     gadget config: run libgadget.script.so on start.
+  libgadget.script.so     the CaramelUI payload (JavaScript, .so name so it can
+                          live in lib/).
+  caramelui.js            the same payload, for `frida -U -f ... -l caramelui.js`.
+  SHA256SUMS              hashes of the files above.
+
+Install (no root)
+-----------------
+
+  apktool d -f -o work minecraft.apk
+  cp libcaramelui.so libgadget.so libgadget.config.so libgadget.script.so \
+     work/lib/<abi>/
+
+Then add one call to the app so the loader runs. In
+work/smali*/com/mojang/minecraftpe/MainActivity.smali, inside onCreate (or in
+<clinit>, before any native call):
+
+  const-string v0, "caramelui"
+  invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+
+Rebuild, align, sign, install:
+
+  apktool b -o patched.apk work
+  zipalign -f 4 patched.apk aligned.apk
+  apksigner sign --ks my-release.jks --out minecraft-caramelui.apk aligned.apk
+  adb install -r minecraft-caramelui.apk
+
+Keep android:extractNativeLibs="true" in the manifest, otherwise the files stay
+compressed inside the APK and the gadget cannot read its config.
+
+If the config is not found, point the gadget at the script with an absolute path
+in libgadget.config.so ("path": "/data/app/.../lib/<abi>/libgadget.script.so"),
+or set CARAMELUI_GADGET to the gadget's absolute path when the loader cannot
+locate it next to itself.
+
+Verifying it loaded
+-------------------
+
+  adb logcat -s CaramelUI:* frida:*
+
+  I/CaramelUI: loaded /data/app/.../lib/arm64-v8a/libgadget.so
+  ... frida: CaramelUI 26.60.4 hooks installed
+
+In the game, the corner badge ("RGB - route") proves the overlay is drawing. If
+the badge is there but the menu is not skinned, the route did not match: run
+caramel.routes() and add the string to detect.menuRoutes, or caramel.override('on').
+
+Notes
+-----
+
+* Signature change means uninstalling the original app, which deletes worlds.
+  Back up Android/data/com.mojang.minecraftpe first.
+* Keep the frida CLI/frida-server and the gadget on the same version line.
+* Use it on your own copy of the game. Nothing here ships Mojang code.

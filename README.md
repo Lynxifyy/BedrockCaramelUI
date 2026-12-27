@@ -18,7 +18,8 @@ GL — no device needed. `docs/preview-badge.png` is the corner badge.*
 | | |
 | --- | --- |
 | Offsets | verified against the real `libminecraftpe.so` (390/394 slot signatures match, 4 slots have none) |
-| Payload | 69 automated tests, including the whole bundle running against a simulated Frida runtime and a GL recorder |
+| Payload | 70 automated tests, including the whole bundle running against a simulated Frida runtime and a GL recorder |
+| Builds | `build.yml` compiles `libcaramelui.so` (NDK) and packages the Frida gadget into one zip per ABI |
 | On device | **not yet run on hardware** — everything above is off-device evidence; see [Known limits](#known-limits) |
 
 ## What it actually changes
@@ -80,10 +81,29 @@ drops you into a REPL where the [`caramel` RPC](#console) is available.
 
 ### No root: patched APK
 
-`tools/fetch_gadget.sh` packages the payload as a Frida gadget; the three files it
-writes go into `lib/arm64-v8a/` and something has to call
-`System.loadLibrary("gadget")`. The exact steps (apktool, smali patch, re-sign) are
-in [docs/INSTALL.md](docs/INSTALL.md#no-root-patched-apk).
+CI builds one zip per ABI (`caramelui-arm64-v8a.zip`, `-armeabi-v7a`, `-x86_64`)
+from `build.yml` → Artifacts, or from a `v*` tag's release. Each zip holds:
+
+| file | what |
+| --- | --- |
+| `libcaramelui.so` | native loader built with the NDK — dlopens the gadget next to itself |
+| `libgadget.so` | the official Frida gadget |
+| `libgadget.config.so` | gadget config: run `libgadget.script.so` |
+| `libgadget.script.so` | the bundled payload |
+| `caramelui.js` | the same payload for `frida -l` |
+
+Drop the four `.so` files into `lib/<abi>/` of a repacked APK and add a single line
+to `MainActivity` — `System.loadLibrary("caramelui")`. No absolute paths, no smali
+surgery around the gadget itself. Steps and the signing caveats are in
+[docs/INSTALL.md](docs/INSTALL.md#no-root-patched-apk).
+
+Build them yourself:
+
+```sh
+sh native/build.sh "$ANDROID_NDK_HOME" dist   # libcaramelui.so per ABI
+sh tools/fetch_gadget.sh --abi arm64-v8a      # libgadget*.so into dist/arm64-v8a/
+sh native/test_loader.sh                     # host test: the shim really loads a gadget
+```
 
 ## Use
 
@@ -147,7 +167,7 @@ Provenance, the RTTI/RELA method and how to re-derive everything for a new versi
 ```sh
 node tools/build.js            # bundle src/ -> dist/caramelui.js
 node tools/build.js --check    # fail when dist/ is stale (CI gate)
-npm test                       # 69 tests, no dependencies
+npm test                       # 70 tests, no dependencies
 node tools/preview.js          # render docs/preview-1280x720.png without a device
 python3 tools/verify_offsets.py --library libminecraftpe.so
 ```
@@ -162,7 +182,9 @@ python3 tools/verify_offsets.py --library libminecraftpe.so
 | `src/detect.js` | "is the menu on screen" state machine |
 | `src/sig.js` | byte-signature parsing and matching |
 | `tests/` | unit tests plus `fakedevice.js`, a Frida runtime simulation that runs the real bundle |
+| `native/` | `libcaramelui.so`: a two-function gadget loader, its NDK build script and a host test |
 | `tools/` | bundler, CPU preview renderer, offset verifier, gadget packager |
+| `.github/workflows/` | `ci.yml` (tests), `build.yml` (the `.so` build and release) |
 
 ## Console
 
