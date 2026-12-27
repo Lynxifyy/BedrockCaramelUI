@@ -1,1 +1,199 @@
-# BedrockCaramelUI
+# CaramelUI
+
+An RGB skin for the Minecraft Bedrock main menu, built from the 26.60 offsets in
+[Lynxifyy/Bedrock-Offsets](https://github.com/Lynxifyy/Bedrock-Offsets) and drawn
+into the game's own GL context with Frida.
+
+The target is the title screen: the logo band and the four vanilla buttons
+(**Play / Settings / Realms / Marketplace**). CaramelUI paints a rainbow banner
+over the logo, opaque RGB panels over the four buttons, an animated colour stripe
+and a live badge, aligned to the shipped layout so taps still land on the real
+controls.
+
+![The CaramelUI main menu](docs/preview-1280x720.png)
+
+*Rendered by `tools/preview.js` from the same `buildFrame()` the payload feeds to
+GL — no device needed. `docs/preview-badge.png` is the corner badge.*
+
+| | |
+| --- | --- |
+| Offsets | verified against the real `libminecraftpe.so` (390/394 slot signatures match, 4 slots have none) |
+| Payload | 69 automated tests, including the whole bundle running against a simulated Frida runtime and a GL recorder |
+| On device | **not yet run on hardware** — everything above is off-device evidence; see [Known limits](#known-limits) |
+
+## What it actually changes
+
+* The menu **looks** like CaramelUI: gradient panels, a hue per button, a rainbow
+  title, an animated stripe and an RGB footer, all clocked off the frame time.
+* The menus **behave** as before: CaramelUI draws *over* the vanilla widgets and
+  never consumes input, so a tap on the CaramelUI "Play" panel is a tap on the
+  real Play button underneath.
+* Nothing in `libminecraftpe.so` is patched. Three functions are hooked, and each
+  one is checked against the byte signature recorded in the offset pack before the
+  hook is attached. A different Minecraft build is refused with a log line
+  instead of being hooked and crashing.
+
+What it does **not** do (yet): invent new widgets, replace OreUI routes, or change
+how the menus work. That is [the roadmap](docs/ROADMAP.md).
+
+## How it works
+
+```
+libEGL          eglSwapBuffers ─────────────┐  (a live GL context, once per frame)
+                                            │
+libminecraftpe  DefaultUIRendererCompositorStage::render ──> "the UI drew this frame"
+                OreUI::View::OnReadyForBindings ──────────> "route: oreui:play"
+                                            │
+                        ┌───────────────────▼───────────────────┐
+                        │ detector: is the main menu on screen? │
+                        └───────────────────┬───────────────────┘
+                                            │ yes
+                                GLES2: two draw calls
+                                solids (panels, stripe, accents)
+                                glyphs (8x8 bitmap font atlas)
+```
+
+* **`eglSwapBuffers`** is the safest place to draw: the calling thread owns the
+  game's EGL context and it runs once per presented frame, so no knowledge of the
+  game's renderer is needed.
+* **`DefaultUIRendererCompositorStage::render`** (slot 6, `0xac18738`) tells the
+  detector that the interface was rendered this frame.
+* **`OreUI::View::OnReadyForBindings`** (slot 26, `0x9f3d224`) — the view object is
+  scanned for readable ASCII strings; one containing `play`, `main_menu`, `menu`,
+  `title` or `start` marks the main menu and is shown in the badge.
+
+## Install
+
+### Rooted device or emulator (recommended)
+
+```sh
+git clone https://github.com/Lynxifyy/BedrockCaramelUI
+cd BedrockCaramelUI
+node tools/build.js                      # -> dist/caramelui.js
+adb push dist/caramelui.js /data/local/tmp/caramelui.js
+adb shell "su -c '/data/local/tmp/frida-server &'"
+frida -U -f com.mojang.minecraftpe -l /data/local/tmp/caramelui.js
+```
+
+`frida -U -f` spawns Minecraft, loads the script before the engine starts, and
+drops you into a REPL where the [`caramel` RPC](#console) is available.
+
+### No root: patched APK
+
+`tools/fetch_gadget.sh` packages the payload as a Frida gadget; the three files it
+writes go into `lib/arm64-v8a/` and something has to call
+`System.loadLibrary("gadget")`. The exact steps (apktool, smali patch, re-sign) are
+in [docs/INSTALL.md](docs/INSTALL.md#no-root-patched-apk).
+
+## Use
+
+The skin switches itself on when the main menu route is detected. If it does not
+appear, the corner badge still proves the overlay is alive and shows the route
+string that was learned:
+
+```js
+caramel.override('on')     // force the skin on
+caramel.state()            // { menu, route, overlay, stats, broken, ... }
+caramel.routes()           // every string learned from OreUI views
+caramel.setTheme({ speed: 0.35, saturation: 1, alpha: 0.85 })
+caramel.override('auto')   // back to route detection
+caramel.unload()           // detach every hook
+```
+
+Then add whatever route your build uses to `detect.menuRoutes` in
+`payload/config.json` and rebuild.
+
+### Configuration
+
+`payload/config.json` is compiled into the bundle, so it is also where the text and
+geometry live. Coordinates are fractions of the viewport, taken from a 1280x720
+capture of 26.60:
+
+| key | meaning |
+| --- | --- |
+| `enabled` | master switch |
+| `debug` | log hooks, GL bindings and routes |
+| `theme.speed` / `theme.saturation` / `theme.alpha` | how fast the hues travel, how loud they are, how opaque the panels are |
+| `menu.title` | banner text, centre, size |
+| `menu.buttons.labels` | the labels, in order |
+| `menu.buttons.top` / `width` / `height` / `gap` | the stack of panels (auto-lifts when it would leave the screen) |
+| `menu.footer` | the RGB badge under the buttons |
+| `badge.show` | the corner badge (proof of life and the learned route) |
+| `detect.menuRoutes` | route substrings that mean "main menu" |
+| `detect.fallbackToUiFrame` | draw whenever the UI stage rendered (also in game — off by default) |
+| `minFixedBytes` | how many fixed bytes a signature must pin before it is trusted |
+
+## Offsets
+
+`offsets/mcpe-26.60.4.json` holds the RTTI-verified entries the payload uses, cut
+from the 2,005-class UI pack: vtables, `type_info`, bases and every virtual slot
+with its address, ABI shape and byte signature.
+
+Verify them against your own copy of the library — this is the same check the
+payload runs at hook time:
+
+```sh
+python3 tools/verify_offsets.py --library lib/arm64-v8a/libminecraftpe.so
+# sha256  : 86311ef1…  (matches the pack)
+# slots   : 394 checked, 390 signatures matched
+# result  : pack verified against this library
+```
+
+Provenance, the RTTI/RELA method and how to re-derive everything for a new version:
+[docs/OFFSETS.md](docs/OFFSETS.md).
+
+## Development
+
+```sh
+node tools/build.js            # bundle src/ -> dist/caramelui.js
+node tools/build.js --check    # fail when dist/ is stale (CI gate)
+npm test                       # 69 tests, no dependencies
+node tools/preview.js          # render docs/preview-1280x720.png without a device
+python3 tools/verify_offsets.py --library libminecraftpe.so
+```
+
+| path | what |
+| --- | --- |
+| `src/main.js` | Frida wiring: module discovery, signature checks, the three hooks, RPC |
+| `src/gles.js` | GLES2 renderer: one program, one font atlas, two draw calls per frame |
+| `src/layout.js` | menu geometry as viewport fractions |
+| `src/rgb.js` | hue wheel, gradients, panel sheen |
+| `src/font.js` | embedded 8x8 bitmap font (public domain) and its atlas |
+| `src/detect.js` | "is the menu on screen" state machine |
+| `src/sig.js` | byte-signature parsing and matching |
+| `tests/` | unit tests plus `fakedevice.js`, a Frida runtime simulation that runs the real bundle |
+| `tools/` | bundler, CPU preview renderer, offset verifier, gadget packager |
+
+## Console
+
+The script exposes `rpc.exports`, which `frida`'s REPL wraps as `caramel`:
+
+| call | does |
+| --- | --- |
+| `caramel.state()` | game version, GL library, overlay readiness, detector state, frame counters, last error |
+| `caramel.routes()` | every string learned from `OreUI::View` objects |
+| `caramel.override('on' \| 'off' \| 'auto')` | force the skin or return to detection |
+| `caramel.setTheme({...})` | live-tune speed, saturation, alpha |
+| `caramel.unload()` | detach every hook |
+
+## Known limits
+
+* **Not yet on hardware.** The offsets are verified and the payload is exercised
+  end to end against a simulated Frida runtime, but the images in this README come
+  from the CPU preview, not from a phone. Treat the first run as a smoke test: if
+  the badge appears, the pipeline works.
+* **Draws over, does not reimplement.** Panels are placed from measured fractions
+  of the shipped layout, so on an unusual aspect ratio or GUI scale they can sit a
+  few pixels off the vanilla buttons. `menu.buttons.*` is the knob.
+* **Visual only.** No new behaviour, no new buttons, no OreUI route of its own.
+* **GL state.** The overlay sets viewport/blend/attrib state and restores program,
+  texture and blend afterwards; bgfx rebinds its own state per draw call, but a
+  driver that caches state aggressively could show artefacts.
+* **One build.** `1.26.60.04` (arm64-v8a) only. Another version needs a new pack;
+  the payload refuses to hook rather than guess.
+* **Use it on your own copy of the game.** Nothing here ships Mojang code.
+
+## Licence
+
+MIT for the code — see [LICENSE](LICENSE). The 8x8 font is Daniel Hepper's
+public-domain `font8x8_basic` — see [NOTICE](NOTICE).
