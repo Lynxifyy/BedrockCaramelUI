@@ -28,41 +28,47 @@ frida -U com.mojang.minecraftpe -l dist/caramelui.js
 
 ## 2. No root: patched APK
 
-`tools/fetch_gadget.sh` downloads the official Frida gadget and writes three files:
+`build.yml` produces one zip per ABI — grab it from the workflow artifacts or from
+a `v*` release:
 
 | file | what it is |
 | --- | --- |
-| `dist/libgadget.so` | `libfrida-gadget.so` renamed — the gadget itself |
-| `dist/libgadget.config.so` | JSON config: load `libgadget.script.so` as the script |
-| `dist/libgadget.script.so` | the built payload, with a `.so` name so it can live in `lib/` |
+| `libcaramelui.so` | native loader (`native/build.sh`, NDK): dlopens the gadget next to itself |
+| `libgadget.so` | official `frida-gadget` for that ABI |
+| `libgadget.config.so` | JSON config: run `libgadget.script.so` on start |
+| `libgadget.script.so` | the built payload, `.so` name so it can live in `lib/` |
+| `caramelui.js` | the same payload, for `frida -l` |
+| `INSTALL.txt` | the same instructions, shipped inside the zip |
 
-The APK has to (a) contain those three files in `lib/arm64-v8a/` and (b) call
-`System.loadLibrary("gadget")` early, before the game starts its engine.
+The APK has to (a) contain those files in `lib/<abi>/` and (b) call
+`System.loadLibrary("caramelui")` early, before the engine starts. One line, no
+paths, no gadget plumbing:
 
 ```sh
 # 1. unpack
 apktool d -f -o work minecraft-26-60.apk
 
-# 2. drop the gadget in
-cp dist/libgadget.so dist/libgadget.config.so dist/libgadget.script.so work/lib/arm64-v8a/
+# 2. drop the loader and the gadget in
+cp libcaramelui.so libgadget.so libgadget.config.so libgadget.script.so \
+   work/lib/arm64-v8a/
 
-# 3. load it: add System.loadLibrary("gadget") to the application class
-#    (work/smali*/com/mojang/minecraftpe/MainActivity.smali, in <clinit> or the
+# 3. load it: one call in the application class
+#    (work/smali*/com/mojang/minecraftpe/MainActivity.smali, in <clinit> or as the
 #    first statement of onCreate, before any native call). Example smali:
 #
-#      const-string v0, "gadget"
+#      const-string v0, "caramelui"
 #      invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
 
-# 4. point the config at the absolute path if the relative one is not found:
-#    "path": "/data/app/…/lib/arm64-v8a/libgadget.script.so" — relative resolves
-#    next to the gadget on most installs.
-
-# 5. rebuild and sign with your own key
+# 4. rebuild and sign with your own key
 apktool b -o patched.apk work
 zipalign -f 4 patched.apk aligned.apk
 apksigner sign --ks my-release.jks --out minecraft-caramelui.apk aligned.apk
 adb install -r minecraft-caramelui.apk
 ```
+
+If `libgadget.config.so` is not picked up (older gadgets or unusual install paths),
+either put an absolute `"path"` in it, or set `CARAMELUI_GADGET` to the gadget's
+absolute path — the loader honours it and falls back to "next to me" otherwise.
 
 Notes that save time:
 
@@ -70,8 +76,11 @@ Notes that save time:
   files stay compressed inside the APK and the gadget config cannot be read.
 * A signature change means uninstalling the original app — which deletes worlds.
   Back up `Android/data/com.mojang.minecraftpe` first.
-* The gadget writes its log to logcat under the `frida` tag:
-  `adb logcat -s frida:* | grep caramel`.
+* The loader and the gadget log to logcat:
+  `adb logcat -s CaramelUI:* frida:*` — you should see
+  `I/CaramelUI: loaded …/libgadget.so` before any frida line.
+* Build the pair yourself: `sh native/build.sh "$ANDROID_NDK_HOME" dist` then
+  `sh tools/fetch_gadget.sh --abi arm64-v8a` (both write to `dist/<abi>/`).
 
 ## 3. Emulator with `LD_PRELOAD` (development)
 
