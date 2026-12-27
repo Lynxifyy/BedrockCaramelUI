@@ -94,6 +94,7 @@ class Device {
     this.heapNext = 0x1000;
     this.regions.push({ base: GL_HEAP_BASE, data: this.heap });
     this.glCalls = [];
+    this.moduleApi = settings.moduleApi || 'legacy';
     this.exports = new Map();
     this.impls = new Map();
     this.exportNext = 0;
@@ -302,20 +303,47 @@ class Device {
           { name: 'libGLESv2.so', base: new Pointer(device, 0x40000000), size: 0x100000 },
           { name: 'libEGL.so', base: new Pointer(device, 0x41000000), size: 0x100000 },
         ],
+        getModuleByName: (name) => {
+          const module = device.frida.Process.enumerateModules().filter((entry) => entry.name === name)[0];
+          if (module === undefined) {
+            throw new Error('unable to find module ' + name);
+          }
+          return Object.assign({}, module, {
+            findExportByName: (symbol) => {
+              const found = device.exports.get(symbol);
+              return found === undefined ? null : found;
+            },
+            getExportByName: (symbol) => {
+              const found = device.exports.get(symbol);
+              if (found === undefined) {
+                throw new Error('unable to find export ' + symbol);
+              }
+              return found;
+            },
+          });
+        },
         findRangeByAddress: (pointer) => {
           const found = device.regionFor(pointer.value);
           return found === null ? null : { base: new Pointer(device, found.region.base), size: found.region.data.length, readable: true };
         },
       },
-      Module: {
-        findExportByName: (library, name) => {
-          if (library !== null && library !== device.glLibrary) {
-            return null;
-          }
-          const found = device.exports.get(name);
-          return found === undefined ? null : found;
+      Module: device.moduleApi === 'modern'
+        ? {
+          // Frida 17: no Module.findExportByName, only the getters.
+          getGlobalExportByName: (name) => {
+            const found = device.exports.get(name);
+            return found === undefined ? null : found;
+          },
+        }
+        : {
+          findExportByName: (library, name) => {
+            if (library !== null && library !== device.glLibrary) {
+              return null;
+            }
+            const found = device.exports.get(name);
+            return found === undefined ? null : found;
+          },
         },
-      },
       Memory: {
         alloc: (size) => device.alloc(size),
         allocUtf8String: (text) => device.allocUtf8String(text),

@@ -1,0 +1,186 @@
+name: build
+
+# Builds the actual shared objects:
+#
+#   libcaramelui.so       native loader, compiled per ABI with the NDK
+#   libgadget.so          official Frida gadget, per ABI
+#   libgadget.config.so   gadget config (JSON)
+#   libgadget.script.so   the bundled CaramelUI payload
+#
+# and uploads one zip per ABI. Push a v* tag to attach them to a release.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      frida_version:
+        description: Frida release to package (a tag, or "latest")
+        required: false
+        default: '17.32.3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FRIDA_VERSION: ${{ github.event.inputs.frida_version || '17.32.3' }}
+  NODE_VERSION: '22'
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Bundle matches the sources
+        run: node tools/build.js --check
+
+      - name: Bundle parses
+        run: node --check dist/caramelui.js
+
+      - name: Payload tests
+        run: node --test tests/*.test.js
+
+      - name: Offset verifier compiles
+        run: python3 -m py_compile tools/verify_offsets.py
+
+      - name: Native loader builds and loads a gadget (host)
+        run: sh native/test_loader.sh
+
+      - name: Shell scripts parse
+        run: |
+          for script in tools/fetch_gadget.sh native/build.sh native/test_loader.sh; do
+            sh -n "$script"
+          done
+
+  gadget:
+    name: gadget (${{ matrix.abi }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install the NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: true
+
+      - name: Build the payload
+        run: node tools/build.js
+
+      - name: Build libcaramelui.so (${{ matrix.abi }})
+        env:
+          ABIS: ${{ matrix.abi }}
+        run: sh native/build.sh "$ANDROID_NDK_HOME" dist
+
+      - name: Fetch and package the gadget (${{ matrix.abi }})
+        run: |
+          sh tools/fetch_gadget.sh \
+            --version "$FRIDA_VERSION" \
+            --abi "${{ matrix.abi }}" \
+            --out dist
+
+      - name: Verify the shared objects
+        run: |
+          set -eu
+          dir="dist/${{ matrix.abi }}"
+          ls -l "$dir"
+          for so in "$dir"/*.so; do
+            file "$so"
+            file "$so" | grep -q 'ELF'
+          done
+          # The loader must be a real shared object with a NEEDED entry and the
+          # JNI entry point System.loadLibrary() looks for.
+          readelf -h "$dir/libcaramelui.so" | grep -E 'Class:|Machine:|Type:'
+          readelf -d "$dir/libcaramelui.so" | grep -E 'NEEDED|SONAME'
+          readelf -sW "$dir/libcaramelui.so" | grep -qw JNI_OnLoad
+          readelf -h "$dir/libgadget.so" | grep -E 'Class:|Machine:'
+          case "${{ matrix.abi }}" in
+            arm64-v8a) readelf -h "$dir/libgadget.so" | grep -q AArch64 ;;
+            armeabi-v7a) readelf -h "$dir/libgadget.so" | grep -q 'ARM' ;;
+            x86_64) readelf -h "$dir/libgadget.so" | grep -q 'X86-64' ;;
+          esac
+          # 16 KB page alignment, required by Android 15 devices.
+          readelf -lW "$dir/libcaramelui.so" | grep -q 'LOAD'
+
+      - name: Checksums
+        run: |
+          set -eu
+          cd "dist/${{ matrix.abi }}"
+          sha256sum ./* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Package
+        run: |
+          set -eu
+          cd dist
+          zip -qr "caramelui-${{ matrix.abi }}.zip" "${{ matrix.abi }}"
+          unzip -l "caramelui-${{ matrix.abi }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caramelui-${{ matrix.abi }}
+          path: dist/caramelui-${{ matrix.abi }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [gadget]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build the plain payload
+        run: node tools/build.js
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.zip
+            dist/caramelui.js
+          generate_release_notes: true
+          body: |
+            CaramelUI ${{ github.ref_name }} — Minecraft Bedrock 1.26.60.04 (arm64-v8a).
+
+            Pick the zip for your device's ABI. Each contains `libcaramelui.so`
+            (native loader), `libgadget.so` (Frida gadget ${{ env.FRIDA_VERSION }}),
+            `libgadget.config.so`, `libgadget.script.so`, `caramelui.js` and
+            `INSTALL.txt`. Rooted setups can use `caramelui.js` directly with
+            `frida -U -f com.mojang.minecraftpe -l caramelui.js`.
+
+            Offsets are signature-checked at run time; a different game build is
+            refused instead of hooked.

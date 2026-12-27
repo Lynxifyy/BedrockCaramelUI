@@ -1,50 +1,104 @@
 #!/bin/sh
-# Packages the payload as a drop-in Frida gadget, so no frida-server is needed:
+# Packages the payload as a Frida gadget, per ABI, ready to drop into an APK:
 #
-#   dist/libgadget.so          the gadget itself (rename of libfrida-gadget.so)
-#   dist/libgadget.config.so   JSON config that loads the script below
-#   dist/libgadget.script.so   the built payload (JavaScript, .so name so it can
-#                              live in lib/arm64-v8a/ next to the gadget)
+#   <out>/<abi>/libgadget.so          frida-gadget renamed for lib/ loading
+#   <out>/<abi>/libgadget.config.so   JSON config: run the script below
+#   <out>/<abi>/libgadget.script.so   the built payload (JS, .so name so it can
+#                                     live in lib/<abi>/ next to the gadget)
+#   <out>/<abi>/caramelui.js          the same payload for `frida -l`
 #
-# The three files are what you drop into the APK's lib/arm64-v8a/ when you repack
-# it (docs/INSTALL.md, "No root: patched APK"), or push next to the game in a
-# rooted setup that loads libraries from a directory.
+# The native loader (native/build.sh -> libcaramelui.so) dlopens the gadget, so a
+# patched APK only needs System.loadLibrary("caramelui"). See docs/INSTALL.md.
 #
-#   tools/fetch_gadget.sh                 # latest known-good version
-#   tools/fetch_gadget.sh 16.7.19         # or a specific Frida release
+#   tools/fetch_gadget.sh                          # Frida 17.32.3, arm64-v8a
+#   tools/fetch_gadget.sh -v latest -a arm64-v8a,armeabi-v7a
+#   FRIDA_VERSION=16.7.19 tools/fetch_gadget.sh --abi x86_64 --out /tmp/gadget
 set -eu
 
-VERSION="${1:-16.7.19}"
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-DIST="$ROOT/dist"
-ARCHIVE="frida-gadget-$VERSION-android-arm64.so.xz"
-URL="https://github.com/frida/frida/releases/download/$VERSION/$ARCHIVE"
+VERSION=${FRIDA_VERSION:-17.32.3}
+ABIS=${FRIDA_ABIS:-arm64-v8a}
+OUT=${FRIDA_OUT:-dist}
 
-mkdir -p "$DIST"
+need_value() {
+  if [ $# -lt 2 ]; then
+    echo "missing value for $1" >&2
+    exit 2
+  fi
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -v|--version) need_value "$@"; VERSION=$2; shift 2 ;;
+    -a|--abi|--abis) need_value "$@"; ABIS=$2; shift 2 ;;
+    -o|--out) need_value "$@"; OUT=$2; shift 2 ;;
+    -h|--help)
+      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 if ! command -v node >/dev/null 2>&1; then
   echo "node is required to build the payload" >&2
   exit 1
 fi
-node "$ROOT/tools/build.js"
 
-echo "fetching $URL"
+if [ "$VERSION" = "latest" ]; then
+  VERSION=$(curl -fsSL https://api.github.com/repos/frida/frida/releases/latest |
+    sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)
+  if [ -z "$VERSION" ]; then
+    echo "could not resolve the latest Frida release" >&2
+    exit 1
+  fi
+fi
+
+abi_to_frida_arch() {
+  case "$1" in
+    arm64-v8a) echo arm64 ;;
+    armeabi-v7a) echo arm ;;
+    x86) echo x86 ;;
+    x86_64) echo x86_64 ;;
+    *) echo "" ;;
+  esac
+}
+
+node "$ROOT/tools/build.js"
+mkdir -p "$OUT"
+cp "$ROOT/dist/caramelui.js" "$OUT/caramelui.js"
+
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "$URL" -o "$TMP/$ARCHIVE"
-else
-  wget -q "$URL" -O "$TMP/$ARCHIVE"
-fi
 
-if command -v xz >/dev/null 2>&1; then
-  xz -dc "$TMP/$ARCHIVE" > "$DIST/libgadget.so"
-else
-  python3 -c 'import lzma,sys; sys.stdout.buffer.write(lzma.open(sys.argv[1]).read())' \
-    "$TMP/$ARCHIVE" > "$DIST/libgadget.so"
-fi
+for abi in $(echo "$ABIS" | tr ',' ' '); do
+  arch=$(abi_to_frida_arch "$abi")
+  if [ -z "$arch" ]; then
+    echo "unknown ABI: $abi (want arm64-v8a, armeabi-v7a, x86 or x86_64)" >&2
+    exit 2
+  fi
 
-cat > "$DIST/libgadget.config.so" <<'JSON'
+  archive="frida-gadget-$VERSION-android-$arch.so.xz"
+  url="https://github.com/frida/frida/releases/download/$VERSION/$archive"
+  dir="$OUT/$abi"
+  mkdir -p "$dir"
+
+  echo "fetching $url"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$url" -o "$TMP/$archive"
+  else
+    wget -q "$url" -O "$TMP/$archive"
+  fi
+
+  if command -v xz >/dev/null 2>&1; then
+    xz -dc "$TMP/$archive" > "$dir/libgadget.so"
+  else
+    python3 -c 'import lzma,sys; sys.stdout.buffer.write(lzma.open(sys.argv[1]).read())' \
+      "$TMP/$archive" > "$dir/libgadget.so"
+  fi
+
+  cat > "$dir/libgadget.config.so" <<'JSON'
 {
   "interaction": {
     "type": "script",
@@ -54,15 +108,13 @@ cat > "$DIST/libgadget.config.so" <<'JSON'
 }
 JSON
 
-cp "$DIST/caramelui.js" "$DIST/libgadget.script.so"
+  cp "$OUT/caramelui.js" "$dir/libgadget.script.so"
+  cp "$OUT/caramelui.js" "$dir/caramelui.js"
+  cp "$ROOT/docs/GADGET.txt" "$dir/INSTALL.txt"
 
-cat <<EOF
+  echo "wrote $dir/libgadget.so ($(wc -c < "$dir/libgadget.so") bytes, Frida $VERSION, $abi)"
+done
 
-wrote:
-  $DIST/libgadget.so          ($(wc -c < "$DIST/libgadget.so") bytes, Frida $VERSION)
-  $DIST/libgadget.config.so
-  $DIST/libgadget.script.so   ($(wc -c < "$DIST/libgadget.script.so") bytes)
-
-next: docs/INSTALL.md — "No root: patched APK" explains where these three files go
-and what has to call System.loadLibrary("gadget").
-EOF
+echo
+echo "next: native/build.sh builds libcaramelui.so into the same $OUT/<abi>/ folders;"
+echo "      docs/GADGET.txt explains where the files go in the APK."

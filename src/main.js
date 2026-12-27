@@ -49,12 +49,48 @@ function findGameModule() {
   return null;
 }
 
+/**
+ * Looks up an export on Frida 16 and 17. 16 has `Module.findExportByName`; 17
+ * keeps it as a deprecated alias and adds per-module and global getters, so try
+ * each in turn rather than pinning the payload to one runtime.
+ */
+function findExport(moduleName, symbol) {
+  if (typeof Module.findExportByName === 'function') {
+    const address = Module.findExportByName(moduleName, symbol);
+    if (address !== null && address !== undefined) {
+      return address;
+    }
+  }
+  if (moduleName === null || moduleName === undefined) {
+    if (typeof Module.getGlobalExportByName === 'function') {
+      return Module.getGlobalExportByName(symbol);
+    }
+    if (typeof Module.findGlobalExportByName === 'function') {
+      return Module.findGlobalExportByName(symbol);
+    }
+    return null;
+  }
+  let module = null;
+  try {
+    module = Process.getModuleByName(moduleName);
+  } catch (error) {
+    return null;
+  }
+  if (typeof module.getExportByName === 'function') {
+    return module.getExportByName(symbol);
+  }
+  if (typeof module.findExportByName === 'function') {
+    return module.findExportByName(symbol);
+  }
+  return null;
+}
+
 /** Locates a GL entry point inside whichever GLES library the device loaded. */
 function findGlModule() {
   const modules = Process.enumerateModules();
   for (const module of modules) {
     if (/^libGLESv2.*\.so$/.test(module.name) || module.name.indexOf('libGLES') === 0) {
-      if (Module.findExportByName(module.name, 'glDrawArrays') !== null) {
+      if (findExport(module.name, 'glDrawArrays') !== null) {
         return module.name;
       }
     }
@@ -145,7 +181,7 @@ function stringsOn(pointer, maxSlots, maxLength) {
 /** Builds the GL entry points as NativeFunctions on top of `library`. */
 function bindGl(library) {
   const bind = (name, ret, args) => {
-    const address = Module.findExportByName(library, name);
+    const address = findExport(library, name);
     if (address === null) {
       throw new Error('missing GL export: ' + name);
     }
@@ -410,7 +446,7 @@ function main() {
 
   const swapNames = ['eglSwapBuffers', 'eglSwapBuffersWithDamageKHR'];
   for (const name of swapNames) {
-    const address = Module.findExportByName(null, name);
+    const address = findExport(null, name);
     if (address === null) {
       continue;
     }
@@ -432,7 +468,7 @@ function main() {
 
   // --- surface size ---------------------------------------------------
   let querySurface = null;
-  const egl = Module.findExportByName(null, 'eglQuerySurface');
+  const egl = findExport(null, 'eglQuerySurface');
   if (egl !== null) {
     querySurface = new NativeFunction(egl, 'int', ['pointer', 'pointer', 'int', 'pointer']);
   }

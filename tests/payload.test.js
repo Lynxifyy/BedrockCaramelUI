@@ -43,7 +43,7 @@ function plantSignatures(device, breakAt) {
 
 function boot(options) {
   const settings = options || {};
-  const device = new Device({ gameSize: GAME_SIZE });
+  const device = new Device({ gameSize: GAME_SIZE, moduleApi: settings.moduleApi });
   plantSignatures(device, settings.breakAt);
   const frida = device.frida;
   const factory = new Function(
@@ -62,6 +62,16 @@ test('the payload hooks every documented target on 26.60.4', () => {
   assert.strictEqual(render.length, 1, 'compositor stage hooked');
   assert.strictEqual(bindings.length, 1, 'OreUI view hooked');
   assert.ok(device.hookAt(device.eglSwapBuffers.value).length === 1, 'eglSwapBuffers hooked');
+  assert.deepStrictEqual(device.errors, []);
+});
+
+test('the payload runs on the Frida 17 module API too', () => {
+  const device = boot({ moduleApi: 'modern' });
+  assert.strictEqual(device.frida.Module.findExportByName, undefined, 'no legacy lookup available');
+  assert.ok(device.hookAt(device.eglSwapBuffers.value).length === 1, 'still hooks the swap');
+  const swap = device.hookAt(device.eglSwapBuffers.value)[0];
+  swap.callbacks.onEnter([new device.Pointer(device, 1), new device.Pointer(device, 2)]);
+  assert.strictEqual(device.glCount('glDrawArrays'), 2, 'and still draws');
   assert.deepStrictEqual(device.errors, []);
 });
 
