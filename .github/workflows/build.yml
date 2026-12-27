@@ -105,10 +105,14 @@ jobs:
           set -eu
           dir="dist/${{ matrix.abi }}"
           ls -l "$dir"
-          for so in "$dir"/*.so; do
+          # libgadget.config.so is JSON, not an object file.
+          for so in "$dir/libcaramelui.so" "$dir/libgadget.so"; do
             file "$so"
             file "$so" | grep -q 'ELF'
           done
+          grep -q '"interaction"' "$dir/libgadget.config.so"
+          grep -q 'libgadget.script.so' "$dir/libgadget.config.so"
+          grep -q 'function' "$dir/libgadget.script.so"
           # The loader must be a real shared object with a NEEDED entry and the
           # JNI entry point System.loadLibrary() looks for.
           readelf -h "$dir/libcaramelui.so" | grep -E 'Class:|Machine:|Type:'
