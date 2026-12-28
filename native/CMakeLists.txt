@@ -14,5 +14,7 @@ target_compile_options(caramelui PRIVATE -Wall -Wextra -Werror -fvisibility=hidd
 # No liblog: logging goes through dlsym() so a restricted namespace cannot make
 # the library fail to load. --no-undefined turns any missed dependency into a
 # build error instead of a device-side dlopen failure.
-target_link_options(caramelui PRIVATE -Wl,-z,max-page-size=16384 -Wl,--no-undefined)
+# as-needed: the Android toolchain adds -lm to the standard libraries, and an
+# unused NEEDED entry is one more thing a hostile namespace can trip over.
+target_link_options(caramelui PRIVATE -Wl,-z,max-page-size=16384 -Wl,--no-undefined -Wl,--as-needed)
 target_link_libraries(caramelui dl)
