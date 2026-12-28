@@ -104,6 +104,7 @@ function main() {
   const check = process.argv.includes('--check');
   const output = build();
   const digest = crypto.createHash('sha256').update(output).digest('hex');
+  const bytes = Buffer.byteLength(output);
   if (check) {
     if (!fs.existsSync(DIST)) {
       console.error('dist/caramelui.js is missing; run node tools/build.js');
@@ -114,12 +115,12 @@ function main() {
       console.error('dist/caramelui.js is stale; run node tools/build.js');
       process.exit(1);
     }
-    console.log('dist/caramelui.js is current (' + output.length + ' bytes, sha256 ' + digest + ')');
+    console.log('dist/caramelui.js is current (' + bytes + ' bytes, sha256 ' + digest + ')');
     return;
   }
   fs.mkdirSync(path.dirname(DIST), { recursive: true });
   fs.writeFileSync(DIST, output);
-  console.log('wrote dist/caramelui.js (' + output.length + ' bytes, sha256 ' + digest + ')');
+  console.log('wrote dist/caramelui.js (' + bytes + ' bytes, sha256 ' + digest + ')');
 }
 
 main();

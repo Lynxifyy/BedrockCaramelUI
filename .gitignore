@@ -4,3 +4,4 @@ node_modules/
 tmp/
 dist/*/
 dist/*.zip
+__pycache__/
