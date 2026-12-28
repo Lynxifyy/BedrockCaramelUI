@@ -43,11 +43,18 @@ clang_for_abi() {
 }
 
 mkdir -p "$OUT"
+built=""
 for abi in $ABIS; do
   CC=$(clang_for_abi "$abi")
-  if [ -z "$CC" ] || [ ! -x "$HOST/$CC" ]; then
-    echo "skip $abi: no compiler ($HOST/$CC)" >&2
-    continue
+  if [ -z "$CC" ]; then
+    echo "unknown ABI: $abi" >&2
+    exit 2
+  fi
+  # A missing compiler means the NDK is incomplete or not what we expect. Skipping
+  # it would let CI report success with no artifact for that ABI.
+  if [ ! -x "$HOST/$CC" ]; then
+    echo "no compiler for $abi: $HOST/$CC (incomplete NDK?)" >&2
+    exit 1
   fi
   mkdir -p "$OUT/$abi"
   # max-page-size=16384: Android 15 devices may use 16 KB pages, and Play
@@ -58,5 +65,14 @@ for abi in $ABIS; do
     -fvisibility=hidden -fno-exceptions -fno-unwind-tables \
     -Wl,-z,max-page-size=16384 -Wl,-soname,libcaramelui.so -Wl,--no-undefined \
     -o "$OUT/$abi/libcaramelui.so" "$ROOT/native/caramelui_loader.c" -ldl
+  built="$built $abi"
   echo "built $OUT/$abi/libcaramelui.so ($abi, API $API)"
+done
+
+echo "abi(s) built:$built"
+for abi in $built; do
+  if [ ! -s "$OUT/$abi/libcaramelui.so" ]; then
+    echo "missing output: $OUT/$abi/libcaramelui.so" >&2
+    exit 1
+  fi
 done
