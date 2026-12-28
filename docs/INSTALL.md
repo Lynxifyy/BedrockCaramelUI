@@ -82,6 +82,25 @@ Notes that save time:
 * Build the pair yourself: `sh native/build.sh "$ANDROID_NDK_HOME" dist` then
   `sh tools/fetch_gadget.sh --abi arm64-v8a` (both write to `dist/<abi>/`).
 
+### Launchers and native mod loaders
+
+Launchers (CaramelClient and friends) dlopen native mods from their own cache
+directory instead of calling `System.loadLibrary`. Two things matter there:
+
+* keep all four files inside the mod folder, because the loader looks for
+  `libgadget.so` next to itself:
+  `mods/caramelui/{libcaramelui.so, libgadget.so, libgadget.config.so, libgadget.script.so}`
+* the loader must not import anything outside libc/libdl. Older builds linked no
+  liblog and left `__android_log_print` lazy, which fails the load with
+  `cannot locate symbol "__android_log_print"` in a namespace without liblog.
+  Logging now goes through `dlsym("__android_log_print")`, `libcaramelui.so`
+  depends on `libc.so` + `libdl.so` only, and CI rejects any other import
+  (`-Wl,--no-undefined` plus a `readelf` check, so it cannot come back).
+* the loader looks for the gadget in this order: `$CARAMELUI_GADGET`, then
+  `libgadget.so` next to itself, then the bare name through the dynamic linker
+  (which covers the patched-APK `lib/<abi>/` case). If none exists it logs
+  `E/CaramelUI: no gadget found` and the game keeps running unmodified.
+
 ## 3. Emulator with `LD_PRELOAD` (development)
 
 Some emulators let you `adb shell setprop wrap.com.mojang.minecraftpe` or run the
