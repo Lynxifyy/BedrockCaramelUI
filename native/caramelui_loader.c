@@ -32,6 +32,7 @@
 #include <dlfcn.h>
 #include <limits.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -164,14 +165,20 @@ __attribute__((constructor)) static void caramelui_constructor(void) {
 }
 
 /*
- * System.loadLibrary() calls this through JNI. The signature (jint JNI_OnLoad(
- * JavaVM *, void *)) is spelled out by hand instead of including <jni.h>, so the
- * shim builds with a bare NDK clang and stays a two-function file.
+ * System.loadLibrary() calls this through JNI. The signature is JNI's
+ * jint JNI_OnLoad(JavaVM *, void *); jint is int32_t, not long, so the return
+ * type is spelled out as int32_t rather than taking the 64-bit default on
+ * arm64-v8a and x86_64. Types come from <stdint.h> instead of <jni.h>, so the
+ * shim still builds with a bare NDK clang.
  */
 __attribute__((visibility("default")))
-long JNI_OnLoad(void *vm, void *reserved) {
+int32_t JNI_OnLoad(void *vm, void *reserved) {
   (void)vm;
   (void)reserved;
   ensure_gadget();
   return JNI_VERSION_1_6;
 }
+
+/* Build-time guard: fails if the return type ever drifts from JNI's 32-bit jint. */
+_Static_assert(_Generic(&JNI_OnLoad, int32_t (*)(void *, void *): 1, default: 0),
+               "JNI_OnLoad must return JNI's 32-bit jint (int32_t)");

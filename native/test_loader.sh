@@ -81,7 +81,24 @@ if [ ! -f "$MARKER" ]; then
   exit 1
 fi
 
-# 6. with no gadget anywhere the library must still load and say why, not crash
+# 6. JNI_OnLoad must be exported and return JNI 1.6 (0x00010006), which is what
+#    System.loadLibrary expects from a jint-returning entry point.
+python3 - "$WORK" <<'PY'
+import ctypes
+import sys
+
+lib = ctypes.CDLL(sys.argv[1] + "/libcaramelui.so")
+on_load = lib.JNI_OnLoad
+on_load.restype = ctypes.c_int32
+on_load.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+version = on_load(None, None)
+expected = 0x00010006
+if version != expected:
+    raise SystemExit("FAIL: JNI_OnLoad returned 0x%08x, wanted 0x%08x" % (version & 0xFFFFFFFF, expected))
+print("JNI_OnLoad: 0x%08x" % version)
+PY
+
+# 7. with no gadget anywhere the library must still load and say why, not crash
 mkdir -p "$WORK/empty"
 cp "$WORK/libcaramelui.so" "$WORK/empty/"
 output=$(python3 - "$WORK/empty" 2>&1 <<'PY'
