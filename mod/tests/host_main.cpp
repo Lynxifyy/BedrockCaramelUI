@@ -22,6 +22,8 @@
 #include "sig.h"
 #include "theme.h"
 #include "profile_table.h"
+#include "argshape.h"
+#include "ui_draw.h"
 #include "ui_gate.h"
 #include "view_strings.h"
 
@@ -56,7 +58,7 @@ void begin(const char* name) {
 /// segfaulting is the whole point of the Reader interface.
 struct Blob {
   uintptr_t address;
-  uint8_t bytes[128];
+  uint8_t bytes[512];
   int length;
 };
 
@@ -358,7 +360,9 @@ void test_ui_gate() {
   ui.flush_slot = 997;
   CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotMismatch);
 
-  // Even the map's own index is not enough without a probe run.
+  // Even the map's own index is not enough without a probe run, when the strict
+  // mode is on (the default is off: a map-matched index is enough).
+  ui.require_probe = true;
   ui.fill_slot = fill->slot;
   const caramel::UiSlot* text = caramel::ui_slot_find(version, "drawText");
   const caramel::UiSlot* flush = caramel::ui_slot_find(version, "flushImages");
@@ -382,6 +386,139 @@ void test_ui_gate() {
 
   CHECK(strcmp(caramel::gate_reason_text(caramel::GateReason::kSlotNotConfirmed),
                "no probe run has confirmed this slot") == 0);
+
+  // The resolver: -1 means "whatever the map says", and the map is the only
+  // thing that may choose an index. A hand-typed index that disagrees is still
+  // refused, so enabling the draw path cannot introduce an unchecked slot.
+  {
+    caramel::Theme::UiApi ui{};
+    ui.enabled = true;
+    ui.fill_slot = -1;
+    ui.text_slot = -1;
+    ui.flush_slot = -1;
+    ui.require_probe = false;
+    caramel::UiResolved resolved = caramel::ui_gate_resolve(ui, "1.26.33.1");
+    CHECK(resolved.allowed);
+    CHECK(resolved.fill_slot == 21);
+    CHECK(resolved.text_slot == 16);
+    CHECK(resolved.flush_slot == 20);
+    // Typing the other build's indices is a mismatch, not a silent off-by-one.
+    ui.fill_slot = 22;
+    resolved = caramel::ui_gate_resolve(ui, "1.26.33.1");
+    CHECK(!resolved.allowed);
+    CHECK(resolved.reason == caramel::GateReason::kSlotMismatch);
+    // With the probe requirement on, the same call is refused again.
+    ui.fill_slot = -1;
+    ui.require_probe = true;
+    resolved = caramel::ui_gate_resolve(ui, "1.26.33.1");
+    CHECK(!resolved.allowed);
+    CHECK(resolved.reason == caramel::GateReason::kSlotNotConfirmed);
+    ui.confirmed[0] = 16;
+    ui.confirmed[1] = 20;
+    ui.confirmed[2] = 21;
+    ui.confirmed_count = 3;
+    resolved = caramel::ui_gate_resolve(ui, "1.26.33.1");
+    CHECK(resolved.allowed);
+    // A build with no map is refused whatever is configured.
+    ui.require_probe = false;
+    resolved = caramel::ui_gate_resolve(ui, "1.99.0");
+    CHECK(!resolved.allowed);
+    CHECK(resolved.reason == caramel::GateReason::kSlotNotInMap);
+  }
+
+  // Argument shapes, from the real prologue of the 26.60.4 fillRectangle
+  // candidate: `mov x21, x1` and no float argument registers.
+  {
+    const uint32_t prologue[] = {0xd10203ff, 0x6d022beb, 0x6d0323e9, 0xa9047bfd, 0xa9055ff8,
+                                 0xa90657f6, 0xa9074ff4, 0x910103fd, 0xd53bd056, 0xaa0103f5,
+                                 0xaa0003f4, 0xf94016c8, 0xf9000fe8, 0xf9400818, 0xa9494f17,
+                                 0xa9004ff7, 0xb4000093, 0x91002261, 0x52800020, 0x9745be50};
+    const caramel::ArgShape shape =
+        caramel::arg_shape_from_code(reinterpret_cast<const uint8_t*>(prologue), 20);
+    CHECK(shape.gp == 1);   // x1, kept in x21
+    CHECK(shape.fp == 0);   // the floats it uses come from memory, not the caller
+    // A function that takes three floats spills them; `str s2,[sp,#8]` and
+    // `stp s0, s1, [sp]` are what that looks like.
+    const uint32_t floats[] = {0x2d0007e0, 0xbd000be2, 0xd65f03c0};
+    const caramel::ArgShape spilled =
+        caramel::arg_shape_from_code(reinterpret_cast<const uint8_t*>(floats), 3);
+    CHECK(spilled.fp == 3);
+    CHECK(spilled.gp == 0);
+    // A tail call ends the window rather than being scanned past.
+    const uint32_t tail[] = {0xaa0103f3, 0x14000010};
+    CHECK(caramel::arg_shape_from_code(reinterpret_cast<const uint8_t*>(tail), 2).tail_call);
+  }
+
+  // The draw path itself: a context with a vtable, a fake fillRectangle in slot
+  // 21, and a check that the rectangle and the colour arrive where they should.
+  {
+    static float seen_rect[4];
+    static float seen_color[4];
+    static float seen_alpha;
+    static int calls;
+    struct Fake {
+      static void fill(void*, const float* rect, const void* color, float alpha) {
+        calls += 1;
+        memcpy(seen_rect, rect, sizeof(seen_rect));
+        memcpy(seen_color, color, sizeof(seen_color));
+        seen_alpha = alpha;
+      }
+    };
+    calls = 0;
+
+    // A context whose first word points at a vtable of 22 entries.
+    static void* vtable[22];
+    static void* context = nullptr;
+    context = &vtable[0];  // the context's first word is its vtable
+    vtable[21] = reinterpret_cast<void*>(&Fake::fill);
+    vtable[16] = reinterpret_cast<void*>(&Fake::fill);
+
+    FakeMemory memory{};
+    Blob* ctx_blob = blob_at(&memory, reinterpret_cast<uintptr_t>(&context));
+    memcpy(ctx_blob->bytes, &context, sizeof(context));
+    ctx_blob->length = static_cast<int>(sizeof(context));
+    Blob* table_blob = blob_at(&memory, reinterpret_cast<uintptr_t>(&vtable[0]));
+    memcpy(table_blob->bytes, vtable, sizeof(vtable));
+    table_blob->length = static_cast<int>(sizeof(vtable));
+    const caramel::Reader reader{&memory, fake_read};
+
+    caramel::UiDraw draw{};
+    draw.fill_slot = 21;
+    draw.text_slot = 16;
+    draw.flush_slot = 20;
+    for (int index = 0; index < 4; index += 1) {
+      draw.rect[index] = static_cast<float>(10 + index);
+      draw.color[index] = 0.5f;
+    }
+    draw.color[3] = 0.25f;
+    strcpy(draw.label, "");
+    caramel::Theme theme{};
+    CHECK(caramel::ui_draw_prepare(&draw, theme, reader, &context));
+    CHECK(draw.prepared);
+    CHECK(draw.fill_fn == reinterpret_cast<void*>(&Fake::fill));
+
+    // A hit on a slot that is not the flush draws nothing.
+    caramel::ui_draw_on_hit(&draw, 16, reader, &context, nullptr);
+    CHECK(calls == 0);
+    // The flush hit, with the context we prepared, draws exactly once.
+    caramel::ui_draw_on_hit(&draw, 20, reader, &context, nullptr);
+    CHECK(calls == 1);
+    CHECK(seen_rect[0] == 10.0f && seen_rect[3] == 13.0f);
+    CHECK(seen_color[1] == 0.5f);
+    CHECK(seen_alpha == 0.25f);
+    CHECK(draw.drew_fill);
+    // A flush with a different context is not ours to draw into.
+    caramel::ui_draw_on_hit(&draw, 20, reader, &vtable[1], nullptr);
+    CHECK(calls == 1);
+    // An unreadable context is refused rather than dereferenced.
+    caramel::UiDraw other{};
+    other.fill_slot = 21;
+    other.text_slot = 16;
+    other.flush_slot = 20;
+    CHECK(!caramel::ui_draw_prepare(&other, theme, reader, reinterpret_cast<void*>(0x1000)));
+    CHECK(other.failed);
+    CHECK(strcmp(caramel::ui_draw_status(&other), "refused (see the line above)") == 0);
+  }
 
   // Both shipped builds are in the map, and each has the three draw functions as
   // candidates — that is what makes probing them possible on either build.
@@ -415,10 +552,16 @@ void test_theme() {
   CHECK(strcmp(theme.buttons.labels[3], "MARKETPLACE") == 0);
   CHECK(strcmp(theme.detect.override_mode, "auto") == 0);
   CHECK(theme.detect.fallback_to_ui_frame == false);
-  CHECK(theme.ui_api.enabled == false);
+  // On, and with no index typed: the map decides. Off is one line in the ini.
+  CHECK(theme.ui_api.enabled == true);
+  CHECK(theme.ui_api.draw_test == true);
+  CHECK(theme.ui_api.require_probe == false);
   CHECK(theme.ui_api.fill_slot == -1 && theme.ui_api.text_slot == -1 &&
         theme.ui_api.flush_slot == -1);
   CHECK(theme.ui_api.confirmed_count == 0);
+  CHECK(theme.ui_api.label[0] != '\0');
+  CHECK(theme.ui_api.rect[2] > theme.ui_api.rect[0]);
+  CHECK(theme.ui_api.color[3] > 0.0f);
   CHECK(theme.probe.count == 0);
   CHECK(theme.probe.max_hits == 8);
 

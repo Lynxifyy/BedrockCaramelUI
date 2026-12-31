@@ -37,6 +37,15 @@ struct ProbeTarget {
  */
 int probe_install(const ProbeTarget* targets, int count, int max_hits);
 
+/**
+ * Called on every hit, on the game's own thread, after the log line and before
+ * the original runs. The draw path uses it: the context in x0 is live at that
+ * moment and the batch the slot is about to submit is the one to draw into.
+ */
+using ProbeHitFn = void (*)(int slot, void* x0, void* x1);
+
+void probe_set_hit_callback(ProbeHitFn callback);
+
 /** Removes every interceptor. Safe to call when none are installed. */
 void probe_uninstall();
 

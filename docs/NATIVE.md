@@ -134,22 +134,71 @@ guess costs a log line.
 The first hit of a slot also records `x0`, the render context itself, because
 that is the pointer any later draw would need.
 
+### The draw path
+
+`ui.draw_test = on` (the default) draws a tinted rectangle and a label through
+the game's own context. The call is made **inside the interceptor** of the flush
+slot, not from the swap hook: at that moment the context is live and the batch
+the game is about to submit is the batch our rectangle joins, so the game itself
+does the flush. Drawing from the swap hook would queue geometry into a batch that
+has already gone, which is why that version of this never showed anything.
+
+What is called, and why that shape:
+
+| slot | 26.33 / 26.60.04 | call |
+| --- | --- | --- |
+| `flushImages` | 20 / 21 | the hook point for the rectangle |
+| `fillRectangle` | 21 / 22 | `(ctx, float rect[4], Color*, alpha)` |
+| `flushText` | 17 / 18 | the hook point for the label |
+| `drawText` | 16 / 17 | `(ctx, Font*, string*, Vec3*, Color*, alpha, scale, shadow)` |
+
+The rectangle signature is not a guess: the 26.60.4 candidate's prologue is
+`ldp s8, s0, [x21]` / `ldp s9, s1, [x21, #8]`, so it reads four floats through
+x1 and takes no float arguments of its own — `mod/core/argshape.cpp` measures
+exactly that at startup and logs it (`fill slot 21 -> 0x… (1 gp, 0 fp)`). The
+label needs a `Font&`, which cannot be invented, so the first real `drawText`
+call is used only to *read* x1; if no font has been seen, the rectangle is drawn
+and the label is skipped rather than guessed.
+
+Two things are deliberately cheap to lose: the label (needs a font) and the
+rectangle (needs the slot to accept the shape). The log says which of them
+happened, in `<mod dir>/caramel.log`, which is flushed after every line so it
+survives the process dying mid-frame:
+
+```
+CaramelUI native 2.0.0 (with config at …/caramel.ini)
+using the 1.26.33.1 profile (…)
+draw.ui_api: gate passed (all three slots are in the map and match it)
+ui.draw_test: 2 of 2 interceptor(s) installed (fill 21, text 16, flush 20, label "CARAMEL UI")
+ui_draw: ctx 0x…, fill slot 21 -> 0x… (1 gp, 0 fp), text slot 16 -> 0x… (5 gp, 1 fp)
+ui_draw: font captured at 0x…
+ui_draw: fill 0x… rect 40.0,120.0,440.0,260.0 rgba 0.55 0.29 0.55 1.00
+ui_draw: drew a rectangle and a label
+```
+
+If the game crashes, the last line names the call that was being made, which is
+the whole point of logging before the call rather than after it.
+
 ### The gate
 
-`draw.ui_api = on` is refused unless all three of these hold, and the log says
-which one failed:
+`draw.ui_api = on` is refused unless both of these hold, and the log says which
+one failed:
 
 1. the running build is in `mod/core/ui_slot_map.h` (generated from
    `offsets/ui-slot-map-*.json`, which is generated from the real library);
-2. `ui.fill_slot`, `ui.text_slot` and `ui.flush_slot` each equal the index the
-   map names — a hand-typed index that disagrees with the map is a guess and is
-   refused, not used;
-3. each of those indices appears in `ui.confirmed_slots`, which only a probe run
-   justifies.
+2. `ui.fill_slot`, `ui.text_slot` and `ui.flush_slot` agree with the map. `-1`
+   means "whatever the map says for this build", which is the setting to use:
+   the indices moved by one between 1.26.33.1 and 1.26.60.04, so a fixed number
+   is wrong on one of them. A number that disagrees with the map is refused, not
+   used.
 
-`ui_gate.cpp` is pure and has host tests, so the refusals are tested even though
-the draw call they guard is not written yet. When it is written, its inputs are
-already here: the confirmed indices and the captured context pointer.
+`ui.require_probe = on` adds a third requirement — each index must appear in
+`ui.confirmed_slots`, which only a probe run justifies. It is off by default, so
+the draw path works on first launch; turning it on restores "nothing is called
+until it has been seen being called".
+
+`ui_gate.cpp` is pure and has host tests, including the mismatch case (typing
+26.60.04's `22` on 26.33 is refused rather than calling slot 22).
 
 ## Adding a game build
 

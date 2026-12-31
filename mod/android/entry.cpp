@@ -24,6 +24,7 @@
 #include "engine_shadowhook.h"
 #include "gles.h"
 #include "probe.h"
+#include "ui_draw.h"
 #include "ui_gate.h"
 #include "hook_plan.h"
 #include "layout.h"
@@ -50,6 +51,12 @@ struct HookSlot {
 // Defined below; the hook installer calls them once the profile is known.
 void start_probes();
 void report_ui_api_gate();
+void start_draw_probes();
+void on_probe_hit(int slot, void* x0, void* x1);
+
+// The draw-through-the-game's-own-UI path. Filled in by start_probes() once the
+// gate has resolved, driven by the probe callbacks, and reported in the log.
+caramel::UiDraw g_ui_draw;
 
 struct State {
   bool started;
@@ -336,8 +343,93 @@ bool try_start(const char* reason) {
  * the arguments a slot is called with and lets the original run. Nothing here
  * calls a slot, so a wrong guess costs a log line, not a crash.
  */
+/**
+ * Watches the two slots the draw path draws from: the text flush (where a font
+ * pointer is visible and text can be queued) and the image flush (where a
+ * rectangle can be). Both are installed as interceptors, so the game's own call
+ * still happens exactly as it would have; the mod only adds geometry to the
+ * batch that call is about to submit.
+ */
+void start_draw_probes() {
+  const char* version = g_state.profile->versionName;
+  const caramel::UiResolved resolved = caramel::ui_gate_resolve(g_state.theme.ui_api, version);
+  if (!resolved.allowed) {
+    caramel::logf(caramel::Level::kWarn,
+                  "ui.draw_test: not drawing because draw.ui_api was refused: %s",
+                  caramel::gate_reason_text(resolved.reason));
+    return;
+  }
+  g_ui_draw.fill_slot = resolved.fill_slot;
+  g_ui_draw.text_slot = resolved.text_slot;
+  g_ui_draw.flush_slot = resolved.flush_slot;
+  for (int index = 0; index < 4; index += 1) {
+    g_ui_draw.rect[index] = g_state.theme.ui_api.rect[index];
+    g_ui_draw.color[index] = g_state.theme.ui_api.color[index];
+  }
+  snprintf(g_ui_draw.label, sizeof(g_ui_draw.label), "%s", g_state.theme.ui_api.label);
+
+  const uintptr_t base = reinterpret_cast<uintptr_t>(caramel::address_of(g_state.module.base));
+  caramel::ProbeTarget targets[2];
+  int count = 0;
+  const struct {
+    const char* name;
+    int slot;
+  } wanted[2] = {{"drawText", resolved.text_slot}, {"flushImages", resolved.flush_slot}};
+  for (int index = 0; index < 2; index += 1) {
+    const caramel::UiSlot* entry = caramel::ui_slot_find(version, wanted[index].name);
+    if (entry == nullptr) {
+      caramel::logf(caramel::Level::kError, "ui.draw_test: no %s entry for %s", wanted[index].name,
+                    version);
+      return;
+    }
+    targets[count].slot = wanted[index].slot;
+    targets[count].address = reinterpret_cast<void*>(base + entry->rva);
+    count += 1;
+  }
+  caramel::probe_set_hit_callback(on_probe_hit);
+  const int installed = caramel::probe_install(targets, count, 0);
+  caramel::logf(caramel::Level::kInfo,
+                "ui.draw_test: %d of %d interceptor(s) installed (fill %d, text %d, flush %d, "
+                "label \"%s\"); the first flush of a live context draws",
+                installed, count, resolved.fill_slot, resolved.text_slot, resolved.flush_slot,
+                g_ui_draw.label);
+}
+
+/**
+ * Runs inside the interceptor, on the game's UI thread, before the slot's own
+ * instructions. The context is live here, which is the only moment a call into
+ * it is safe: the batch the slot is about to submit is the batch to draw into.
+ */
+void on_probe_hit(int slot, void* x0, void* x1) {
+  // The reader parses /proc/self/maps, and this runs on every flush: one is
+  // built the first time and reused, because the mappings only ever grow.
+  static caramel::Reader reader;
+  if (reader.read == nullptr) {
+    reader = caramel::mapped_reader();
+  }
+  if (!g_ui_draw.prepared && !g_ui_draw.failed) {
+    if (!caramel::ui_draw_prepare(&g_ui_draw, g_state.theme, reader, x0)) {
+      return;
+    }
+    caramel::logf(caramel::Level::kInfo, "ui_draw: %s", caramel::ui_draw_status(&g_ui_draw));
+  }
+  caramel::ui_draw_on_hit(&g_ui_draw, slot, reader, x0, x1);
+  if (g_ui_draw.drew_fill && g_ui_draw.draw_calls == 1) {
+    caramel::logf(caramel::Level::kInfo, "ui_draw: %s", caramel::ui_draw_status(&g_ui_draw));
+  }
+}
+
 void start_probes() {
-  if (g_state.theme.probe.count <= 0 || g_state.profile == nullptr) {
+  if (g_state.profile == nullptr) {
+    return;
+  }
+  // The draw path needs the two slots the game calls while its UI batch is open:
+  // the text flush, where a font is visible and text can be queued, and the image
+  // flush, where a rectangle can be. `draw.ui_api` decides whether they are used.
+  if (g_state.theme.ui_api.draw_test) {
+    start_draw_probes();
+  }
+  if (g_state.theme.probe.count <= 0) {
     return;
   }
   caramel::ProbeTarget targets[16];
@@ -372,9 +464,8 @@ void start_probes() {
 }
 
 /**
- * `draw.ui_api` is gated, so this reports what the gate decided and why. An
- * allowed decision still draws nothing until the draw path itself exists; what
- * matters here is that an unconfirmed slot can never reach one.
+ * `draw.ui_api` is gated, so this reports what the gate decided and why, and
+ * installs the two interceptors the draw path draws from.
  */
 void report_ui_api_gate() {
   if (!g_state.theme.ui_api.enabled) {
@@ -383,15 +474,10 @@ void report_ui_api_gate() {
   const char* version = g_state.profile == nullptr ? nullptr : g_state.profile->versionName;
   const caramel::GateDecision decision = caramel::ui_gate_evaluate(g_state.theme.ui_api, version);
   if (decision.allowed) {
-    caramel::logf(caramel::Level::kInfo,
-                  "draw.ui_api: gate passed (%s). The draw call itself is not implemented yet; "
-                  "the confirmed slot indices and the captured render context are what it needs.",
-                  decision.detail);
+    caramel::logf(caramel::Level::kInfo, "draw.ui_api: gate passed (%s)", decision.detail);
     return;
   }
-  caramel::logf(caramel::Level::kWarn,
-                "draw.ui_api refused: %s (%s). Probe the slot first (probe.slots), then list the "
-                "index it confirms in ui.confirmed_slots.",
+  caramel::logf(caramel::Level::kWarn, "draw.ui_api refused: %s (%s)",
                 caramel::gate_reason_text(decision.reason), decision.detail);
 }
 

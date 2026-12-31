@@ -43,6 +43,24 @@ const UiSlot* ui_slot_find(const char* version, const char* name);
 /** Evaluates the gate for the configured theme and the selected build. */
 GateDecision ui_gate_evaluate(const Theme::UiApi& ui_api, const char* version);
 
+/**
+ * The three indices a call would actually use, once the gate has passed.
+ *
+ * A configured index of -1 means "use the map's index for this build": the map
+ * is the only thing that may choose an index, so auto is as strict as typing the
+ * number, and it survives a build whose indices moved by one. A configured index
+ * that disagrees with the map is still refused.
+ */
+struct UiResolved {
+  bool allowed;
+  GateReason reason;
+  int fill_slot;
+  int text_slot;
+  int flush_slot;
+};
+
+UiResolved ui_gate_resolve(const Theme::UiApi& ui_api, const char* version);
+
 /** A short reason, for the log line that explains a refusal. */
 const char* gate_reason_text(GateReason reason);
 

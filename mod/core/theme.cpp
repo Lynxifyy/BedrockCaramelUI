@@ -84,6 +84,41 @@ int integer(const char* value, int fallback) {
  * "8, 9, 10" -> {8, 9, 10}. Anything that is not a number ends the list, so a
  * typo degrades to "fewer confirmed slots", which the gate refuses.
  */
+int number_list(const char* value, float* out, int capacity, const float* fallback) {
+  if (value == nullptr || out == nullptr || capacity <= 0) {
+    return 0;
+  }
+  float parsed[8];
+  int count = 0;
+  const char* cursor = value;
+  while (count < capacity && count < 8) {
+    while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') {
+      cursor += 1;
+    }
+    if (*cursor == '\0') {
+      break;
+    }
+    char* end = nullptr;
+    const double number_value = strtod(cursor, &end);
+    if (end == cursor) {
+      break;
+    }
+    parsed[count] = static_cast<float>(number_value);
+    count += 1;
+    cursor = end;
+  }
+  if (count == 0 && fallback != nullptr) {
+    for (int index = 0; index < capacity; index += 1) {
+      out[index] = fallback[index];
+    }
+    return capacity;
+  }
+  for (int index = 0; index < count; index += 1) {
+    out[index] = parsed[index];
+  }
+  return count;
+}
+
 int integer_list(const char* value, int* out, int capacity, int fallback) {
   if (value == nullptr || out == nullptr || capacity <= 0) {
     return fallback;
@@ -175,11 +210,25 @@ void theme_defaults(Theme* out) {
   out->detect.frame_ttl_ms = 400;
   out->detect.fallback_to_ui_frame = false;
 
-  out->ui_api.enabled = false;
+  // On by default: the draw path only ever uses an index from the generated slot
+  // map, and the gate refuses a build that is not in it, so there is no build on
+  // which this can call a slot nobody looked at.
+  out->ui_api.enabled = true;
   out->ui_api.fill_slot = -1;
   out->ui_api.text_slot = -1;
   out->ui_api.flush_slot = -1;
   out->ui_api.confirmed_count = 0;
+  out->ui_api.require_probe = false;
+  out->ui_api.draw_test = true;
+  out->ui_api.rect[0] = 40.0f;
+  out->ui_api.rect[1] = 120.0f;
+  out->ui_api.rect[2] = 440.0f;
+  out->ui_api.rect[3] = 260.0f;
+  out->ui_api.color[0] = 0.55f;
+  out->ui_api.color[1] = 0.29f;
+  out->ui_api.color[2] = 0.55f;
+  out->ui_api.color[3] = 1.0f;
+  copy_text(out->ui_api.label, sizeof(out->ui_api.label), "CARAMEL UI");
   out->probe.count = 0;
   out->probe.max_hits = 8;
 }
@@ -249,6 +298,16 @@ bool theme_apply(Theme* theme, const char* key, const char* value) {
   } else if (strcmp(key, "ui.confirmed_slots") == 0) {
     theme->ui_api.confirmed_count =
         integer_list(value, theme->ui_api.confirmed, 16, theme->ui_api.confirmed_count);
+  } else if (strcmp(key, "ui.require_probe") == 0) {
+    theme->ui_api.require_probe = boolean(value, theme->ui_api.require_probe);
+  } else if (strcmp(key, "ui.draw_test") == 0) {
+    theme->ui_api.draw_test = boolean(value, theme->ui_api.draw_test);
+  } else if (strcmp(key, "ui.test_rect") == 0) {
+    number_list(value, theme->ui_api.rect, 4, theme->ui_api.rect);
+  } else if (strcmp(key, "ui.test_color") == 0) {
+    number_list(value, theme->ui_api.color, 4, theme->ui_api.color);
+  } else if (strcmp(key, "ui.test_label") == 0) {
+    copy_text(theme->ui_api.label, sizeof(theme->ui_api.label), value);
   } else if (strcmp(key, "probe.slots") == 0) {
     theme->probe.count = integer_list(value, theme->probe.slots, 16, theme->probe.count);
   } else if (strcmp(key, "probe.hits") == 0) {

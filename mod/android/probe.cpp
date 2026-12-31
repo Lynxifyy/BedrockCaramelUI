@@ -27,6 +27,7 @@ struct ProbeState {
 
 ProbeState g_probes[kMaxProbeSlots];
 int g_probe_count = 0;
+ProbeHitFn g_hit_callback = nullptr;
 
 ProbeState* find_slot(int slot) {
   for (int index = 0; index < g_probe_count; index += 1) {
@@ -49,6 +50,10 @@ void intercept(shadowhook_cpu_context_t* context, void* data) {
   if (state->hits == 1) {
     state->context = reinterpret_cast<const void*>(context->regs[0]);
   }
+  if (g_hit_callback != nullptr) {
+    g_hit_callback(state->slot, reinterpret_cast<void*>(context->regs[0]),
+                   reinterpret_cast<void*>(context->regs[1]));
+  }
   if (state->max_hits >= 0 && state->hits > static_cast<unsigned long long>(state->max_hits)) {
     return;
   }
@@ -64,6 +69,8 @@ void intercept(shadowhook_cpu_context_t* context, void* data) {
 #endif
 
 }  // namespace
+
+void probe_set_hit_callback(ProbeHitFn callback) { g_hit_callback = callback; }
 
 int probe_install(const ProbeTarget* targets, int count, int max_hits) {
 #ifdef CARAMEL_PROBE

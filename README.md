@@ -261,8 +261,11 @@ through `MinecraftUIRenderContext` needs a slot that is *known* to be
 * `probe.slots = 17,21,22` watches those slots through a ShadowHook interceptor,
   logging what they are called with and forwarding untouched. A probe never calls
   a slot, so a wrong guess costs a log line.
-* `draw.ui_api = on` is refused until the three indices match the generated map
-  *and* appear in `ui.confirmed_slots` — the list a probe run justifies.
+* `draw.ui_api = on` (the default) draws through the game's own context, from
+  inside its flush calls: a tinted rectangle and a label. The indices come from
+  the generated map (`-1` = "whatever the map says"), so they follow a build whose
+  slots moved by one; a hand-typed index that disagrees is refused.
+* `ui.require_probe = on` puts the probe round-trip back in front of the call.
 
 `docs/NATIVE.md` has the table and the reasoning. Builds that match no profile
 are refused the same way: no hooks, no drawing, a log line naming the builds that

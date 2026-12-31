@@ -34,18 +34,34 @@ detect.route_ttl_ms = 1500
 detect.frame_ttl_ms = 400
 detect.fallback_to_ui_frame = off
 
-# Off: the skin is drawn as a GL overlay on top of the vanilla menu. On would draw
-# through MinecraftUIRenderContext instead — but it stays refused until three
-# slots are named, agree with the generated slot map for this build, *and* have
-# been confirmed by a probe run. See "Naming the UI slots" in docs/NATIVE.md.
-draw.ui_api = off
+# On: the mod also draws through Minecraft's own UI context, inside the game's
+# flush calls, where the context is live. The indices come from the generated
+# slot map for the running build, never from this file — a number here that
+# disagrees with the map is refused, not used.
+draw.ui_api = on
 
-# The slot indices, when you get to it. -1 means "not set", and the gate refuses
-# a -1. ui.confirmed_slots is the list of indices a probe run actually saw being
-# called; typing an index here without probing it does not unlock anything.
+# Draw the test overlay (a tinted rectangle and a label) so the first launch
+# shows whether the path works. Off turns it into a plain overlay-only skin.
+ui.draw_test = on
+ui.test_rect = 40, 120, 440, 260
+ui.test_color = 0.55, 0.29, 0.55, 1.0
+ui.test_label = CARAMEL UI
+
+# Off: an index that matches the slot map is enough. On: the index must also be
+# listed in ui.confirmed_slots by a probe run. Turn this on to go back to
+# "nothing is called until it has been seen being called".
+ui.require_probe = off
+
+# The slot indices. -1 means "whatever the slot map says for this build", which is
+# what you want: 1.26.33.1 has drawText 16 / flushText 17 / flushImages 20 /
+# fillRectangle 21 and 1.26.60.04 has 17 / 18 / 21 / 22, so a fixed number is
+# wrong on one of them and the gate will refuse it.
 ui.fill_slot = -1
 ui.text_slot = -1
 ui.flush_slot = -1
+
+# Indices a probe run has actually seen being called. Only consulted when
+# ui.require_probe is on.
 ui.confirmed_slots =
 
 # Probes: watch these slots, log what they are called with, forward untouched.

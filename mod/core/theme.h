@@ -62,6 +62,14 @@ struct Theme {
     int flush_slot;
     int confirmed[16];
     int confirmed_count;
+    // Off by default: the user can decide that a map-matched index is enough.
+    // The gate still refuses an index that disagrees with the generated map.
+    bool require_probe;
+    // Draw a visible test overlay from inside the game's own flush calls.
+    bool draw_test;
+    float rect[4];   // x1, y1, x2, y2 in UI units
+    float color[4];  // r, g, b, a
+    char label[32];
   } ui_api;
 
   /**

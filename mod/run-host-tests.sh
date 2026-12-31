@@ -15,8 +15,8 @@ OUT=${OUT:-/tmp/caramel-host-tests}
 "$CXX" -std=c++17 -O1 -g \
   -fsanitize=address,undefined -fno-omit-frame-pointer \
   -Wall -Wextra -Werror \
-  -I "$ROOT/mod/core" \
-  "$ROOT"/mod/core/*.cpp "$ROOT"/mod/tests/host_main.cpp \
+  -I "$ROOT/mod/core" -I "$ROOT/mod/android" \
+  "$ROOT"/mod/core/*.cpp "$ROOT"/mod/android/ui_draw.cpp "$ROOT"/mod/tests/host_main.cpp \
   -o "$OUT"
 
 "$OUT"
