@@ -82,3 +82,13 @@ test('both manifests and package.json agree on the release', () => {
   assert.strictEqual(manifest.version, pkg.version);
   assert.strictEqual(universe.id, manifest.name.toLowerCase());
 });
+
+test('the native package and the library agree on the release', () => {
+  assert.strictEqual(readJson('mod/manifest.json').version, manifest.version);
+  // The library logs its own version from a header no packager rewrites, so it is
+  // a second place to edit and the only one that cannot be derived.
+  const header = fs.readFileSync(path.join(ROOT, 'mod/core/version.h'), 'utf8');
+  const declared = header.match(/kVersion\[\]\s*=\s*"([^"]+)"/);
+  assert.ok(declared, 'mod/core/version.h declares kVersion');
+  assert.strictEqual(declared[1], manifest.version);
+});

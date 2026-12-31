@@ -9,13 +9,16 @@ into the game's own GL context with Frida. Two builds are supported —
 
 | Route | What it is | Package |
 | --- | --- | --- |
-| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.0-arm64-v8a.levipack` |
-| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.0-arm64-v8a.zip` |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.1-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.1-arm64-v8a.zip` |
 
 Both draw the same skin and neither touches input. The native route is the one
 being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
 and [docs/UI_OFFSETS.md](docs/UI_OFFSETS.md), and 2.0.0 adds drawing through the
-game's own UI context (a test overlay so far). The rest of this page describes
+game's own UI context (a test overlay so far). 2.0.1 fixes that path: the flush
+call is a replacement hook rather than a read-only interceptor, each flush's own
+context is used instead of the first one ever seen, and the native package is
+built and checked in CI. The rest of this page describes
 the Frida route, which is the one with a device-tested install path.
 
 The target is the title screen: the logo band and the four vanilla buttons

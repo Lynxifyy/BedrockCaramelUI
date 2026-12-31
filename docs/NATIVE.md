@@ -188,7 +188,7 @@ happened, in `<mod dir>/caramel.log`, which is flushed after every line so it
 survives the process dying mid-frame:
 
 ```
-CaramelUI native 2.0.0 (with config at …/caramel.ini)
+CaramelUI native 2.0.1 (with config at …/caramel.ini)
 using the 1.26.33.1 profile (…)
 draw.ui_api: gate passed (all three slots are in the map and match it)
 probe slot 20 hit 1: this=0x… x1=0x… x2=0x… x3=0x… s0=0.000 s1=0.000 s2=0.000 s3=0.000

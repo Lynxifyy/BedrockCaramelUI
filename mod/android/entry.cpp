@@ -34,6 +34,7 @@
 #include "profiles.h"
 #include "scene.h"
 #include "theme.h"
+#include "version.h"
 #include "view_strings.h"
 
 namespace {
@@ -561,8 +562,8 @@ bool start(const char* mod_root_path, const char* reason) {
     char config[600];
     snprintf(config, sizeof(config), "%s/caramel.ini", root);
     const bool configured = caramel::theme_load(&g_state.theme, config);
-    caramel::logf(caramel::Level::kInfo, "CaramelUI native 2.0.0 (%s config at %s)",
-                  configured ? "with" : "default", config);
+    caramel::logf(caramel::Level::kInfo, "CaramelUI native %s (%s config at %s)",
+                  caramel::kVersion, configured ? "with" : "default", config);
     caramel::detector_init(&g_state.detector, g_state.theme);
     g_state.engine = caramel::shadowhook_engine(g_state.debug_build);
     g_state.started = true;
