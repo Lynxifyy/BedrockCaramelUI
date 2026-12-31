@@ -32,3 +32,10 @@
   inside a package, stages to `<mod root>/data/caramelui` (the folder the launcher's copy
   skips), reuses the gadget via `/proc/self/maps`, and writes `loader.log`. Details in
   `2026-12-27.md`.
+- 1.0.1 payload runtime bugs (2026-12-27): profile picked by `render` signature (module
+  `size` is a mapped span, never the APK file length); `ptr.readByteArray(len)` not
+  `Memory.readByteArray`; `0` not `null` for `uint32` GL args; exactly one EGL swap hook;
+  `stringsOn` understands libc++ `std::string` SSO + heap; gles saves/restores
+  program/buffer/texture/active-texture/viewport/enable-flags/VAO. Staged gadget is
+  `chmod 0444` (Android 14+ dynamic code loading). Test doubles must throw on `null`
+  uint32 and report a span ≠ librarySize. Details in `2026-12-27.md`.
