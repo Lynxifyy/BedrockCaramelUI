@@ -55,3 +55,14 @@
   ShadowHook compiles as C only, and `sh_jni.c` must be excluded.
 - Drawing via `MinecraftUIRenderContext` is off by default: no slot is verified as
   `fillRectangle`. See `docs/NATIVE.md`.
+
+## BedrockCaramelUI: offsets verified against real APKs (2026-12-31)
+
+- mcpedl.org download route: POST `file_id` to `https://mcpedl.org/show_file.php`
+  (from the version page form), the reply links `file.mcpedl.org/.../minecraft-*.apk`.
+- Both packs verify against the shipped libs: 26.60.04 390/394 slots
+  (sha256 `86311ef13fac65cf…`), 26.33 366/368.
+- `tools/dump_ui_slots.py` → `docs/UI_OFFSETS.md`, `docs/UI_OFFSETS-26.33.md`,
+  `offsets/ui-slots-*.json`: every UI vtable slot + verified flag + `ui_*` materials.
+- All `ui_*` material names are referenced from one mesh-flush function, so material
+  evidence is only meaningful one call down (depth 2 makes every slot look alike).
