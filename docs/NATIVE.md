@@ -152,10 +152,15 @@ What is called, and why that shape:
 | `flushText` | 17 / 18 | the hook point for the label |
 | `drawText` | 16 / 17 | `(ctx, Font*, string*, Vec3*, Color*, alpha, scale, shadow)` |
 
-The rectangle signature is not a guess: the 26.60.4 candidate's prologue is
-`ldp s8, s0, [x21]` / `ldp s9, s1, [x21, #8]`, so it reads four floats through
-x1 and takes no float arguments of its own — `mod/core/argshape.cpp` measures
-exactly that at startup and logs it (`fill slot 21 -> 0x… (1 gp, 0 fp)`). The
+The rectangle signature has evidence behind it: the 26.60.4 candidate's prologue
+is `ldp s8, s0, [x21]` / `ldp s9, s1, [x21, #8]`, i.e. four contiguous floats
+read through the pointer that arrived in x1, and the offsets tool measures both
+builds' fill slot as three integer arguments and no float spills (`iii`) — a
+pointer in, no geometry by value. `mod/core/argshape.cpp` re-measures this at
+startup and logs it (`fill slot 21 -> 0x… (2 gp, 0 fp)`), and warns if the
+measurement contradicts the call (no argument register, or float registers
+spilled) — a contradiction draws a wrong rectangle rather than crashing, because
+every pointer handed over is checked against the maps first. The
 label needs a `Font&`, which cannot be invented, so the first real `drawText`
 call is used only to *read* x1; if no font has been seen, the rectangle is drawn
 and the label is skipped rather than guessed.

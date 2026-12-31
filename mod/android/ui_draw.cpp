@@ -123,10 +123,22 @@ bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, voi
        "ui_draw: ctx %p, fill slot %d -> %p (%d gp, %d fp), text slot %d -> %p (%d gp, %d fp)",
        context, draw->fill_slot, draw->fill_fn, fill.gp, fill.fp, draw->text_slot, draw->text_fn,
        text.gp, text.fp);
-  if (fill.gp < 1) {
+  // The call passes the rectangle as one pointer to four floats and the colour as
+  // another pointer. A prologue that spills float registers instead would mean
+  // the rectangle arrives by value, and the call would draw somewhere wrong
+  // rather than crash - the pointers it is handed are all mapped. Say so, since
+  // the difference is invisible in a screenshot of a working build.
+  if (fill.gp < 2) {
     logf(Level::kWarn,
-         "ui_draw: the fill slot does not read an argument register; the rectangle call is a "
-         "guess and may do nothing");
+         "ui_draw: the fill slot spills %d argument register(s); the rectangle call assumes two "
+         "pointers and may do nothing",
+         fill.gp);
+  }
+  if (fill.fp > 0) {
+    logf(Level::kWarn,
+         "ui_draw: the fill slot spills %d float register(s), so it takes its geometry by value; "
+         "this call passes pointers and the rectangle may land somewhere unexpected",
+         fill.fp);
   }
   if (guard_exists(draw->guard_path)) {
     draw->text_blocked = true;
