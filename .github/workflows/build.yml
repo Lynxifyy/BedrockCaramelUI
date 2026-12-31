@@ -207,18 +207,28 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      # Attaches the two zips and their checksums to the tag's release. No `body:`:
-      # softprops/action-gh-release overwrites the description of an existing release,
-      # and the description of a release people read is not something a build should
-      # rewrite. A release that does not exist yet gets generated notes.
+      # download-artifact keeps whatever paths each upload declared, so the launcher
+      # packages arrive as artifacts/packaged/<abi>/... and not at the top. v2.0.0
+      # was published with no assets at all because the globs assumed the flat
+      # layout and softprops treats an unmatched pattern as a note, not an error.
+      # Collect first, then assert something was collected.
+      - name: Collect the release files
+        run: |
+          set -eu
+          mkdir -p release
+          find artifacts -type f \
+            \( -name 'CaramelUI-*.zip' -o -name 'CaramelUI-*.zip.sha256' \) \
+            ! -name '*-apk-libs.zip' -exec cp {} release/ \;
+          ls -l release
+          test -n "$(ls -A release)"
+
+      # Attaches the launcher packages and their checksums to the tag's release. No
+      # `body:`: softprops/action-gh-release overwrites the description of an
+      # existing release, and the description of a release people read is not
+      # something a build should rewrite. A release that does not exist yet gets
+      # generated notes.
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            artifacts/CaramelUI-*-arm64-v8a.zip
-            artifacts/CaramelUI-*-arm64-v8a.zip.sha256
-            artifacts/CaramelUI-*-LeviLauncher-arm64-v8a.zip
-            artifacts/CaramelUI-*-LeviLauncher-arm64-v8a.zip.sha256
-            artifacts/CaramelUI-*-armeabi-v7a.zip
-            artifacts/CaramelUI-*-x86_64.zip
+          files: release/*
           generate_release_notes: true
