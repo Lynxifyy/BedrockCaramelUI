@@ -189,6 +189,31 @@ def validate_universe(manifest: dict) -> None:
             raise PackageError('manifest.json: every hook needs a "signature"')
 
 
+# A packaged library is opened with dlopen, so the entry has to be executable:
+# an archive entry with 0600 or 0644 extracts to a file the loader will not map
+# as code ("is not accessible for read/exec"). Python's ZipInfo defaults to 0600.
+LIBRARY_MODE = 0o755
+FILE_MODE = 0o644
+
+
+def entry_mode(name: str) -> int:
+    return LIBRARY_MODE if name.endswith(".so") else FILE_MODE
+
+
+def check_modes(path: str) -> list[str]:
+    """Every `.so` in the archive must carry the executable bit; others must not."""
+    problems = []
+    with zipfile.ZipFile(path) as archive:
+        for info in archive.infolist():
+            mode = (info.external_attr >> 16) & 0o777
+            if info.filename.endswith(".so"):
+                if mode & 0o111 != 0o111:
+                    problems.append(f"{info.filename} is {mode:04o}, needs 0755")
+            elif mode not in (0, FILE_MODE):
+                problems.append(f"{info.filename} is {mode:04o}, expected 0644")
+    return problems
+
+
 def write_zip(path: str, entries: list[tuple[str, str | bytes]]) -> None:
     """Write a deterministic zip: fixed timestamps, deflate, sorted entry order."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -196,7 +221,7 @@ def write_zip(path: str, entries: list[tuple[str, str | bytes]]) -> None:
         for name, source in sorted(entries, key=lambda item: item[0]):
             info = zipfile.ZipInfo(name, date_time=FIXED_TIMESTAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
+            info.external_attr = entry_mode(name) << 16
             if isinstance(source, bytes):
                 archive.writestr(info, source)
             else:
@@ -218,6 +243,8 @@ def check_archive(path: str, required: list[str]) -> None:
     if missing:
         raise PackageError(f"{os.path.basename(path)} is missing {', '.join(missing)}")
     shared_objects = sorted(name for name in present if name.lower().endswith(".so"))
+    for problem in check_modes(path):
+        raise PackageError(f"{os.path.basename(path)}: {problem}")
     if len(shared_objects) != 1:
         raise PackageError(
             f"{os.path.basename(path)} carries {len(shared_objects)} .so files "

@@ -25,7 +25,15 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from package_mods import PackageError, validate_preload_native  # noqa: E402
+from package_mods import (  # noqa: E402
+    PackageError,
+    check_modes,
+    entry_mode,
+    validate_preload_native,
+)
+
+# Deterministic, and the same timestamp the other packagers use.
+FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD = os.path.join(ROOT, "mod")
@@ -47,11 +55,19 @@ def build(abi: str, manifest: dict) -> list[str]:
     for path in (archive, archive + ".levipack", os.path.join(OUT, f"{name}.levipack")):
         if os.path.exists(path):
             os.remove(path)
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
-        bundle.write(os.path.join(MOD, "manifest.json"), "manifest.json")
-        bundle.write(library, "libcaramelui.so")
-        for extra in EXTRAS:
-            bundle.write(os.path.join(MOD, extra), extra)
+    sources = [("manifest.json", os.path.join(MOD, "manifest.json")),
+               ("libcaramelui.so", library)] + [(extra, os.path.join(MOD, extra))
+                                                for extra in EXTRAS]
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
+        for entry_name, source in sources:
+            info = zipfile.ZipInfo(entry_name, date_time=FIXED_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = entry_mode(entry_name) << 16
+            with open(source, "rb") as handle:
+                bundle.writestr(info, handle.read())
+    problems = check_modes(archive)
+    if problems:
+        raise PackageError("; ".join(problems))
     # LeviLauncher accepts `.levipack` as the same zip with another name.
     os.replace(archive, os.path.join(OUT, f"{name}.levipack"))
     return [os.path.join(OUT, f"{name}.levipack")]

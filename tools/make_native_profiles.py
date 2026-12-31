@@ -61,7 +61,6 @@ def main() -> int:
         "struct Profile {",
         "  const char* label;",
         "  const char* versionName;",
-        "  uint32_t librarySizeHint;",
         "  ProfileSlot render;",
         "  ProfileSlot bindings;",
         "};",
@@ -76,7 +75,6 @@ def main() -> int:
             slots.append((int(slot["address"], 16), slot["signature"], slot["slot"]))
         lines.append("    {")
         lines.append(f"        {c_string(game['versionLabel'])}, {c_string(game['versionName'])},")
-        lines.append(f"        {game['librarySize']}u,")
         for name, (rva, signature, index) in zip(("render", "bindings"), slots):
             lines.append(f"        /* {name} */ {{{rva}u, {c_string(signature)}, {index}}},")
         lines.append("    },")

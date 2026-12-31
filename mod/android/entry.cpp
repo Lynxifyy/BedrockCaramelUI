@@ -421,6 +421,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
   if (g_state.started) {
+    caramel::overlay_end(&g_state.overlay);
     unhook_all();
     caramel::logf(caramel::Level::kInfo, "disabled: every hook is out");
   }
@@ -429,6 +430,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
 
 extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
   g_state.stop_watch = true;
+  caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();
     caramel::shadowhook_shutdown();
@@ -476,6 +478,7 @@ extern "C" __attribute__((visibility("default"))) void universe_tick(void) {
 
 extern "C" __attribute__((visibility("default"))) void universe_shutdown(void) {
   g_state.stop_watch = true;
+  caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();
   }

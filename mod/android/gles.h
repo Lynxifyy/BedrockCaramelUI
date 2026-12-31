@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <stdint.h>
 
 #include "scene.h"
@@ -20,6 +21,7 @@ struct GlState {
   int array_buffer;
   int texture;
   int active_texture;
+  int unpack_alignment;
   int viewport[4];
   bool blend;
   bool depth_test;
@@ -40,6 +42,9 @@ struct OverlayRenderer {
   int loc_pos;
   int loc_color;
   int loc_uv;
+  // Set by overlay_end from whatever thread disables the mod, consumed on the
+  // GL thread: deleting a texture or program needs a current context.
+  std::atomic<int> release_pending;
   uint8_t atlas_bytes[1024 * 8];
   Vertex solid[caramel::kMaxSolidVertices];
   Vertex glyphs[caramel::kMaxGlyphVertices];
@@ -58,5 +63,12 @@ bool overlay_draw(OverlayRenderer* renderer, const Batch& solid, const Batch& gl
 
 /** The current viewport, as the surface size to lay the skin out against. */
 bool overlay_surface_size(float* width, float* height);
+
+/**
+ * Drops the program and the atlas. Safe from any thread: the objects are only
+ * deleted on the next draw, which is the GL thread with the game's context
+ * current. Never deletes id 0 and never hands GL a null pointer.
+ */
+void overlay_end(OverlayRenderer* renderer);
 
 }  // namespace caramel

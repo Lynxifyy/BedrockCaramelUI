@@ -101,6 +101,8 @@ struct Gl {
   void (*get_integrv)(unsigned, int*);
   void (*get_booleanv)(unsigned, unsigned char*);
   void (*bind_buffer)(unsigned, unsigned);
+  void (*delete_program)(unsigned);
+  void (*delete_textures)(int, const unsigned*);
 };
 
 Gl g_gl;
@@ -139,6 +141,7 @@ void capture(GlState* state) {
   g_gl.get_integrv(GL_ARRAY_BUFFER_BINDING, &state->array_buffer);
   g_gl.get_integrv(GL_TEXTURE_BINDING_2D, &state->texture);
   g_gl.get_integrv(GL_ACTIVE_TEXTURE, &state->active_texture);
+  g_gl.get_integrv(GL_UNPACK_ALIGNMENT, &state->unpack_alignment);
   g_gl.get_integrv(GL_VIEWPORT, state->viewport);
   unsigned char flag = 0;
   g_gl.get_booleanv(GL_BLEND, &flag);
@@ -170,6 +173,30 @@ void restore(const GlState& state) {
   if (g_gl.bind_buffer != nullptr) {
     g_gl.bind_buffer(GL_ARRAY_BUFFER, static_cast<unsigned>(state.array_buffer));
   }
+  g_gl.pixel_storei(GL_UNPACK_ALIGNMENT, state.unpack_alignment);
+}
+
+// Deleting GL objects is only legal with a current context, so teardown is
+// deferred to the next frame; until then the ids stay valid and nothing here
+// calls into the driver with a zero id or a null array.
+void release_if_pending(OverlayRenderer* renderer) {
+  if (renderer->release_pending.load(std::memory_order_relaxed) == 0) {
+    return;
+  }
+  renderer->release_pending.store(0, std::memory_order_relaxed);
+  if (renderer->program != 0 && g_gl.delete_program != nullptr) {
+    g_gl.delete_program(renderer->program);
+  }
+  if (renderer->atlas != 0 && g_gl.delete_textures != nullptr) {
+    const unsigned atlas = renderer->atlas;
+    g_gl.delete_textures(1, &atlas);
+  }
+  logf(Level::kInfo, "overlay released program %u and atlas %u", renderer->program,
+       renderer->atlas);
+  renderer->program = 0;
+  renderer->atlas = 0;
+  renderer->ready = false;
+  renderer->failed = false;
 }
 
 bool ensure_program(OverlayRenderer* renderer) {
@@ -206,6 +233,18 @@ bool ensure_program(OverlayRenderer* renderer) {
   renderer->loc_pos = g_gl.get_attrib_location(renderer->program, "aPos");
   renderer->loc_color = g_gl.get_attrib_location(renderer->program, "aColor");
   renderer->loc_uv = g_gl.get_attrib_location(renderer->program, "aUV");
+  // A location of -1 means the linker dropped the input. Cast to unsigned it is
+  // 0xFFFFFFFF, which every driver rejects; refuse the program instead of
+  // issuing a call that is invalid by construction.
+  if (renderer->loc_viewport < 0 || renderer->loc_font < 0 || renderer->loc_textured < 0 ||
+      renderer->loc_pos < 0 || renderer->loc_color < 0 || renderer->loc_uv < 0) {
+    logf(Level::kError, "overlay program is missing inputs (viewport %d font %d textured %d "
+                        "pos %d colour %d uv %d)",
+         renderer->loc_viewport, renderer->loc_font, renderer->loc_textured, renderer->loc_pos,
+         renderer->loc_color, renderer->loc_uv);
+    renderer->failed = true;
+    return false;
+  }
 
   font_build_atlas(renderer->atlas_bytes, static_cast<int>(sizeof(renderer->atlas_bytes)));
   g_gl.gen_textures(1, &renderer->atlas);
@@ -329,6 +368,7 @@ bool overlay_draw(OverlayRenderer* renderer, const Batch& solid_batch, const Bat
   if (renderer == nullptr || !renderer->loaded || width < 32 || height < 32) {
     return false;
   }
+  release_if_pending(renderer);
   // Captured before `ensure_program`: building the program and uploading the
   // atlas bind and change state too, and it is the game's to get back.
   GlState saved{};
@@ -361,6 +401,15 @@ bool overlay_draw(OverlayRenderer* renderer, const Batch& solid_batch, const Bat
   restore(saved);
   renderer->frames += 1;
   return true;
+}
+
+void overlay_end(OverlayRenderer* renderer) {
+  if (renderer == nullptr) {
+    return;
+  }
+  renderer->release_pending.store(1, std::memory_order_relaxed);
+  renderer->ready = false;
+  logf(Level::kInfo, "overlay teardown requested; the next frame releases the GL objects");
 }
 
 }  // namespace caramel
