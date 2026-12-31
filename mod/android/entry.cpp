@@ -23,6 +23,8 @@
 #include "detect.h"
 #include "engine_shadowhook.h"
 #include "gles.h"
+#include "probe.h"
+#include "ui_gate.h"
 #include "hook_plan.h"
 #include "layout.h"
 #include "log.h"
@@ -44,6 +46,10 @@ struct HookSlot {
   const char* name;
   void* handle;
 };
+
+// Defined below; the hook installer calls them once the profile is known.
+void start_probes();
+void report_ui_api_gate();
 
 struct State {
   bool started;
@@ -320,7 +326,73 @@ bool try_start(const char* reason) {
   g_state.hooks_installed = g_state.hook_count > 0;
   caramel::logf(g_state.hooks_installed ? caramel::Level::kInfo : caramel::Level::kError,
                 "%d hook(s) installed", g_state.hook_count);
+  start_probes();
+  report_ui_api_gate();
   return g_state.hooks_installed;
+}
+
+/**
+ * Turns `probe.slots` into interceptors. A probe only ever *watches*: it logs
+ * the arguments a slot is called with and lets the original run. Nothing here
+ * calls a slot, so a wrong guess costs a log line, not a crash.
+ */
+void start_probes() {
+  if (g_state.theme.probe.count <= 0 || g_state.profile == nullptr) {
+    return;
+  }
+  caramel::ProbeTarget targets[16];
+  int count = 0;
+  const uintptr_t base = reinterpret_cast<uintptr_t>(caramel::address_of(g_state.module.base));
+  for (int index = 0; index < g_state.theme.probe.count; index += 1) {
+    const int slot = g_state.theme.probe.slots[index];
+    const caramel::UiSlot* entry = nullptr;
+    for (int candidate = 0; candidate < caramel::kUiSlotCount; candidate += 1) {
+      if (caramel::kUiSlots[candidate].slot == slot &&
+          strcmp(caramel::kUiSlots[candidate].version, g_state.profile->versionName) == 0) {
+        entry = &caramel::kUiSlots[candidate];
+        break;
+      }
+    }
+    if (entry == nullptr) {
+      caramel::logf(caramel::Level::kWarn,
+                    "probe slot %d is not in the slot map for %s: not watching it", slot,
+                    g_state.profile->versionName);
+      continue;
+    }
+    targets[count].slot = slot;
+    targets[count].address = reinterpret_cast<void*>(base + entry->rva);
+    count += 1;
+  }
+  if (count == 0) {
+    return;
+  }
+  const int installed = caramel::probe_install(targets, count, g_state.theme.probe.max_hits);
+  caramel::logf(caramel::Level::kInfo, "%d of %d probe(s) installed (read-only, pass-through)",
+                installed, count);
+}
+
+/**
+ * `draw.ui_api` is gated, so this reports what the gate decided and why. An
+ * allowed decision still draws nothing until the draw path itself exists; what
+ * matters here is that an unconfirmed slot can never reach one.
+ */
+void report_ui_api_gate() {
+  if (!g_state.theme.ui_api.enabled) {
+    return;
+  }
+  const char* version = g_state.profile == nullptr ? nullptr : g_state.profile->versionName;
+  const caramel::GateDecision decision = caramel::ui_gate_evaluate(g_state.theme.ui_api, version);
+  if (decision.allowed) {
+    caramel::logf(caramel::Level::kInfo,
+                  "draw.ui_api: gate passed (%s). The draw call itself is not implemented yet; "
+                  "the confirmed slot indices and the captured render context are what it needs.",
+                  decision.detail);
+    return;
+  }
+  caramel::logf(caramel::Level::kWarn,
+                "draw.ui_api refused: %s (%s). Probe the slot first (probe.slots), then list the "
+                "index it confirms in ui.confirmed_slots.",
+                caramel::gate_reason_text(decision.reason), decision.detail);
 }
 
 void* watch_thread(void*) {
@@ -420,6 +492,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
 }
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
+  caramel::probe_uninstall();
   if (g_state.started) {
     caramel::overlay_end(&g_state.overlay);
     unhook_all();
@@ -430,6 +503,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
 
 extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
   g_state.stop_watch = true;
+  caramel::probe_uninstall();
   caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();
@@ -478,6 +552,7 @@ extern "C" __attribute__((visibility("default"))) void universe_tick(void) {
 
 extern "C" __attribute__((visibility("default"))) void universe_shutdown(void) {
   g_state.stop_watch = true;
+  caramel::probe_uninstall();
   caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();

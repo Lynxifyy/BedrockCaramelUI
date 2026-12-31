@@ -50,12 +50,29 @@ struct Theme {
   /**
    * Draw with Minecraft's own UI API instead of the GL overlay.
    *
-   * Off, and it stays off until the profile knows which MinecraftUIRenderContext
-   * slot is fillRectangle: the recorded slots carry inferred shapes, not names,
-   * so guessing would mean calling an arbitrary function through a vtable with
-   * the game's own context. See docs/NATIVE.md.
+   * `enabled` on its own draws nothing: the gate in ui_gate.cpp also wants all
+   * three slot indices named *and* listed in `confirmed`, which only a probe run
+   * can justify. A slot index typed in here is a hypothesis, never a licence to
+   * call through a vtable.
    */
-  bool ui_api_draw;
+  struct UiApi {
+    bool enabled;
+    int fill_slot;
+    int text_slot;
+    int flush_slot;
+    int confirmed[16];
+    int confirmed_count;
+  } ui_api;
+
+  /**
+   * Pass-through probes: inline interceptors that log a slot's arguments and
+   * forward, without the mod ever calling the slot itself.
+   */
+  struct Probe {
+    int slots[16];
+    int count;
+    int max_hits;
+  } probe;
 };
 
 void theme_defaults(Theme* out);

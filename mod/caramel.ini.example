@@ -35,6 +35,22 @@ detect.frame_ttl_ms = 400
 detect.fallback_to_ui_frame = off
 
 # Off: the skin is drawn as a GL overlay on top of the vanilla menu. On would draw
-# through MinecraftUIRenderContext instead, which needs a verified slot for
-# fillRectangle and a valid context; see docs/NATIVE.md.
+# through MinecraftUIRenderContext instead — but it stays refused until three
+# slots are named, agree with the generated slot map for this build, *and* have
+# been confirmed by a probe run. See "Naming the UI slots" in docs/NATIVE.md.
 draw.ui_api = off
+
+# The slot indices, when you get to it. -1 means "not set", and the gate refuses
+# a -1. ui.confirmed_slots is the list of indices a probe run actually saw being
+# called; typing an index here without probing it does not unlock anything.
+ui.fill_slot = -1
+ui.text_slot = -1
+ui.flush_slot = -1
+ui.confirmed_slots =
+
+# Probes: watch these slots, log what they are called with, forward untouched.
+# Nothing here calls a slot, so a wrong guess costs a log line, not a crash.
+# Indices come from the candidate map in docs/NATIVE.md (26.60.4: drawText ~17,
+# flushImages ~21, fillRectangle ~22).
+probe.slots =
+probe.hits = 8

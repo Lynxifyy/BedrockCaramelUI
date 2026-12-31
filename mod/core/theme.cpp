@@ -68,6 +68,47 @@ float number(const char* value, float fallback) {
   return parsed;
 }
 
+int integer(const char* value, int fallback) {
+  if (value == nullptr) {
+    return fallback;
+  }
+  char* end = nullptr;
+  const long parsed = strtol(value, &end, 10);
+  if (end == value) {
+    return fallback;
+  }
+  return static_cast<int>(parsed);
+}
+
+/**
+ * "8, 9, 10" -> {8, 9, 10}. Anything that is not a number ends the list, so a
+ * typo degrades to "fewer confirmed slots", which the gate refuses.
+ */
+int integer_list(const char* value, int* out, int capacity, int fallback) {
+  if (value == nullptr || out == nullptr || capacity <= 0) {
+    return fallback;
+  }
+  int count = 0;
+  const char* cursor = value;
+  while (count < capacity) {
+    while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') {
+      cursor += 1;
+    }
+    if (*cursor == '\0') {
+      break;
+    }
+    char* end = nullptr;
+    const long parsed = strtol(cursor, &end, 10);
+    if (end == cursor) {
+      break;
+    }
+    out[count] = static_cast<int>(parsed);
+    count += 1;
+    cursor = end;
+  }
+  return count;
+}
+
 bool boolean(const char* value, bool fallback) {
   if (value == nullptr) {
     return fallback;
@@ -134,7 +175,13 @@ void theme_defaults(Theme* out) {
   out->detect.frame_ttl_ms = 400;
   out->detect.fallback_to_ui_frame = false;
 
-  out->ui_api_draw = false;
+  out->ui_api.enabled = false;
+  out->ui_api.fill_slot = -1;
+  out->ui_api.text_slot = -1;
+  out->ui_api.flush_slot = -1;
+  out->ui_api.confirmed_count = 0;
+  out->probe.count = 0;
+  out->probe.max_hits = 8;
 }
 
 bool theme_apply(Theme* theme, const char* key, const char* value) {
@@ -192,7 +239,20 @@ bool theme_apply(Theme* theme, const char* key, const char* value) {
   } else if (strcmp(key, "detect.fallback_to_ui_frame") == 0) {
     theme->detect.fallback_to_ui_frame = boolean(value, theme->detect.fallback_to_ui_frame);
   } else if (strcmp(key, "draw.ui_api") == 0) {
-    theme->ui_api_draw = boolean(value, theme->ui_api_draw);
+    theme->ui_api.enabled = boolean(value, theme->ui_api.enabled);
+  } else if (strcmp(key, "ui.fill_slot") == 0) {
+    theme->ui_api.fill_slot = integer(value, theme->ui_api.fill_slot);
+  } else if (strcmp(key, "ui.text_slot") == 0) {
+    theme->ui_api.text_slot = integer(value, theme->ui_api.text_slot);
+  } else if (strcmp(key, "ui.flush_slot") == 0) {
+    theme->ui_api.flush_slot = integer(value, theme->ui_api.flush_slot);
+  } else if (strcmp(key, "ui.confirmed_slots") == 0) {
+    theme->ui_api.confirmed_count =
+        integer_list(value, theme->ui_api.confirmed, 16, theme->ui_api.confirmed_count);
+  } else if (strcmp(key, "probe.slots") == 0) {
+    theme->probe.count = integer_list(value, theme->probe.slots, 16, theme->probe.count);
+  } else if (strcmp(key, "probe.hits") == 0) {
+    theme->probe.max_hits = integer(value, theme->probe.max_hits);
   } else {
     return false;
   }

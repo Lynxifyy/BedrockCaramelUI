@@ -10,45 +10,7 @@
   "librarySize": 342231392
  },
  "library": {
-  "size": 342231392,
-  "materials": [
-   "ui_async_loading_and_screen_animations",
-   "ui_banner",
-   "ui_conduit",
-   "ui_crosshair",
-   "ui_cubemap",
-   "ui_debug",
-   "ui_defs",
-   "ui_dragon_head",
-   "ui_fill_color",
-   "ui_fill_gradient",
-   "ui_fill_stencil",
-   "ui_grayscale",
-   "ui_grayscale_bilinear",
-   "ui_inventory_item_glint",
-   "ui_invert_overlay",
-   "ui_item",
-   "ui_item_glint",
-   "ui_item_glint_stencil",
-   "ui_item_multicolor_tint",
-   "ui_item_unglint_stencil",
-   "ui_mob_head",
-   "ui_profile_dropdown",
-   "ui_shield",
-   "ui_text",
-   "ui_text_msdf",
-   "ui_text_smooth",
-   "ui_text_to_speech",
-   "ui_texture_and_color",
-   "ui_texture_and_color_blur",
-   "ui_texture_and_color_blur_additive",
-   "ui_texture_and_color_tint",
-   "ui_textured",
-   "ui_textured_and_glcolor",
-   "ui_textured_and_glcolor_bilinear_sprite",
-   "ui_textured_and_glcolor_sprite",
-   "ui_textured_premultiplied_alpha"
-  ]
+  "size": 342231392
  },
  "classes": {
   "MinecraftUIRenderContext": {
@@ -61,8 +23,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 00 AA 00 ?? ?? 91 A8 ?? ?? F9 E8 ?? ?? F9 ?? ?? ?? ?? 76 ?? ?? F9"
     },
     {
@@ -71,8 +31,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -81,8 +39,6 @@
      "args": "this,pointer,pointer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "48 ?? ?? 39 4A ?? ?? A9 E0 03 01 AA 0B FD 41 D3"
     },
     {
@@ -91,8 +47,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x38",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? BD C0 03 5F D6"
     },
     {
@@ -101,8 +55,6 @@
      "args": "this+1i+1f",
      "role": "shape:setter@0x38",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? BD C0 03 5F D6"
     },
     {
@@ -111,8 +63,6 @@
      "args": "this,integer,integer,integer,integer,integer,integer+7i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5A D0 3B D5 F3 03 00 AA 00 ?? ?? 91 48 ?? ?? F9 F6 03 06 AA"
     },
     {
@@ -121,8 +71,6 @@
      "args": "this,unknown,unknown,unknown,unknown,integer+6i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? A9 A0 ?? ?? BC"
     },
     {
@@ -131,8 +79,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 E9 03 00 AA"
     },
     {
@@ -141,8 +87,6 @@
      "args": "this,integer+2i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EF ?? ?? 6D ED ?? ?? 6D EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 08 40 20 1E"
     },
     {
@@ -151,8 +95,6 @@
      "args": "this,integer,integer,integer,integer,integer,integer+7i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 48 D0 3B D5 F9 03 06 2A"
     },
     {
@@ -161,8 +103,6 @@
      "args": "this,integer,pointer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 40 ?? ?? 2D"
     },
     {
@@ -171,8 +111,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FC ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 08 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? A9"
     },
     {
@@ -181,8 +119,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F4 03 01 AA F3 03 00 AA 28 ?? ?? F9 ?? ?? ?? 12"
     },
     {
@@ -191,8 +127,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? B9 ?? ?? ?? ??"
     },
     {
@@ -201,8 +135,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -211,8 +143,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 00 ?? ?? F9"
     },
     {
@@ -221,8 +151,6 @@
      "args": "this,integer,integer,integer+4i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F3 03 03 2A"
     },
     {
@@ -231,8 +159,6 @@
      "args": "this,integer,integer+3i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 08 40 20 1E F3 03 02 AA C8 ?? ?? F9 F4 03 01 AA"
     },
     {
@@ -241,8 +167,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? F9 29 ?? ?? 11"
     },
     {
@@ -251,8 +175,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? F9 29 ?? ?? 51"
     },
     {
@@ -261,8 +183,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 1F ?? ?? 39 08 ?? ?? F9 09 ?? ?? F9 2A ?? ?? 39"
     },
     {
@@ -271,8 +191,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 01 AA F4 03 00 AA ?? ?? ?? ?? 60 ?? ?? 2D"
     },
     {
@@ -281,8 +199,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F5 03 01 AA"
     },
     {
@@ -291,8 +207,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? F9 00 ?? ?? F9 20 ?? ?? 2D"
     },
     {
@@ -301,8 +215,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EC ?? ?? FC EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9"
     },
     {
@@ -311,8 +223,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 ?? ?? ?? 34 1F ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -321,8 +231,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 0A ?? ?? 39 3F 01 0A 6B"
     },
     {
@@ -331,8 +239,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x134",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 0A ?? ?? 39 09 ?? ?? 39 3F 01 0A 6B"
     },
     {
@@ -341,8 +247,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4"
     },
     {
@@ -351,8 +255,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 02 ?? ?? F9 E0 03 01 AA E1 03 08 AA"
     },
     {
@@ -361,8 +263,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "09 ?? ?? F9 E8 03 00 AA E3 03 02 2A E0 03 01 AA"
     },
     {
@@ -371,8 +271,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 00 10 2E 1E"
     },
     {
@@ -381,8 +279,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 16 ?? ?? A9 DF 02 17 EB ?? ?? ?? 54 F3 03 00 AA"
     },
     {
@@ -391,8 +287,6 @@
      "args": "this,integer,integer+3i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 08 AA F6 03 00 AA 08 ?? ?? F9 E0 03 01 AA"
     },
     {
@@ -401,8 +295,6 @@
      "args": "this,pointer+2i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 5A D0 3B D5 F3 03 08 AA 49 ?? ?? F9 A9 ?? ?? F8 29 ?? ?? 39 2A ?? ?? F9 2B FD 41 D3 3F 01 00 72 69 01 8A 9A ?? ?? ?? B4 F6 03 00 AA E0 03 02 AA"
     },
     {
@@ -411,23 +303,6 @@
      "args": "this,integer+2i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor_sprite",
-      "ui_textured_and_glcolor_bilinear_sprite",
-      "ui_grayscale",
-      "ui_grayscale_bilinear",
-      "ui_inventory_item_glint",
-      "ui_item_glint_stencil",
-      "ui_item_unglint_stencil",
-      "ui_banner",
-      "ui_shield",
-      "ui_dragon_head",
-      "ui_mob_head",
-      "ui_conduit",
-      "ui_item",
-      "ui_item_multicolor_tint"
-     ],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F5 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 16 ?? ?? A9"
     },
     {
@@ -436,23 +311,6 @@
      "args": "this,integer,integer+3i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor_sprite",
-      "ui_textured_and_glcolor_bilinear_sprite",
-      "ui_grayscale",
-      "ui_grayscale_bilinear",
-      "ui_inventory_item_glint",
-      "ui_item_glint_stencil",
-      "ui_item_unglint_stencil",
-      "ui_banner",
-      "ui_shield",
-      "ui_dragon_head",
-      "ui_mob_head",
-      "ui_conduit",
-      "ui_item",
-      "ui_item_multicolor_tint"
-     ],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F6 03 00 AA E0 03 01 AA F5 03 02 2A"
     },
     {
@@ -461,23 +319,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor_sprite",
-      "ui_textured_and_glcolor_bilinear_sprite",
-      "ui_grayscale",
-      "ui_grayscale_bilinear",
-      "ui_inventory_item_glint",
-      "ui_item_glint_stencil",
-      "ui_item_unglint_stencil",
-      "ui_banner",
-      "ui_shield",
-      "ui_dragon_head",
-      "ui_mob_head",
-      "ui_conduit",
-      "ui_item",
-      "ui_item_multicolor_tint"
-     ],
      "signature": "28 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? B4"
     },
     {
@@ -486,8 +327,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? 91 C0 03 5F D6"
     },
     {
@@ -496,8 +335,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? 52 F3 03 01 AA F4 03 00 AA ?? ?? ?? 72 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD 88 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ?? EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ??"
     },
     {
@@ -506,8 +343,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? 52 F3 03 01 AA F4 03 00 AA ?? ?? ?? 72 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD 88 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ?? EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ??"
     },
     {
@@ -516,8 +351,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? A9 E8 F3 01 B2"
     }
    ]
@@ -532,8 +365,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 08 ?? ?? 91 F3 03 00 AA 08 ?? ?? F9 00 ?? ?? 91 ?? ?? ?? ?? 74 ?? ?? F9 ?? ?? ?? B4 81 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 88 ?? ?? F9 E0 03 14 AA 08 ?? ?? F9 00 01 3F D6 E0 03 14 AA ?? ?? ?? ?? 60 ?? ?? 91"
     },
     {
@@ -542,8 +373,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -552,8 +381,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 56 D0 3B D5"
     },
     {
@@ -562,8 +389,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 81 ?? ?? 39 E0 03 13 AA ?? ?? ?? ?? 80 ?? ?? F8 E1 03 13 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 9F 02 15 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -572,8 +397,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -582,8 +405,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 81 ?? ?? 39 E0 03 13 AA ?? ?? ?? ?? 80 ?? ?? F8 E1 03 13 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 9F 02 15 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -592,8 +413,6 @@
      "args": "this,integer,integer+3i",
      "role": "render",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 02 AA F4 03 01 AA 28 ?? ?? F9 F5 03 00 AA A8 ?? ?? F8 ?? ?? ?? ??"
     },
     {
@@ -602,8 +421,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 48 D0 3B D5 ?? ?? ?? 52"
     },
     {
@@ -612,8 +429,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -622,8 +437,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? F9 F3 03 00 AA 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 1F 2A F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 68 ?? ?? 39"
     }
    ]
@@ -638,8 +451,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? B4 ?? ?? ?? ?? 68 ?? ?? F9 ?? ?? ?? B4"
     },
     {
@@ -648,8 +459,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -658,8 +467,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 19 ?? ?? A9 F3 03 02 2A"
     },
     {
@@ -668,8 +475,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? A9 1F 01 09 EB E0 07 9F 1A C0 03 5F D6"
     },
     {
@@ -678,8 +483,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? A9 F3 03 00 AA 1F 01 09 EB ?? ?? ?? 54"
     },
     {
@@ -688,8 +491,6 @@
      "args": "this+1i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E9 ?? ?? 6D FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 40 60 1E"
     },
     {
@@ -698,8 +499,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EC ?? ?? FD EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 00 AA ?? ?? ?? 52"
     },
     {
@@ -708,8 +507,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 F4 03 01 AA E0 03 13 AA ?? ?? ?? ?? E0 03 13 AA"
     },
     {
@@ -718,8 +515,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? F9 F3 03 02 2A F5 03 01 2A 08 ?? ?? F9"
     },
     {
@@ -728,8 +523,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 08 ?? ?? F9"
     },
     {
@@ -738,8 +531,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? FD ?? ?? ?? 52"
     },
     {
@@ -748,8 +539,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? 39 F3 03 00 AA 1F ?? ?? 39"
     },
     {
@@ -758,8 +547,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 ?? ?? ?? 52"
     },
     {
@@ -768,8 +555,6 @@
      "args": "this,unknown,pointer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 48 ?? ?? 39"
     },
     {
@@ -778,8 +563,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 0A ?? ?? A9 0C ?? ?? 91 0B FD 41 D3 1F 01 00 72 80 01 89 9A 61 01 8A 9A C0 03 5F D6"
     },
     {
@@ -788,8 +571,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x234",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? B9 C0 03 5F D6"
     },
     {
@@ -798,8 +579,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -808,8 +587,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -818,8 +595,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x230",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -828,8 +603,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8 F4 03 01 AA"
     },
     {
@@ -838,8 +611,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x20",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8"
     },
     {
@@ -848,8 +619,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -858,8 +627,6 @@
      "args": "this,pointer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 36 ?? ?? 39"
     },
     {
@@ -868,8 +635,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 08 AA 09 ?? ?? F9 A9 ?? ?? F8 0A ?? ?? A9"
     },
     {
@@ -878,8 +643,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F AA C0 03 5F D6"
     },
     {
@@ -888,8 +651,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F5 03 00 AA 00 ?? ?? F9 F3 03 02 AA BF ?? ?? 39 F4 03 01 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 A9 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 00 ?? ?? F8 E1 03 14 AA 08 ?? ?? F9 03 ?? ?? F9 E2 03 13 AA F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 60 00 1F D6 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -898,8 +659,6 @@
      "args": "this+1i",
      "role": "OnReadyForBindings",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 74 ?? ?? F9"
     },
     {
@@ -908,8 +667,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -918,8 +675,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 F4 03 08 AA 09 ?? ?? F9 29 ?? ?? F9 20 01 3F D6 68 ?? ?? F9 F3 03 00 2A 09 ?? ?? F9 E0 03 08 AA 29 ?? ?? F9 20 01 3F D6 00 07 00 0F 93 ?? ?? 29 93 ?? ?? 29 80 ?? ?? FD F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -928,8 +683,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -938,8 +691,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -948,8 +699,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8 F4 03 01 2A"
     },
     {
@@ -958,8 +707,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F AA C0 03 5F D6"
     },
     {
@@ -968,8 +715,6 @@
      "args": "this,integer,integer,integer+4i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
     },
     {
@@ -978,8 +723,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA F4 03 01 2A"
     },
     {
@@ -988,8 +731,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
     },
     {
@@ -998,8 +739,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
     },
     {
@@ -1008,8 +747,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9"
     },
     {
@@ -1018,8 +755,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
     },
     {
@@ -1028,8 +763,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9"
     },
     {
@@ -1038,8 +771,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1048,8 +779,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     }
    ]
@@ -1064,8 +793,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 F3 03 00 AA ?? ?? ?? B4 81 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B4 60 ?? ?? F9 69 ?? ?? 91 1F 00 09 EB ?? ?? ?? 54 ?? ?? ?? B4 ?? ?? ?? 52 ?? ?? ?? ?? 88 ?? ?? F9 E0 03 14 AA 08 ?? ?? F9 00 01 3F D6 E0 03 14 AA ?? ?? ?? ?? 60 ?? ?? F9 69 ?? ?? 91 1F 00 09 EB ?? ?? ?? 54 ?? ?? ?? 52 E0 03 09 AA 09 ?? ?? F9 28 69 68 F8 00 01 3F D6 74 ?? ?? F9 7F ?? ?? F9"
     },
     {
@@ -1074,8 +801,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1084,8 +809,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 20 ?? ?? 2D"
     },
     {
@@ -1094,8 +817,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 20 ?? ?? 2D 09 ?? ?? 39 00 ?? ?? 2D"
     },
     {
@@ -1104,8 +825,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -1114,8 +833,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 E1 03 1F 2A ?? ?? ?? ??"
     },
     {
@@ -1124,8 +841,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 08 AA 08 ?? ?? F9 7F ?? ?? A9 14 ?? ?? F9"
     },
     {
@@ -1134,8 +849,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 ?? ?? ?? 52"
     },
     {
@@ -1144,8 +857,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9 A8 ?? ?? F8 14 ?? ?? F9 80 ?? ?? F9 9F ?? ?? 39"
     },
     {
@@ -1154,8 +865,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -1164,8 +873,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 13 ?? ?? F9 ?? ?? ?? ?? 68 ?? ?? 39 ?? ?? ?? ??"
     },
     {
@@ -1174,8 +881,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 ?? ?? ?? 52 E2 03 1F 2A"
     },
     {
@@ -1184,8 +889,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F4 03 01 2A A8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9"
     },
     {
@@ -1194,8 +897,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 ?? ?? ?? ?? 21 ?? ?? 91 88 ?? ?? F9 E2 03 1F AA A8 ?? ?? F8 08 ?? ?? F9"
     },
     {
@@ -1204,8 +905,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -1214,8 +913,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1224,8 +921,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9"
     },
     {
@@ -1234,8 +929,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 80 ?? ?? F8"
     },
     {
@@ -1244,8 +937,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1254,8 +945,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1264,8 +953,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 01 AA F4 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ??"
     },
     {
@@ -1274,8 +961,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1284,8 +969,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 00 E4 00 6F F4 03 01 2A"
     },
     {
@@ -1294,8 +977,6 @@
      "args": "this,unknown,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 E3 03 02 2A ?? ?? ?? 52 ?? ?? ?? ??"
     },
     {
@@ -1304,8 +985,6 @@
      "args": "this,unknown,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 E3 03 02 2A E2 03 1F 2A ?? ?? ?? ??"
     },
     {
@@ -1314,8 +993,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 68 ?? ?? 39"
     },
     {
@@ -1324,8 +1001,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
     },
     {
@@ -1334,8 +1009,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1344,8 +1017,6 @@
      "args": "this,integer,integer+3i+2f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 5C D0 3B D5 28 40 20 1E"
     },
     {
@@ -1354,8 +1025,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 68 ?? ?? 39 69 ?? ?? 39"
     },
     {
@@ -1364,8 +1033,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9"
     },
     {
@@ -1374,8 +1041,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 08 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 FF ?? ?? A9"
     },
     {
@@ -1384,8 +1049,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 E1 03 1F 2A E2 03 1F 2A ?? ?? ?? ??"
     },
     {
@@ -1394,8 +1057,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -1404,8 +1065,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1414,8 +1073,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 08 ?? ?? 39 ?? ?? ?? ?? E0 03 1F 2A"
     },
     {
@@ -1424,8 +1081,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1434,8 +1089,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1444,8 +1097,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1454,8 +1105,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -1464,8 +1113,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1474,8 +1121,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1484,8 +1129,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1494,8 +1137,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1504,8 +1145,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1514,8 +1153,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -1524,8 +1161,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1534,8 +1169,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1544,8 +1177,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1554,8 +1185,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1564,8 +1193,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? BD 00 00 38 1E C0 03 5F D6"
     },
     {
@@ -1574,8 +1201,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? BD 00 00 38 1E C0 03 5F D6"
     },
     {
@@ -1584,8 +1209,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 ?? ?? ?? B4"
     },
     {
@@ -1594,8 +1217,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F4 03 01 AA A8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 A0 ?? ?? D1"
     },
     {
@@ -1604,8 +1225,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x18",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6 C0 03 5F D6"
     },
     {
@@ -1614,8 +1233,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -1624,8 +1241,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "01 ?? ?? F9 E0 03 08 AA ?? ?? ?? ??"
     },
     {
@@ -1634,8 +1249,6 @@
      "args": "this,integer,integer+3i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F4 03 02 AA F3 03 01 AA C8 ?? ?? F9 A8 ?? ?? F8 17 ?? ?? F9"
     },
     {
@@ -1644,8 +1257,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 02 AA F4 03 01 AA 08 ?? ?? F9 A8 ?? ?? F8"
     },
     {
@@ -1654,8 +1265,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 08 AA A9 ?? ?? F9 A9 ?? ?? F8 09 ?? ?? F9 20 ?? ?? F9"
     },
     {
@@ -1664,8 +1273,6 @@
      "args": "this,unknown,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 02 AA 28 ?? ?? F9"
     },
     {
@@ -1674,8 +1281,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "01 ?? ?? F9 E0 03 08 AA ?? ?? ?? ??"
     },
     {
@@ -1684,8 +1289,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 08 AA E8 ?? ?? 91 A9 ?? ?? F9 A9 ?? ?? F8 14 ?? ?? F9"
     },
     {
@@ -1694,8 +1297,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
     },
     {
@@ -1704,8 +1305,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -1714,8 +1313,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1724,8 +1321,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -1734,8 +1329,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 01 2A C8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 00 ?? ?? F9"
     },
     {
@@ -1744,8 +1337,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x15",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -1754,8 +1345,6 @@
      "args": "this,integer+2i",
      "role": "shape:setter@0x15",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "01 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -1764,8 +1353,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 60 ?? ?? F9 ?? ?? ?? B4"
     },
     {
@@ -1774,8 +1361,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 13 ?? ?? F9 68 ?? ?? B9 69 ?? ?? 39"
     },
     {
@@ -1784,8 +1369,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -1794,8 +1377,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? 91 C0 03 5F D6"
     },
     {
@@ -1804,8 +1385,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? A9 ?? ?? ?? ??"
     },
     {
@@ -1814,8 +1393,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "0A ?? ?? A9 0A ?? ?? A9 ?? ?? ?? B4 FD ?? ?? A9 FD ?? ?? 91 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ?? FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -1824,8 +1401,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 ?? ?? ?? 34 00 ?? ?? F9 ?? ?? ?? ?? E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -1834,8 +1409,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -1844,8 +1417,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? 39 28 01 08 2A"
     },
     {
@@ -1854,8 +1425,6 @@
      "args": "this,integer,integer,pointer+4i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 59 D0 3B D5 F4 03 01 2A F5 03 02 2A"
     },
     {
@@ -1864,8 +1433,6 @@
      "args": "this,integer,integer+3i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 01 2A F5 03 02 2A"
     },
     {
@@ -1874,8 +1441,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -1884,8 +1449,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -1894,8 +1457,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 ?? ?? ?? 52 09 ?? ?? 39 ?? ?? ?? ??"
     },
     {
@@ -1904,8 +1465,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -1914,8 +1473,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? F3 03 00 AA ?? ?? ?? B4 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
     },
     {
@@ -1924,8 +1481,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -1934,8 +1489,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -1944,8 +1497,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -1954,8 +1505,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
     },
     {
@@ -1964,8 +1513,6 @@
      "args": "this+1i+sret",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
     },
     {
@@ -1974,8 +1521,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x18",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6 C0 03 5F D6"
     },
     {
@@ -1984,8 +1529,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x18",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6 C0 03 5F D6"
     },
     {
@@ -1994,8 +1537,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "29 ?? ?? F9 3F ?? ?? F9 E8 03 00 AA 00 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6 C0 03 5F D6"
     }
    ]
@@ -2010,8 +1551,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 F3 03 00 AA ?? ?? ?? ?? 08 ?? ?? 91 1F ?? ?? F9 08 ?? ?? F9 ?? ?? ?? B4 80 ?? ?? F9"
     },
     {
@@ -2020,8 +1559,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -2030,8 +1567,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 ?? ?? ?? 34 ?? ?? ?? 52 C0 03 5F D6 08 ?? ?? A9"
     },
     {
@@ -2040,8 +1575,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 1F 01 01 6A E0 07 9F 1A C0 03 5F D6"
     },
     {
@@ -2050,8 +1583,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x40",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? B9 C0 03 5F D6"
     },
     {
@@ -2060,8 +1591,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 08 01 01 2A 08 ?? ?? B9 C0 03 5F D6"
     },
     {
@@ -2070,8 +1599,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 ?? ?? ?? B4 ?? ?? ?? ??"
     },
     {
@@ -2080,8 +1607,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 16 ?? ?? A9 F3 03 00 AA"
     },
     {
@@ -2090,8 +1615,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2100,8 +1623,6 @@
      "args": "this+1i",
      "role": "shape:setter@0xc8",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -2110,8 +1631,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2120,8 +1639,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2130,8 +1647,6 @@
      "args": "this+1i",
      "role": "shape:setter@0xc9",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -2140,10 +1655,6 @@
      "args": "this+1i",
      "role": "shape:setter@0xca",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor"
-     ],
      "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -2152,10 +1663,6 @@
      "args": "this+1i",
      "role": "shape:setter@0xcb",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor"
-     ],
      "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -2164,8 +1671,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E2 03 1F 2A ?? ?? ?? ??"
     }
    ]
@@ -2180,8 +1685,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2190,8 +1693,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "20 00 20 D4"
     },
     {
@@ -2200,8 +1701,6 @@
      "args": "",
      "role": null,
      "verified": false,
-     "materials": [],
-     "materials_via_call": [],
      "signature": ""
     },
     {
@@ -2210,8 +1709,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2220,8 +1717,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2230,8 +1725,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2240,8 +1733,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2250,8 +1741,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2260,8 +1749,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2270,8 +1757,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2280,8 +1765,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2290,8 +1773,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2300,8 +1781,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2310,8 +1789,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2320,8 +1797,6 @@
      "args": "",
      "role": null,
      "verified": false,
-     "materials": [],
-     "materials_via_call": [],
      "signature": ""
     },
     {
@@ -2330,8 +1805,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2340,8 +1813,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x377d2e0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ?? 00 ?? ?? 91 C0 03 5F D6"
     }
    ]
@@ -2356,8 +1827,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 14 ?? ?? F9"
     },
     {
@@ -2366,8 +1835,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
     },
     {
@@ -2376,11 +1843,6 @@
      "args": "this,pointer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 28 ?? ?? 39 2A ?? ?? A9 F3 03 02 AA F4 03 00 AA 00 ?? ?? 91 09 FD 41 D3 1F 01 00 72 61 15 81 9A 22 01 8A 9A ?? ?? ?? ?? 68 ?? ?? 39"
     },
     {
@@ -2389,11 +1851,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "E8 03 00 AA 00 ?? ?? 91 01 ?? ?? 91 C0 03 5F D6"
     },
     {
@@ -2402,8 +1859,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2412,8 +1867,6 @@
      "args": "this+1i+5f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 88 40 20 1E"
     },
     {
@@ -2422,8 +1875,6 @@
      "args": "this,pointer+2i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 0A ?? ?? F9"
     },
     {
@@ -2432,8 +1883,6 @@
      "args": "this,unknown,unknown,integer+4i+1f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EC ?? ?? FD EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 08 40 20 1E"
     },
     {
@@ -2442,8 +1891,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E8 ?? ?? FC FD ?? ?? A9 FD ?? ?? 91 ?? ?? ?? 52 08 01 22 1E 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 00 09 20 1E"
     },
     {
@@ -2452,8 +1899,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "01 ?? ?? BD 00 10 2E 1E 38 20 20 1E 20 CC 20 1E"
     },
     {
@@ -2462,8 +1907,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91"
     },
     {
@@ -2472,8 +1915,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 22 1E 01 40 20 1E C0 03 5F D6"
     },
     {
@@ -2482,8 +1923,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -2492,8 +1931,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -2502,11 +1939,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? 39 09 ?? ?? F9"
     },
     {
@@ -2515,8 +1947,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2525,8 +1955,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2535,8 +1963,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ??"
     },
     {
@@ -2545,8 +1971,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 01 ?? ?? F9 F3 03 00 AA 14 ?? ?? 91 00 ?? ?? 91 ?? ?? ?? ?? 00 E4 00 6F 74 ?? ?? F9 60 ?? ?? 3D F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2555,8 +1979,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 01 ?? ?? F9 F3 03 00 AA 14 ?? ?? 91 00 ?? ?? 91 ?? ?? ?? ?? 00 E4 00 6F 74 ?? ?? F9 60 ?? ?? 3D F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2565,8 +1987,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F5 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 14 ?? ?? F9 13 ?? ?? F9"
     },
     {
@@ -2575,8 +1995,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 14 ?? ?? F9"
     },
     {
@@ -2585,8 +2003,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2595,8 +2011,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2605,8 +2019,6 @@
      "args": "this+1i+2f",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 EF ?? ?? 6D ED ?? ?? 6D EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5A D0 3B D5 2A 40 20 1E"
     },
     {
@@ -2615,11 +2027,6 @@
      "args": "this,unknown,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 02 2A A8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ??"
     },
     {
@@ -2628,11 +2035,6 @@
      "args": "this,unknown,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 08 ?? ?? F9"
     },
     {
@@ -2641,8 +2043,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 48 D0 3B D5 F6 03 01 2A"
     },
     {
@@ -2651,8 +2051,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? ?? 21 ?? ?? 91 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? 52 1F 00 00 72 ?? ?? ?? 52 20 11 88 1A FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -2661,11 +2059,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2674,8 +2067,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
     },
     {
@@ -2684,8 +2075,6 @@
      "args": "this,integer,integer,integer+4i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F5 03 03 2A"
     },
     {
@@ -2694,11 +2083,6 @@
      "args": "this,integer,integer+3i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F6 03 02 2A F5 03 01 2A"
     },
     {
@@ -2707,8 +2091,6 @@
      "args": "this,integer,integer+3i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E3 03 02 AA E0 03 08 AA 22 00 02 8B ?? ?? ?? ??"
     },
     {
@@ -2717,11 +2099,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "08 ?? ?? 39 09 ?? ?? 39 1F ?? ?? 71 EA 07 9F 1A"
     },
     {
@@ -2730,11 +2107,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "08 ?? ?? 39 ?? ?? ?? 52 28 09 C8 1A 00 6D 1C 53"
     },
     {
@@ -2743,11 +2115,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "08 ?? ?? 39 1F ?? ?? 71 E0 17 9F 1A C0 03 5F D6"
     },
     {
@@ -2756,11 +2123,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_text_smooth",
-      "ui_text"
-     ],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? ?? ?? ?? ?? ?? F3 03 08 AA E8 ?? ?? F9 5A ?? ?? F9 39 ?? ?? F9 F8 ?? ?? 91 F5 03 02 2A A8 ?? ?? F8 5B ?? ?? 91 F4 03 01 AA 28 ?? ?? A9 FF ?? ?? F9 FB ?? ?? F9 E8 ?? ?? F9 08 ?? ?? F8 09 6B 28 F8 E8 ?? ?? F9 08 ?? ?? F8 16 03 08 8B 01 ?? ?? 91 E0 03 16 AA ?? ?? ?? ?? ?? ?? ?? 12 49 ?? ?? 91 DF ?? ?? F9 C8 ?? ?? B9 E9 ?? ?? F9 FB ?? ?? F9 00 ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? ?? 00 E4 00 6F ?? ?? ?? 52 5A ?? ?? F9 E9 ?? ?? B9 FB ?? ?? 91 48 ?? ?? 91 E8 ?? ?? F9 E8 ?? ?? F9 E0 ?? ?? 3C E0 ?? ?? 3C 09 ?? ?? F8 69 03 09 8B 2A ?? ?? B9 4A 01 12 32 2A ?? ?? B9 09 ?? ?? F8 76 03 09 8B C9 ?? ?? B9 3F ?? ?? 31 ?? ?? ?? 54 E8 ?? ?? 91 E0 03 16 AA ?? ?? ?? ?? ?? ?? ?? ?? E0 ?? ?? 91 21 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 08 ?? ?? F9 ?? ?? ?? 52 00 01 3F D6 E0 ?? ?? 91 ?? ?? ?? ?? E8 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 52 C9 ?? ?? B9 09 ?? ?? F8 69 03 09 8B 2A ?? ?? F9 ?? ?? ?? 12 08 ?? ?? F8 68 03 08 8B 09 ?? ?? B9 29 01 0A 0A 29 01 1D 32 09 ?? ?? B9 E0 ?? ?? 91 A1 1E 00 12 ?? ?? ?? ?? 89 ?? ?? 39"
     }
    ]
@@ -2775,10 +2137,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor"
-     ],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? 60 ?? ?? 91 F3 ?? ?? F9"
     },
     {
@@ -2787,10 +2145,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor"
-     ],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? E0 03 13 AA"
     },
     {
@@ -2799,8 +2153,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
     },
     {
@@ -2809,10 +2161,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [
-      "ui_textured_and_glcolor"
-     ],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? 52 F4 03 08 AA ?? ?? ?? ?? ?? ?? ?? ?? 08 ?? ?? 91 15 ?? ?? 91 F3 03 00 AA 1F ?? ?? A9 08 ?? ?? F9 E0 03 15 AA ?? ?? ?? ?? ?? ?? ?? ?? 08 ?? ?? 91 7F ?? ?? 79"
     },
     {
@@ -2821,8 +2169,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 59 D0 3B D5 F4 03 01 AA"
     },
     {
@@ -2831,8 +2177,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 03 ?? ?? F9 60 00 1F D6"
     },
     {
@@ -2841,8 +2185,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? F9 05 ?? ?? F9 A0 00 1F D6"
     },
     {
@@ -2851,8 +2193,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2861,8 +2201,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2871,8 +2209,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -2881,8 +2217,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 08 AA ?? ?? ?? ??"
     },
     {
@@ -2891,8 +2225,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2901,8 +2233,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2911,8 +2241,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2921,8 +2249,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2931,8 +2257,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -2941,8 +2265,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -2951,8 +2273,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5C D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? 39 ?? ?? ?? 34"
     },
     {
@@ -2961,8 +2281,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     }
    ]
@@ -2977,8 +2295,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 E8 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -2987,8 +2303,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "20 00 20 D4"
     },
     {
@@ -2997,8 +2311,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3007,8 +2319,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA"
     },
     {
@@ -3017,8 +2327,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 16 ?? ?? F9 F3 03 00 AA"
     },
     {
@@ -3027,8 +2335,6 @@
      "args": "this+1i+sret",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "1F ?? ?? 39 1F ?? ?? 39 C0 03 5F D6"
     },
     {
@@ -3037,8 +2343,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3047,8 +2351,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 60 ?? ?? F9 E1 03 1F 2A ?? ?? ?? ??"
     },
     {
@@ -3057,8 +2359,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 14 ?? ?? F9 7F 02 14 EB ?? ?? ?? 54 60 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 7F 02 14 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -3067,8 +2367,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 14 ?? ?? F9 7F 02 14 EB ?? ?? ?? 54 60 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 7F 02 14 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -3077,8 +2375,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? D2 ?? ?? ?? F2 00 ?? ?? F9 ?? ?? ?? F2 ?? ?? ?? F2 E8 ?? ?? F9 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 E2 ?? ?? 91 ?? ?? ?? 52 00 1C 40 92 ?? ?? ?? ?? E1 03 00 2A E0 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ?? E0 ?? ?? 91 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 ?? ?? ?? ??"
     },
     {
@@ -3087,8 +2383,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? D2"
     },
     {
@@ -3097,8 +2391,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 13 ?? ?? F9 1F 01 13 EB"
     },
     {
@@ -3107,8 +2399,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? 68 ?? ?? B9"
     },
     {
@@ -3117,8 +2407,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 15 ?? ?? F9 F3 03 00 AA 9F 02 15 EB ?? ?? ?? 54 80 ?? ?? F8"
     },
     {
@@ -3127,8 +2415,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3137,8 +2423,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
     },
     {
@@ -3147,8 +2431,6 @@
      "args": "this+1i",
      "role": "shape:setter@0x960",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? 52 68 ?? ?? 39 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -3157,8 +2439,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "3F ?? ?? 71 ?? ?? ?? 54 ?? ?? ?? 52 08 ?? ?? 39"
     },
     {
@@ -3167,8 +2447,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ??"
     },
     {
@@ -3177,8 +2455,6 @@
      "args": "this,unknown,integer,unknown,integer+5i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 ?? ?? ?? 52 AA ?? ?? D1"
     },
     {
@@ -3187,8 +2463,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3197,8 +2471,6 @@
      "args": "this,pointer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "29 ?? ?? B9 2A ?? ?? F9 ?? ?? ?? 52 08 ?? ?? B9"
     },
     {
@@ -3207,8 +2479,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 01 ?? ?? F9 08 ?? ?? B9 C0 03 5F D6"
     },
     {
@@ -3217,8 +2487,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3227,8 +2495,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3237,8 +2503,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 01 AA ?? ?? ?? ?? 95 ?? ?? F9 94 ?? ?? F9"
     },
     {
@@ -3247,8 +2511,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 01 AA F4 03 00 AA A8 ?? ?? F9 A0 ?? ?? D1 E1 03 1F 2A A8 ?? ?? F8 ?? ?? ?? ?? E0 ?? ?? 91 ?? ?? ?? 52"
     },
     {
@@ -3257,8 +2519,6 @@
      "args": "this+1i+sret",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
     },
     {
@@ -3267,8 +2527,6 @@
      "args": "this+1i+sret",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
     },
     {
@@ -3277,8 +2535,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3287,8 +2543,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -3297,8 +2551,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -3307,8 +2559,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3317,8 +2567,6 @@
      "args": "this+1i",
      "role": "shape:getter@0xd0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 C0 03 5F D6"
     },
     {
@@ -3327,8 +2575,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3337,8 +2583,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3347,8 +2591,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3357,8 +2599,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 1F ?? ?? 71 E0 07 9F 1A C0 03 5F D6"
     },
     {
@@ -3367,8 +2607,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x1",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? 52 C0 03 5F D6"
     },
     {
@@ -3377,8 +2615,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? ?? ?? ?? ??"
     },
     {
@@ -3387,8 +2623,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 1F ?? ?? 71 ?? ?? ?? 54 08 ?? ?? F9"
     },
     {
@@ -3397,8 +2631,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? F9 F3 03 00 AA 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? ?? ?? ?? 52 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 68 ?? ?? F9 01 ?? ?? F9 E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 20 00 1F D6"
     },
     {
@@ -3407,8 +2639,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 FD ?? ?? A9 FD ?? ?? 91"
     },
     {
@@ -3417,8 +2647,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 1F ?? ?? 71 ?? ?? ?? 54 60 ?? ?? 91"
     },
     {
@@ -3427,8 +2655,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 08 AA ?? ?? ?? ?? 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ??"
     },
     {
@@ -3437,8 +2663,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ??"
     },
     {
@@ -3447,8 +2671,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 08 AA ?? ?? ?? ?? 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ??"
     },
     {
@@ -3457,8 +2679,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 08 AA"
     },
     {
@@ -3467,8 +2687,6 @@
      "args": "this+1i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? F9 F3 03 00 AA F4 03 08 AA 29 ?? ?? F9 20 01 3F D6 02 ?? ?? B9"
     },
     {
@@ -3477,8 +2695,6 @@
      "args": "this+1i+sret",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
     },
     {
@@ -3487,8 +2703,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3497,8 +2711,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA F6 03 02 AA"
     },
     {
@@ -3507,8 +2719,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 1F ?? ?? 71 7F ?? ?? 39"
     },
     {
@@ -3517,8 +2727,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 02 2A F3 03 00 AA 08 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 F6 03 00 AA 77 ?? ?? F9 A0 ?? ?? A9 E0 ?? ?? 91 E1 03 15 AA E2 03 14 2A ?? ?? ?? ?? E8 ?? ?? F9 08 ?? ?? F9 E2 ?? ?? 91 E0 03 17 AA E1 03 16 AA 00 01 3F D6 E8 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? A1 ?? ?? D1 E0 03 13 AA ?? ?? ?? 52 ?? ?? ?? 52 E4 03 1F 2A ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F6 ?? ?? A9 F8 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E8 ?? ?? 39 F3 03 00 AA ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
     },
     {
@@ -3527,8 +2735,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 02 2A F3 03 00 AA E8 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9"
     },
     {
@@ -3537,8 +2743,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 02 2A F3 03 00 AA 08 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 F6 03 00 AA 77 ?? ?? F9 A0 ?? ?? A9 E0 ?? ?? 91 E1 03 15 AA E2 03 14 2A ?? ?? ?? ?? E8 ?? ?? F9 08 ?? ?? F9 E2 ?? ?? 91 E0 03 17 AA E1 03 16 AA 00 01 3F D6 E8 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? A1 ?? ?? D1 E0 03 13 AA ?? ?? ?? 52 ?? ?? ?? 52 E4 03 1F 2A ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F6 ?? ?? A9 F8 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E8 ?? ?? 39 F3 03 00 AA ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
     },
     {
@@ -3547,8 +2751,6 @@
      "args": "this,integer,integer,integer+4i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA F5 03 01 AA 08 ?? ?? F9 00 ?? ?? 91"
     },
     {
@@ -3557,8 +2759,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? 91 F5 03 02 2A F6 03 01 AA"
     },
     {
@@ -3567,8 +2767,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 21 ?? ?? 91 F4 03 00 AA"
     },
     {
@@ -3577,8 +2775,6 @@
      "args": "this,pointer+2i+sret",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 08 AA E9 ?? ?? F9 A9 ?? ?? F8 29 ?? ?? 39"
     },
     {
@@ -3587,8 +2783,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? 39 F3 03 02 2A F4 03 00 AA F5 03 01 AA ?? ?? ?? 34 9F ?? ?? 39"
     },
     {
@@ -3597,8 +2791,6 @@
      "args": "this,integer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F5 03 00 AA E0 ?? ?? 91 E8 ?? ?? F9 F3 03 02 2A"
     },
     {
@@ -3607,8 +2799,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 E0 03 1F 2A FD ?? ?? A8 C0 03 5F D6"
     },
     {
@@ -3617,8 +2807,6 @@
      "args": "this,pointer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 28 ?? ?? 39 29 ?? ?? F9 0A FD 41 D3 1F 01 00 72 48 01 89 9A 5F ?? ?? 31"
     },
     {
@@ -3627,8 +2815,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ?? 08 78 1F 12"
     },
     {
@@ -3637,8 +2823,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3647,8 +2831,6 @@
      "args": "this,pointer,integer+3i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "29 ?? ?? 39 2A ?? ?? F9 E8 03 1F 2A 2B FD 41 D3"
     },
     {
@@ -3657,8 +2839,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? ?? 21 ?? ?? 91 FD ?? ?? A8"
     },
     {
@@ -3667,8 +2847,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 89 ?? ?? F9 A9 ?? ?? F8 FF ?? ?? A9 FF ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3677,8 +2855,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 01 AA ?? ?? ?? ?? ?? ?? ?? ?? E0 03 00 12"
     },
     {
@@ -3687,8 +2863,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9"
     },
     {
@@ -3697,8 +2871,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ??"
     },
     {
@@ -3707,8 +2879,6 @@
      "args": "",
      "role": null,
      "verified": false,
-     "materials": [],
-     "materials_via_call": [],
      "signature": ""
     },
     {
@@ -3717,8 +2887,6 @@
      "args": "",
      "role": null,
      "verified": false,
-     "materials": [],
-     "materials_via_call": [],
      "signature": ""
     },
     {
@@ -3727,8 +2895,6 @@
      "args": "this,integer+2i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 28 ?? ?? 51"
     },
     {
@@ -3737,8 +2903,6 @@
      "args": "this,integer,integer+3i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 02 2A F4 03 01 AA A8 ?? ?? F9 ?? ?? ?? ??"
     },
     {
@@ -3747,8 +2911,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     }
    ]
@@ -3763,8 +2925,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3773,8 +2933,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ??"
     },
     {
@@ -3783,8 +2941,6 @@
      "args": "this,integer+2i+sret",
      "role": "shape:getter@0x1c",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA ?? ?? ?? 52 F3 03 01 AA F5 03 08 AA ?? ?? ?? ?? E1 03 13 AA F6 03 00 AA ?? ?? ?? ?? 89 ?? ?? B9"
     },
     {
@@ -3793,8 +2949,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3803,8 +2957,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3813,8 +2965,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3823,8 +2973,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3833,8 +2981,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3843,8 +2989,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3853,8 +2997,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3863,8 +3005,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3873,8 +3013,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3883,8 +3021,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3893,8 +3029,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "E0 03 1F 2A C0 03 5F D6"
     },
     {
@@ -3903,8 +3037,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3913,8 +3045,6 @@
      "args": "this+1i",
      "role": "shape:builder",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "C0 03 5F D6"
     },
     {
@@ -3923,8 +3053,6 @@
      "args": "this+1i",
      "role": "shape:constant@0x377d2e0",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "?? ?? ?? ?? 00 ?? ?? 91 C0 03 5F D6"
     },
     {
@@ -3933,8 +3061,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? B9 00 01 00 12 C0 03 5F D6"
     },
     {
@@ -3943,8 +3069,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
     },
     {
@@ -3953,8 +3077,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
     },
     {
@@ -3963,8 +3085,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 0D 03 53 C0 03 5F D6"
     },
     {
@@ -3973,8 +3093,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 11 04 53 C0 03 5F D6"
     },
     {
@@ -3983,8 +3101,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 15 05 53 C0 03 5F D6"
     },
     {
@@ -3993,8 +3109,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 19 06 53 C0 03 5F D6"
     },
     {
@@ -4003,8 +3117,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
     },
     {
@@ -4013,8 +3125,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 7D 07 53 C0 03 5F D6"
     },
     {
@@ -4023,8 +3133,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 01 00 12 C0 03 5F D6"
     },
     {
@@ -4033,8 +3141,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
     },
     {
@@ -4043,8 +3149,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 0D 03 53 C0 03 5F D6"
     },
     {
@@ -4053,8 +3157,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 11 04 53 C0 03 5F D6"
     },
     {
@@ -4063,8 +3165,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 15 05 53 C0 03 5F D6"
     },
     {
@@ -4073,8 +3173,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 19 06 53 C0 03 5F D6"
     },
     {
@@ -4083,8 +3181,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 7D 07 53 C0 03 5F D6"
     },
     {
@@ -4093,8 +3189,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x1c",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? BD C0 03 5F D6"
     },
     {
@@ -4103,8 +3197,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 01 00 12 C0 03 5F D6"
     },
     {
@@ -4113,8 +3205,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
     },
     {
@@ -4123,8 +3213,6 @@
      "args": "this+1i",
      "role": "shape:getter@0x20",
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "00 ?? ?? B9 C0 03 5F D6"
     },
     {
@@ -4133,8 +3221,6 @@
      "args": "this+1i",
      "role": null,
      "verified": true,
-     "materials": [],
-     "materials_via_call": [],
      "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
     }
    ]

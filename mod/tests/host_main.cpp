@@ -21,6 +21,7 @@
 #include "scene.h"
 #include "sig.h"
 #include "theme.h"
+#include "ui_gate.h"
 #include "view_strings.h"
 
 namespace {
@@ -319,6 +320,69 @@ void test_hook_plan() {
 
 namespace {
 
+// --- the draw.ui_api gate --------------------------------------------------
+
+void test_ui_gate() {
+  begin("draw.ui_api refuses anything the slot map and a probe have not confirmed");
+  const char* version = nullptr;
+  for (int index = 0; index < caramel::kUiSlotCount; index += 1) {
+    if (strcmp(caramel::kUiSlots[index].name, "fillRectangle") == 0) {
+      version = caramel::kUiSlots[index].version;
+      break;
+    }
+  }
+  CHECK(version != nullptr);
+
+  const caramel::UiSlot* fill = caramel::ui_slot_find(version, "fillRectangle");
+  CHECK(fill != nullptr);
+  CHECK(strcmp(fill->name, "fillRectangle") == 0);
+  CHECK(caramel::ui_slot_find(version, "noSuchVirtual") == nullptr);
+  CHECK(caramel::ui_slot_find(nullptr, "fillRectangle") == nullptr);
+
+  caramel::Theme::UiApi ui{};
+  ui.enabled = false;
+  ui.fill_slot = -1;
+  ui.text_slot = -1;
+  ui.flush_slot = -1;
+  ui.confirmed_count = 0;
+  CHECK(!caramel::ui_gate_evaluate(ui, version).allowed);
+
+  ui.enabled = true;
+  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotUnset);
+  CHECK(caramel::ui_gate_evaluate(ui, nullptr).reason == caramel::GateReason::kBuildNotInMap);
+
+  // An index that is not the one the map names is a guess, and it is refused.
+  ui.fill_slot = 999;
+  ui.text_slot = 998;
+  ui.flush_slot = 997;
+  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotMismatch);
+
+  // Even the map's own index is not enough without a probe run.
+  ui.fill_slot = fill->slot;
+  const caramel::UiSlot* text = caramel::ui_slot_find(version, "drawText");
+  const caramel::UiSlot* flush = caramel::ui_slot_find(version, "flushImages");
+  CHECK(text != nullptr && flush != nullptr);
+  ui.text_slot = text->slot;
+  ui.flush_slot = flush->slot;
+  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotNotConfirmed);
+  CHECK(!caramel::ui_gate_evaluate(ui, "1.26.33.1").allowed);
+
+  // Confirming two of the three is still not enough.
+  ui.confirmed[0] = ui.fill_slot;
+  ui.confirmed[1] = ui.text_slot;
+  ui.confirmed_count = 2;
+  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotNotConfirmed);
+
+  ui.confirmed[2] = ui.flush_slot;
+  ui.confirmed_count = 3;
+  const caramel::GateDecision allowed = caramel::ui_gate_evaluate(ui, version);
+  CHECK(allowed.allowed);
+  CHECK(allowed.reason == caramel::GateReason::kAllowed);
+
+  CHECK(strcmp(caramel::gate_reason_text(caramel::GateReason::kSlotNotConfirmed),
+               "no probe run has confirmed this slot") == 0);
+}
+
 // --- theme and config ------------------------------------------------------
 
 void test_theme() {
@@ -334,7 +398,12 @@ void test_theme() {
   CHECK(strcmp(theme.buttons.labels[3], "MARKETPLACE") == 0);
   CHECK(strcmp(theme.detect.override_mode, "auto") == 0);
   CHECK(theme.detect.fallback_to_ui_frame == false);
-  CHECK(theme.ui_api_draw == false);
+  CHECK(theme.ui_api.enabled == false);
+  CHECK(theme.ui_api.fill_slot == -1 && theme.ui_api.text_slot == -1 &&
+        theme.ui_api.flush_slot == -1);
+  CHECK(theme.ui_api.confirmed_count == 0);
+  CHECK(theme.probe.count == 0);
+  CHECK(theme.probe.max_hits == 8);
 
   CHECK(caramel::theme_apply(&theme, "theme.speed", "0.5"));
   CHECK_NEAR(theme.speed, 0.5f, 1e-6);
@@ -343,6 +412,18 @@ void test_theme() {
   CHECK(strcmp(theme.buttons.labels[1], "TWO") == 0);
   CHECK(caramel::theme_apply(&theme, "badge.show", "off"));
   CHECK(theme.badge_show == false);
+  CHECK(caramel::theme_apply(&theme, "ui.fill_slot", "22"));
+  CHECK(theme.ui_api.fill_slot == 22);
+  CHECK(caramel::theme_apply(&theme, "ui.confirmed_slots", "21, 22,23"));
+  CHECK(theme.ui_api.confirmed_count == 3);
+  CHECK(theme.ui_api.confirmed[2] == 23);
+  CHECK(caramel::theme_apply(&theme, "probe.slots", "21,22,23"));
+  CHECK(theme.probe.count == 3);
+  CHECK(caramel::theme_apply(&theme, "probe.hits", "2"));
+  CHECK(theme.probe.max_hits == 2);
+  // A list that goes bad stops where the numbers stop; fewer confirmed slots.
+  CHECK(caramel::theme_apply(&theme, "ui.confirmed_slots", "21, x, 23"));
+  CHECK(theme.ui_api.confirmed_count == 1);
   CHECK(!caramel::theme_apply(&theme, "not.a.key", "1"));
 
   const char* path = "/tmp/caramel-host-test.ini";
@@ -637,6 +718,7 @@ int main() {
   test_profiles();
   test_hook_plan();
   test_theme();
+  test_ui_gate();
   test_layout();
   test_font();
   test_scene();

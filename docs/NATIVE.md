@@ -78,20 +78,74 @@ itself draws with `MinecraftUIRenderContext` (the class the offsets file calls
 *paint* the real menu: recolour the buttons it already draws, or add widgets that
 the game lays out and hits.
 
-That route is deliberately not taken yet, and `draw.ui_api` defaults to off:
+That route is not taken yet, and it is gated so that it cannot be taken by
+accident.
 
-* the offset profile records the vtable slots by *shape* (`args`, `role`,
-  `signature`), not by name — nothing in it says which slot is `fillRectangle`
-  or `drawText`;
-* calling an unverified slot means calling an arbitrary function through a
-  vtable with the game's own context object, which is a crash in the best case;
-* the context pointer would have to be captured from a hook whose `this` has been
-  verified, and no profile records that verification.
+### Naming the UI slots
 
-What it would take: a profile that names `MinecraftUIRenderContext::fillRectangle`
-by matching a signature at its slot *and* has a reason to believe the slot number
-(offset from a known neighbouring function, or a symbol table from an unstripped
-build). Until then, `draw.ui_api = on` logs a refusal rather than guessing.
+`tools/identify_ui_slots.py` puts a *candidate* name on the slots of
+`MinecraftUIRenderContext`, from two kinds of evidence:
+
+* **shape** — what the function does with its argument registers. A
+  `fillRectangle(Vec3 const&, float, float, Color const&, float)` reads three
+  integer registers and one float; `drawText` reads four pointers and two floats;
+  a getter reads one. The shape used is the one the offset pack recorded and the
+  signature check pins to bytes that are really at that address.
+* **order** — the declaration order of the virtuals, which a vtable preserves and
+  which the published `MinecraftUIRenderContext` headers list.
+
+For 1.26.60.04 the result is 13 candidates, and the ones that matter land in the
+order the header predicts:
+
+| slot | shape | candidate | confidence |
+| ---: | --- | --- | --- |
+| 17 | 5 int + 1 float | `drawText` | partial |
+| 18 | 1 int | `flushText` | partial |
+| 21 | 3 int | `flushImages` | partial |
+| 22 | 3 int | `fillRectangle` | partial |
+
+13 of 42 slots get a name; the rest are `none`, because their shape matches no
+declaration this tool knows. Every entry is `partial` or `exact`, never
+`confirmed` — a shape match is not a name, and two slots with the same shape
+cannot be told apart statically.
+
+What this is *not*: a search for `ui_fill_color` in the binary. That was tried
+first and it does not work. The draw path goes through a shared mesh helper, so
+the slot that fills a rectangle names no material at all, while a dozen
+unrelated slots name `ui_fill_color` one call down. The tool that did that
+(`tools/dump_ui_slots.py`) no longer tries.
+
+### Probes: watching without calling
+
+`probe.slots = 17,21,22` in `caramel.ini` installs one ShadowHook *interceptor*
+per slot. An interceptor runs before the slot's own instructions with the
+caller's registers intact, logs the slot index, hit count and the first integer
+and float arguments, and then lets the original run. That is the only safe way to
+observe a virtual whose signature is unknown: an inline hook that *replaced* the
+function would have to reproduce argument passing — stack arguments, struct
+returns, which registers are live — and getting that wrong is a crash inside the
+game rather than a bug in the mod. So a probe never calls a slot, and a wrong
+guess costs a log line.
+
+The first hit of a slot also records `x0`, the render context itself, because
+that is the pointer any later draw would need.
+
+### The gate
+
+`draw.ui_api = on` is refused unless all three of these hold, and the log says
+which one failed:
+
+1. the running build is in `mod/core/ui_slot_map.h` (generated from
+   `offsets/ui-slot-map-*.json`, which is generated from the real library);
+2. `ui.fill_slot`, `ui.text_slot` and `ui.flush_slot` each equal the index the
+   map names — a hand-typed index that disagrees with the map is a guess and is
+   refused, not used;
+3. each of those indices appears in `ui.confirmed_slots`, which only a probe run
+   justifies.
+
+`ui_gate.cpp` is pure and has host tests, so the refusals are tested even though
+the draw call they guard is not written yet. When it is written, its inputs are
+already here: the confirmed indices and the captured context pointer.
 
 ## Adding a game build
 
