@@ -5,6 +5,19 @@ An RGB skin for the Minecraft Bedrock main menu, built from the UI offsets in
 into the game's own GL context with Frida. Two builds are supported —
 **1.26.60.04** (`26.60.4`) and **1.26.33.1** (`26.33`) — from one bundle.
 
+## Two ways to run it
+
+| Route | What it is | Package |
+| --- | --- | --- |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.0-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.0-arm64-v8a.zip` |
+
+Both draw the same skin and neither touches input. The native route is the one
+being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
+and [docs/UI_OFFSETS.md](docs/UI_OFFSETS.md), and 2.0.0 adds drawing through the
+game's own UI context (a test overlay so far). The rest of this page describes
+the Frida route, which is the one with a device-tested install path.
+
 The target is the title screen: the logo band and the four vanilla buttons
 (**Play / Settings / Realms / Marketplace**). CaramelUI paints a rainbow banner
 over the logo, opaque RGB panels over the four buttons, an animated colour stripe

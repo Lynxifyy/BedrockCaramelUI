@@ -1,6 +1,6 @@
 {
   "name": "caramelui",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
   "description": "RGB main-menu skin for Minecraft Bedrock, delivered as a Frida payload",
   "license": "MIT",
