@@ -21,3 +21,27 @@ jobs:
         run: node --test tests/*.test.js
       - name: Offset tools compile
         run: python3 -m py_compile tools/verify_offsets.py tools/make_profile.py
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generated headers are current
+        run: |
+          python3 tools/make_native_font.py
+          python3 tools/make_native_profiles.py
+          git diff --exit-code mod/core/glyph_data.h mod/core/profile_table.h
+      - name: Host tests (ASan + UBSan)
+        run: sh mod/run-host-tests.sh
+      - name: ShadowHook is vendored
+        run: sh tools/fetch_shadowhook.sh
+      - name: NDK build (arm64-v8a, armeabi-v7a)
+        run: |
+          echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" >/dev/null
+          sh native/build_mod.sh "$ANDROID_HOME/ndk/27.2.12479018"
+      - name: Package the native mod
+        run: python3 tools/package_native.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CaramelUI-native
+          path: dist/packaged-native/*.levipack

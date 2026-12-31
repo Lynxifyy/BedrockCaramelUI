@@ -1,0 +1,647 @@
+// Host tests for the portable half of the native mod.
+//
+// Everything the device code cannot prove here — signature matching, profile
+// selection, the verify-then-hook policy, config parsing, layout maths, glyph
+// calls, the route detector and the libc++ std::string reader — is exercised
+// against fake memory and a fake hook engine. What stays unverified is what
+// needs a phone: ShadowHook's trampolines and GLES itself.
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "color.h"
+#include "detect.h"
+#include "font.h"
+#include "hook_plan.h"
+#include "layout.h"
+#include "log.h"
+#include "profiles.h"
+#include "scene.h"
+#include "sig.h"
+#include "theme.h"
+#include "view_strings.h"
+
+namespace {
+
+int g_failures = 0;
+int g_checks = 0;
+const char* g_current = "";
+
+void check(bool condition, const char* expression, int line) {
+  g_checks += 1;
+  if (condition) {
+    return;
+  }
+  g_failures += 1;
+  printf("FAIL %s:%d: %s\n", g_current, line, expression);
+}
+
+#define CHECK(expression) check((expression), #expression, __LINE__)
+#define CHECK_NEAR(actual, expected, tolerance) \
+  check(fabs(static_cast<double>(actual) - static_cast<double>(expected)) <= (tolerance), \
+        #actual " ~= " #expected, __LINE__)
+
+void begin(const char* name) {
+  g_current = name;
+  printf("- %s\n", name);
+}
+
+// --- fake memory -----------------------------------------------------------
+
+/// One readable blob at an arbitrary address. Refusing a read instead of
+/// segfaulting is the whole point of the Reader interface.
+struct Blob {
+  uintptr_t address;
+  uint8_t bytes[128];
+  int length;
+};
+
+struct FakeMemory {
+  Blob blobs[8];
+  int count;
+};
+
+bool fake_read(void* ctx, const void* address, void* out, int length) {
+  FakeMemory* memory = static_cast<FakeMemory*>(ctx);
+  if (memory == nullptr) {
+    return false;
+  }
+  const uintptr_t wanted = reinterpret_cast<uintptr_t>(address);
+  for (int index = 0; index < memory->count; index += 1) {
+    const Blob& blob = memory->blobs[index];
+    const uintptr_t end = blob.address + static_cast<uintptr_t>(blob.length);
+    if (wanted >= blob.address && wanted + static_cast<uintptr_t>(length) <= end) {
+      memcpy(out, blob.bytes + (wanted - blob.address), static_cast<size_t>(length));
+      return true;
+    }
+  }
+  return false;
+}
+
+Blob* blob_at(FakeMemory* memory, uintptr_t address) {
+  for (int index = 0; index < memory->count; index += 1) {
+    if (memory->blobs[index].address == address) {
+      return &memory->blobs[index];
+    }
+  }
+  Blob& blob = memory->blobs[memory->count];
+  memory->count += 1;
+  memset(&blob, 0, sizeof(blob));
+  blob.address = address;
+  return &blob;
+}
+
+/// Materialises a signature as bytes, wildcards become 0 — enough to match
+/// itself, which is all the selection tests need.
+void plant_pattern(FakeMemory* memory, uintptr_t address, const char* signature) {
+  caramel::Pattern pattern;
+  CHECK(caramel::parse_pattern(signature, &pattern));
+  Blob* blob = blob_at(memory, address);
+  blob->length = pattern.length;
+  memset(blob->bytes, 0, sizeof(blob->bytes));
+  for (int index = 0; index < pattern.length; index += 1) {
+    blob->bytes[index] = pattern.mask[index] != 0 ? pattern.bytes[index] : 0;
+  }
+}
+
+caramel::Reader reader_for(FakeMemory* memory) {
+  caramel::Reader reader;
+  reader.ctx = memory;
+  reader.read = fake_read;
+  return reader;
+}
+
+void quiet_log(caramel::Level, const char*) {}
+
+}  // namespace
+
+namespace {
+
+// --- signature -------------------------------------------------------------
+
+void test_signature() {
+  begin("signature parsing and matching");
+  caramel::Pattern pattern{};
+  CHECK(!caramel::parse_pattern(nullptr, &pattern));
+  CHECK(!caramel::parse_pattern("", &pattern));
+  CHECK(!caramel::parse_pattern("F", &pattern));
+  CHECK(!caramel::parse_pattern("ZZ", &pattern));
+  CHECK(caramel::parse_pattern("FD ?? A9", &pattern));
+  CHECK(pattern.length == 3);
+  CHECK(pattern.fixed == 2);
+  CHECK(pattern.mask[0] == 1 && pattern.mask[1] == 0 && pattern.mask[2] == 1);
+  // A byte with the high bit set is a comparison, not a wildcard: 0xFF is the
+  // first byte of most prologues and reading it as "any byte" matched anything.
+  caramel::Pattern high{};
+  CHECK(caramel::parse_pattern("FF D1 ?? A9", &high));
+  CHECK(high.fixed == 3);
+  const uint8_t other[4] = {0x00, 0xd1, 0x00, 0xa9};
+  CHECK(!caramel::pattern_matches(other, 4, high, 3));
+
+  const uint8_t bytes[4] = {0xfd, 0x11, 0xa9, 0x00};
+  CHECK(caramel::pattern_matches(bytes, 4, pattern, 2));
+  CHECK(!caramel::pattern_matches(bytes, 4, pattern, 3));
+  CHECK(!caramel::pattern_matches(bytes, 2, pattern, 2));
+
+  const uint8_t wrong[4] = {0xfd, 0x11, 0xaa, 0x00};
+  CHECK(!caramel::pattern_matches(wrong, 4, pattern, 2));
+
+  // A pattern of nothing but wildcards pins nothing, so it is not evidence.
+  caramel::Pattern wild{};
+  CHECK(caramel::parse_pattern("?? ?? ?? ??", &wild));
+  CHECK(wild.fixed == 0);
+  CHECK(!caramel::pattern_matches(bytes, 4, wild, 1));
+}
+
+// --- profile selection -----------------------------------------------------
+
+void test_profiles() {
+  begin("profile selection by signature, not by size");
+  CHECK(caramel::kProfileCount >= 2);
+  const caramel::Profile& first = caramel::kProfiles[0];
+  const caramel::Profile& second = caramel::kProfiles[1];
+  const uintptr_t base = 0x70000000;
+
+  FakeMemory empty{};
+  caramel::Reader empty_reader = reader_for(&empty);
+  CHECK(caramel::select_profile(empty_reader, nullptr) == nullptr);
+  CHECK(caramel::select_profile(empty_reader, caramel::address_of(base)) == nullptr);
+
+  FakeMemory second_only{};
+  plant_pattern(&second_only, base + second.render.rva, second.render.signature);
+  plant_pattern(&second_only, base + second.bindings.rva, second.bindings.signature);
+  caramel::Reader second_reader = reader_for(&second_only);
+  CHECK(caramel::select_profile(second_reader, caramel::address_of(base)) == &second);
+
+  FakeMemory both{};
+  plant_pattern(&both, base + first.render.rva, first.render.signature);
+  plant_pattern(&both, base + first.bindings.rva, first.bindings.signature);
+  plant_pattern(&both, base + second.render.rva, second.render.signature);
+  plant_pattern(&both, base + second.bindings.rva, second.bindings.signature);
+  const caramel::Reader both_reader = reader_for(&both);
+  CHECK(caramel::select_profile(both_reader, caramel::address_of(base)) == &first);
+
+  // The two builds' compositor prologues are byte-identical, which is why both
+  // slots are checked: that signature identifies the code, not the build.
+  CHECK(strcmp(first.render.signature, second.render.signature) == 0);
+  CHECK(strcmp(first.bindings.signature, second.bindings.signature) != 0);
+
+  // Only `render` matching is not enough to claim a build.
+  FakeMemory render_only{};
+  plant_pattern(&render_only, base + first.render.rva, first.render.signature);
+  const caramel::Reader render_only_reader = reader_for(&render_only);
+  CHECK(caramel::select_profile(render_only_reader, caramel::address_of(base)) == nullptr);
+
+  // The wrong build's bytes at the expected address are not a match either: that
+  // is a stale RVA, which selecting by size could never notice.
+  FakeMemory crossed{};
+  plant_pattern(&crossed, base + first.render.rva, second.render.signature);
+  plant_pattern(&crossed, base + first.bindings.rva, second.bindings.signature);
+  const caramel::Reader crossed_reader = reader_for(&crossed);
+  CHECK(caramel::select_profile(crossed_reader, caramel::address_of(base)) == nullptr);
+
+  char described[64];
+  CHECK(caramel::describe_profiles(described, static_cast<int>(sizeof(described))) > 0);
+  CHECK(strstr(described, first.label) != nullptr);
+  CHECK(strstr(described, second.label) != nullptr);
+  CHECK(caramel::describe_profiles(described, 2) == -1);
+
+  // Every shipped profile carries both hooks, with signatures that pin bytes.
+  for (int index = 0; index < caramel::kProfileCount; index += 1) {
+    const caramel::Profile& profile = caramel::kProfiles[index];
+    CHECK(profile.render.rva != 0 && profile.bindings.rva != 0);
+    caramel::Pattern render{};
+    caramel::Pattern bindings{};
+    CHECK(caramel::parse_pattern(profile.render.signature, &render));
+    CHECK(caramel::parse_pattern(profile.bindings.signature, &bindings));
+    CHECK(render.fixed >= 8 && bindings.fixed >= 8);
+  }
+}
+
+// --- verify-then-hook policy ----------------------------------------------
+
+struct FakeEngine {
+  int installs;
+  bool fail;
+  void* last_target;
+  void* last_replacement;
+};
+
+void* fake_install(void* ctx, void* target, void* replacement, void** trampoline_out) {
+  FakeEngine* engine = static_cast<FakeEngine*>(ctx);
+  engine->installs += 1;
+  engine->last_target = target;
+  engine->last_replacement = replacement;
+  if (engine->fail) {
+    return nullptr;
+  }
+  if (trampoline_out != nullptr) {
+    *trampoline_out = reinterpret_cast<void*>(0xdead0000);
+  }
+  return reinterpret_cast<void*>(0xbeef0000);  // the handle
+}
+
+bool fake_remove(void*, void* handle) { return handle != nullptr; }
+
+void test_hook_plan() {
+  begin("a target is verified before anything is hooked");
+  // Enough fixed bytes to clear the 8-byte floor in profiles.cpp.
+  const char* signature = "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5";
+  FakeMemory memory{};
+  plant_pattern(&memory, 0x4000, signature);
+  const caramel::Reader reader = reader_for(&memory);
+
+  FakeEngine engine{};
+  caramel::HookEngine hook_engine{};
+  hook_engine.ctx = &engine;
+  hook_engine.install = fake_install;
+  hook_engine.remove = fake_remove;
+
+  const caramel::Target good{"render", caramel::address_of(0x4000), signature};
+  void* trampoline = nullptr;
+  void* handle = nullptr;
+  CHECK(caramel::install_verified(hook_engine, reader, good, reinterpret_cast<void*>(0x1234),
+                                  &trampoline, &handle) == caramel::HookOutcome::kInstalled);
+  CHECK(handle == reinterpret_cast<void*>(0xbeef0000));  // what remove() takes
+  CHECK(engine.installs == 1);
+  CHECK(engine.last_target == caramel::address_of(0x4000));
+  CHECK(engine.last_replacement == reinterpret_cast<void*>(0x1234));
+  CHECK(trampoline == reinterpret_cast<void*>(0xdead0000));
+
+  // A mismatch means the engine is never called: nothing on the device is
+  // patched on a guess.
+  const caramel::Target bad{"render", caramel::address_of(0x5000), signature};
+  void* untouched = reinterpret_cast<void*>(0x9999);
+  CHECK(caramel::install_verified(hook_engine, reader, bad, reinterpret_cast<void*>(0x1234),
+                                  &untouched, nullptr) == caramel::HookOutcome::kRefused);
+  CHECK(engine.installs == 1);
+  CHECK(untouched == reinterpret_cast<void*>(0x9999));
+
+  // Verified but the engine refuses: reported, and no trampoline is handed out.
+  FakeMemory failing_memory{};
+  plant_pattern(&failing_memory, 0x6000, signature);
+  const caramel::Reader failing_reader = reader_for(&failing_memory);
+  FakeEngine failing{};
+  failing.fail = true;
+  caramel::HookEngine failing_engine{};
+  failing_engine.ctx = &failing;
+  failing_engine.install = fake_install;
+  failing_engine.remove = fake_remove;
+  const caramel::Target verified{"bindings", caramel::address_of(0x6000), signature};
+  void* none = nullptr;
+  CHECK(caramel::install_verified(failing_engine, failing_reader, verified,
+                                  reinterpret_cast<void*>(0x1), &none, nullptr) ==
+        caramel::HookOutcome::kEngineFailed);
+  CHECK(none == nullptr);
+  CHECK(strcmp(caramel::outcome_name(caramel::HookOutcome::kRefused), "refused") == 0);
+
+  // An export resolved by name needs no signature, and is hooked on that basis.
+  FakeEngine export_engine{};
+  caramel::HookEngine export_hooks{};
+  export_hooks.ctx = &export_engine;
+  export_hooks.install = fake_install;
+  export_hooks.remove = fake_remove;
+  const caramel::Target swap{"swap", caramel::address_of(0x7000), nullptr};
+  void* export_trampoline = nullptr;
+  CHECK(caramel::install_export(export_hooks, swap, reinterpret_cast<void*>(0x2),
+                                &export_trampoline, nullptr) == caramel::HookOutcome::kInstalled);
+  CHECK(export_engine.installs == 1);
+
+  // An engine with no install function cannot install anything.
+  const caramel::HookEngine broken{};
+  CHECK(caramel::install_verified(broken, reader, good, reinterpret_cast<void*>(0x1), nullptr,
+                                  nullptr) == caramel::HookOutcome::kEngineFailed);
+}
+
+}  // namespace
+
+namespace {
+
+// --- theme and config ------------------------------------------------------
+
+void test_theme() {
+  begin("theme defaults match the payload config, and caramel.ini overrides them");
+  caramel::Theme theme{};
+  caramel::theme_defaults(&theme);
+  CHECK_NEAR(theme.speed, 0.12f, 1e-6);
+  CHECK_NEAR(theme.saturation, 0.85f, 1e-6);
+  CHECK_NEAR(theme.alpha, 0.94f, 1e-6);
+  CHECK(strcmp(theme.title.text, "CARAMEL UI") == 0);
+  CHECK(theme.buttons.count == 4);
+  CHECK(strcmp(theme.buttons.labels[0], "PLAY") == 0);
+  CHECK(strcmp(theme.buttons.labels[3], "MARKETPLACE") == 0);
+  CHECK(strcmp(theme.detect.override_mode, "auto") == 0);
+  CHECK(theme.detect.fallback_to_ui_frame == false);
+  CHECK(theme.ui_api_draw == false);
+
+  CHECK(caramel::theme_apply(&theme, "theme.speed", "0.5"));
+  CHECK_NEAR(theme.speed, 0.5f, 1e-6);
+  CHECK(caramel::theme_apply(&theme, "menu.buttons.labels", "ONE, TWO ,THREE"));
+  CHECK(theme.buttons.count == 3);
+  CHECK(strcmp(theme.buttons.labels[1], "TWO") == 0);
+  CHECK(caramel::theme_apply(&theme, "badge.show", "off"));
+  CHECK(theme.badge_show == false);
+  CHECK(!caramel::theme_apply(&theme, "not.a.key", "1"));
+
+  const char* path = "/tmp/caramel-host-test.ini";
+  FILE* file = fopen(path, "w");
+  CHECK(file != nullptr);
+  if (file != nullptr) {
+    fprintf(file, "# a comment\n");
+    fprintf(file, "[theme]\n");
+    fprintf(file, "theme.alpha = 0.5\n");
+    fprintf(file, "menu.title.text = HELLO\n");
+    fprintf(file, "not.a.key = 2\n");
+    fprintf(file, "detect.override = on\n");
+    fclose(file);
+  }
+  caramel::Theme loaded{};
+  CHECK(caramel::theme_load(&loaded, path));
+  CHECK_NEAR(loaded.alpha, 0.5f, 1e-6);
+  CHECK(strcmp(loaded.title.text, "HELLO") == 0);
+  CHECK(strcmp(loaded.detect.override_mode, "on") == 0);
+  remove(path);
+
+  caramel::Theme missing{};
+  CHECK(!caramel::theme_load(&missing, path));
+  CHECK_NEAR(missing.alpha, 0.94f, 1e-6);
+}
+
+// --- layout ----------------------------------------------------------------
+
+void test_layout() {
+  begin("menu geometry follows the shipped layout, in fractions");
+  caramel::Theme theme{};
+  caramel::theme_defaults(&theme);
+  caramel::MenuLayout layout{};
+  CHECK(caramel::menu_layout(&layout, 1280, 720, theme));
+  // Values from src/layout.js at the same viewport, so the port is checked
+  // against the code it ports rather than against a second set of opinions.
+  // The stack lifts because 4 buttons at 0.664 do not fit above 0.985*720.
+  CHECK_NEAR(layout.buttons[0].rect.x, 491.52f, 0.5);
+  CHECK_NEAR(layout.buttons[0].rect.y, 424.80f, 0.5);
+  CHECK_NEAR(layout.buttons[0].rect.w, 296.96f, 0.5);
+  CHECK_NEAR(layout.buttons[0].rect.h, 61.92f, 0.5);
+  CHECK_NEAR(layout.buttons[1].rect.y - layout.buttons[0].rect.y, 74.16f, 0.5);
+  CHECK_NEAR(layout.title.x, 358.40f, 0.5);
+  CHECK_NEAR(layout.title.y, 138.60f, 0.5);
+  CHECK_NEAR(layout.stripe.y, 224.28f, 0.5);
+  CHECK_NEAR(layout.footer_y, 250.20f, 0.5);
+  CHECK_NEAR(layout.buttons[0].rect.x + layout.buttons[0].rect.w / 2, 640, 1);
+  CHECK(layout.button_count == 4);
+  CHECK(layout.stripe.y > layout.title.y + layout.title.h);
+  CHECK(layout.footer_y > layout.stripe.y + layout.stripe.h);
+
+  // Unusable viewports produce no geometry rather than NaN geometry.
+  caramel::MenuLayout tiny{};
+  CHECK(!caramel::menu_layout(&tiny, 0, 0, theme));
+  CHECK(!caramel::menu_layout(&tiny, 31, 720, theme));
+  CHECK(!caramel::menu_layout(nullptr, 1280, 720, theme));
+
+  // A short viewport lifts the stack instead of running off the bottom.
+  caramel::MenuLayout wide{};
+  CHECK(caramel::menu_layout(&wide, 1600, 400, theme));
+  const caramel::Rect last = wide.buttons[wide.button_count - 1].rect;
+  CHECK(last.y + last.h <= 400 * 0.985f + 0.5f);
+
+  caramel::BadgeLayout badge{};
+  CHECK(caramel::badge_layout(&badge, 1280, 720, "oreui:play"));
+  CHECK(badge.rect.w > 0 && badge.rect.h > 0);
+  CHECK(strcmp(badge.subtitle, "route: oreui:play") == 0);
+  CHECK(caramel::badge_layout(&badge, 1280, 720, nullptr));
+  CHECK(strcmp(badge.subtitle, "route: ?") == 0);
+}
+
+// --- font ------------------------------------------------------------------
+
+void test_font() {
+  begin("the glyph atlas and text metrics");
+  uint8_t atlas[caramel::kAtlasWidth * caramel::kAtlasHeight];
+  memset(atlas, 7, sizeof(atlas));
+  caramel::font_build_atlas(atlas, static_cast<int>(sizeof(atlas)));
+  // 'A' is glyph 0x41; row 1 of font8x8_basic is 0x1e, so 4 pixels are lit.
+  const int row = 1 * caramel::kAtlasWidth + 0x41 * caramel::kGlyphWidth;
+  int lit = 0;
+  for (int column = 0; column < 8; column += 1) {
+    if (atlas[row + column] == 255) {
+      lit += 1;
+    }
+  }
+  CHECK(lit == 4);
+  CHECK(atlas[0] == 0);
+  caramel::font_build_atlas(atlas, 10);  // too small: left alone, no crash
+
+  float u0, v0, u1, v1;
+  caramel::font_glyph_uv('A', &u0, &v0, &u1, &v1);
+  CHECK(u0 > 0 && u1 > u0 && v0 == 0 && v1 == 1);
+  CHECK_NEAR(u1 - u0, 8.0f / 1024, 1e-6);
+  caramel::font_glyph_uv(0x2603, &u0, &v0, &u1, &v1);  // unknown: glyph 0
+  CHECK_NEAR(u0, 0, 1e-6);
+
+  CHECK_NEAR(caramel::font_text_width("PLAY", 2), 4 * 8 * 2, 1e-6);
+  CHECK_NEAR(caramel::font_fit_pixel_size("PLAY", 0, 5), 4.25f, 1e-6);  // as fitPixelSize
+  CHECK(caramel::font_fit_pixel_size("MMMMMMMM", 100, 40) < 40);
+  CHECK(caramel::font_fit_pixel_size("MM", 1, 40) == 1);
+}
+
+}  // namespace
+
+namespace {
+
+// --- scene -----------------------------------------------------------------
+
+void test_scene() {
+  begin("the frame builder is pure and stays inside its buffers");
+  caramel::Theme theme{};
+  caramel::theme_defaults(&theme);
+  caramel::MenuLayout layout{};
+  CHECK(caramel::menu_layout(&layout, 1280, 720, theme));
+
+  caramel::Vertex solid[caramel::kMaxSolidVertices];
+  caramel::Vertex glyphs[caramel::kMaxGlyphVertices];
+  caramel::Vertex repeat_solid[caramel::kMaxSolidVertices];
+  caramel::Vertex repeat_glyphs[caramel::kMaxGlyphVertices];
+  caramel::Batch solid_batch;
+  caramel::Batch glyph_batch;
+  caramel::batch_init(&solid_batch, solid, caramel::kMaxSolidVertices);
+  caramel::batch_init(&glyph_batch, glyphs, caramel::kMaxGlyphVertices);
+  caramel::scene_menu(&solid_batch, &glyph_batch, layout, theme, 1.5f);
+  CHECK(!solid_batch.overflow && !glyph_batch.overflow);
+  CHECK(solid_batch.count > 0 && glyph_batch.count > 0);
+  CHECK(solid_batch.count % 6 == 0 && glyph_batch.count % 6 == 0);
+  CHECK(glyph_batch.count <= caramel::kMaxGlyphVertices);
+
+  // Same frame, same bytes: the device and the tests see identical geometry.
+  caramel::Batch repeat_solid_batch;
+  caramel::Batch repeat_glyph_batch;
+  caramel::batch_init(&repeat_solid_batch, repeat_solid, caramel::kMaxSolidVertices);
+  caramel::batch_init(&repeat_glyph_batch, repeat_glyphs, caramel::kMaxGlyphVertices);
+  caramel::scene_menu(&repeat_solid_batch, &repeat_glyph_batch, layout, theme, 1.5f);
+  CHECK(repeat_solid_batch.count == solid_batch.count);
+  CHECK(memcmp(repeat_solid, solid,
+               static_cast<size_t>(solid_batch.count) * sizeof(caramel::Vertex)) == 0);
+  CHECK(memcmp(repeat_glyphs, glyphs,
+               static_cast<size_t>(glyph_batch.count) * sizeof(caramel::Vertex)) == 0);
+
+  // A later frame differs: the animation is not a still image.
+  caramel::Vertex later[caramel::kMaxSolidVertices];
+  caramel::Vertex later_glyphs[caramel::kMaxGlyphVertices];
+  caramel::Batch later_batch;
+  caramel::Batch later_glyph_batch;
+  caramel::batch_init(&later_batch, later, caramel::kMaxSolidVertices);
+  caramel::batch_init(&later_glyph_batch, later_glyphs, caramel::kMaxGlyphVertices);
+  caramel::scene_menu(&later_batch, &later_glyph_batch, layout, theme, 2.5f);
+  CHECK(memcmp(later, solid,
+               static_cast<size_t>(solid_batch.count) * sizeof(caramel::Vertex)) != 0);
+
+  // Overflow is reported instead of writing past the buffer.
+  caramel::Vertex tiny[6];
+  caramel::Batch small;
+  caramel::batch_init(&small, tiny, 6);
+  caramel::Vertex small_glyphs[6];
+  caramel::Batch small_glyph_batch;
+  caramel::batch_init(&small_glyph_batch, small_glyphs, 6);
+  caramel::scene_menu(&small, &small_glyph_batch, layout, theme, 1);
+  CHECK(small.overflow);
+  CHECK(small.count == 6);
+  CHECK(small_glyph_batch.overflow);
+
+  caramel::BadgeLayout badge{};
+  CHECK(caramel::badge_layout(&badge, 1280, 720, "oreui:play"));
+  caramel::Vertex badge_solid_storage[64];
+  caramel::Vertex badge_glyph_storage[256];
+  caramel::Batch badge_solid;
+  caramel::Batch badge_glyphs;
+  caramel::batch_init(&badge_solid, badge_solid_storage, 64);
+  caramel::batch_init(&badge_glyphs, badge_glyph_storage, 256);
+  caramel::scene_badge(&badge_solid, &badge_glyphs, badge, theme, 1);
+  CHECK(!badge_solid.overflow && !badge_glyphs.overflow);
+  CHECK(badge_solid.count > 0 && badge_glyphs.count > 0);
+
+  // Colours stay inside 0..1 whatever they are handed, NaN included.
+  const caramel::Rgba colour = caramel::rgba_of(caramel::hsv_to_rgb(-3.5f, 5, -1), 2);
+  CHECK(colour.r >= 0 && colour.r <= 1 && colour.g >= 0 && colour.g <= 1 && colour.b >= 0 &&
+        colour.b <= 1 && colour.a <= 1);
+  const float not_a_number = 0.0f / 0.0f;
+  CHECK(caramel::clamp01(not_a_number) == 0);
+}
+
+// --- detector --------------------------------------------------------------
+
+void test_detector() {
+  begin("route detection with TTLs and an override");
+  caramel::Theme theme{};
+  caramel::theme_defaults(&theme);
+  caramel::Detector detector{};
+  caramel::detector_init(&detector, theme);
+
+  CHECK(!caramel::detector_is_menu(detector, 0));
+  caramel::detector_note_ui_frame(&detector, 0);
+  // fallbackToUiFrame is off by default: a UI frame alone is not the menu.
+  CHECK(!caramel::detector_is_menu(detector, 10));
+
+  const char* strings[] = {"oreui:play", "vanilla"};
+  const char* match = caramel::detector_note_strings(&detector, strings, 2, 100);
+  CHECK(match != nullptr && strcmp(match, "oreui:play") == 0);
+  CHECK(caramel::detector_is_menu(detector, 200));
+  CHECK(!caramel::detector_is_menu(detector, 100 + 1501));
+  CHECK(detector.route_count == 2);
+
+  CHECK(caramel::detect_matches(detector, "MAIN_MENU"));
+  CHECK(!caramel::detect_matches(detector, "inventory"));
+
+  CHECK(caramel::detector_set_override(&detector, "on"));
+  CHECK(caramel::detector_is_menu(detector, 100000));
+  CHECK(caramel::detector_set_override(&detector, "off"));
+  CHECK(!caramel::detector_is_menu(detector, 200));
+  CHECK(!caramel::detector_set_override(&detector, "sometimes"));
+  CHECK(caramel::detector_set_override(&detector, "auto"));
+
+  // fallbackToUiFrame is the documented escape hatch.
+  theme.detect.fallback_to_ui_frame = true;
+  theme.detect.frame_ttl_ms = 400;
+  caramel::Detector fallback{};
+  caramel::detector_init(&fallback, theme);
+  caramel::detector_note_ui_frame(&fallback, 0);
+  CHECK(caramel::detector_is_menu(fallback, 100));
+  CHECK(!caramel::detector_is_menu(fallback, 401));
+}
+
+// --- view strings ----------------------------------------------------------
+
+void test_view_strings() {
+  begin("view strings: char pointers, inline std::string and heap std::string");
+  FakeMemory memory{};
+  blob_at(&memory, 0x1000)->length = 128;
+  blob_at(&memory, 0x2000)->length = 32;
+  blob_at(&memory, 0x3000)->length = 64;
+
+  // A char * in the object, pointing at a string elsewhere.
+  const char* direct = "oreui:play";
+  memcpy(blob_at(&memory, 0x2000)->bytes, direct, strlen(direct) + 1);
+  const uintptr_t pointer = 0x2000;
+  memcpy(blob_at(&memory, 0x1000)->bytes + 0, &pointer, sizeof(pointer));
+
+  // An inline libc++ std::string at +24: size << 1, characters from byte 1.
+  const char* inline_text = "oreui:main_menu";
+  uint8_t* inline_field = blob_at(&memory, 0x1000)->bytes + 24;
+  inline_field[0] = static_cast<uint8_t>(strlen(inline_text) << 1);
+  memcpy(inline_field + 1, inline_text, strlen(inline_text));
+
+  // A heap std::string at +48: long, so bit 0 is set and a pointer follows.
+  const char* heap_text = "oreui:some_really_long_route_name";
+  uint8_t* heap_field = blob_at(&memory, 0x1000)->bytes + 48;
+  memcpy(blob_at(&memory, 0x3000)->bytes, heap_text, strlen(heap_text) + 1);
+  heap_field[0] = static_cast<uint8_t>((strlen(heap_text) << 1) | 1);
+  const uintptr_t data = 0x3000;
+  memcpy(heap_field + 8, &data, sizeof(data));
+  const uint32_t size = static_cast<uint32_t>(strlen(heap_text));
+  memcpy(heap_field + 16, &size, sizeof(size));
+
+  const caramel::Reader reader = reader_for(&memory);
+  char strings[caramel::kMaxViewStrings][caramel::kMaxViewStringChars];
+  const int found = caramel::view_strings(reader, caramel::address_of(0x1000), 16, strings,
+                                          caramel::kMaxViewStrings);
+  CHECK(found == 3);
+  int saw_direct = 0;
+  int saw_inline = 0;
+  int saw_heap = 0;
+  for (int index = 0; index < found; index += 1) {
+    if (strcmp(strings[index], direct) == 0) {
+      saw_direct = 1;
+    }
+    if (strcmp(strings[index], inline_text) == 0) {
+      saw_inline = 1;
+    }
+    if (strcmp(strings[index], heap_text) == 0) {
+      saw_heap = 1;
+    }
+  }
+  CHECK(saw_direct && saw_inline && saw_heap);
+
+  // Unreadable memory reads as nothing, not as a crash.
+  char none[caramel::kMaxViewStrings][caramel::kMaxViewStringChars];
+  CHECK(caramel::view_strings(reader, caramel::address_of(0x9000), 16, none,
+                              caramel::kMaxViewStrings) == 0);
+  CHECK(caramel::view_strings(reader, nullptr, 16, none, caramel::kMaxViewStrings) == 0);
+  CHECK(!caramel::printable_ascii("bad\nstring", 10));
+}
+
+}  // namespace
+
+int main() {
+  caramel::set_sink(quiet_log);
+  test_signature();
+  test_profiles();
+  test_hook_plan();
+  test_theme();
+  test_layout();
+  test_font();
+  test_scene();
+  test_detector();
+  test_view_strings();
+  printf("\n%d checks, %d failures\n", g_checks, g_failures);
+  return g_failures == 0 ? 0 : 1;
+}

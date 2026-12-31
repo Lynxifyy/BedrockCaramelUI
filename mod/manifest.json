@@ -1,0 +1,11 @@
+{
+  "type": "preload-native",
+  "name": "CaramelUI",
+  "version": "2.0.0",
+  "entry": "libcaramelui.so",
+  "author": "Lynxifyy",
+  "description": "RGB menu skin for Minecraft Bedrock's main menu: native inline hooks, no Frida, no script.",
+  "minecraft_versions": ["1.26.33.1", "1.26.60.04"],
+  "abi": ["arm64-v8a", "armeabi-v7a"],
+  "config": ["caramel.ini", "caramel.ini.example"]
+}

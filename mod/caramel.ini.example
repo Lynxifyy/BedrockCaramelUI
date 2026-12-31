@@ -1,0 +1,40 @@
+# CaramelUI native config. Copy to caramel.ini beside libcaramelui.so.
+# Every key is optional; an unreadable line keeps the default.
+
+theme.speed = 0.12          # seconds^-1, how fast the rainbow travels
+theme.saturation = 0.85
+theme.alpha = 0.94
+
+menu.title.text = CARAMEL UI
+menu.title.center = 0.5
+menu.title.center_y = 0.245
+menu.title.width = 0.44
+menu.title.height = 0.105
+menu.title.pixel = 0.058
+
+menu.buttons.labels = PLAY,SETTINGS,REALMS,MARKETPLACE
+menu.buttons.center = 0.5
+menu.buttons.width = 0.232
+menu.buttons.height = 0.086
+menu.buttons.top = 0.664
+menu.buttons.gap = 0.017
+menu.buttons.pixel = 0.030
+
+menu.footer.text = RGB
+menu.footer.center = 0.5
+menu.footer.pixel = 0.006
+menu.stripe.height = 0.006
+
+# The corner badge shows the route the detector last matched. It is how you find
+# out what to put in detect.menu_routes when the full skin does not appear.
+badge.show = on
+
+detect.override = auto      # auto | on | off (forced)
+detect.route_ttl_ms = 1500
+detect.frame_ttl_ms = 400
+detect.fallback_to_ui_frame = off
+
+# Off: the skin is drawn as a GL overlay on top of the vanilla menu. On would draw
+# through MinecraftUIRenderContext instead, which needs a verified slot for
+# fillRectangle and a valid context; see docs/NATIVE.md.
+draw.ui_api = off

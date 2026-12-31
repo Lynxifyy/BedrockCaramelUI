@@ -232,6 +232,31 @@ The script exposes `rpc.exports`, which `frida`'s REPL wraps as `caramel`:
 | `caramel.setTheme({...})` | live-tune speed, saturation, alpha |
 | `caramel.unload()` | detach every hook |
 
+## The native mod (`mod/`)
+
+`mod/` is the same skin as a native C++ mod — one `libcaramelui.so`, inline hooks
+on libminecraftpe's UI entry points, a GLES2 overlay. No Frida, no script, no gadget.
+
+```sh
+sh mod/run-host-tests.sh                                # 161 checks, ASan + UBSan
+sh tools/fetch_shadowhook.sh                            # vendor the hook engine
+sh native/build_mod.sh /path/to/ndk                     # arm64-v8a + armeabi-v7a
+python3 tools/package_native.py                         # .levipack per ABI
+```
+
+Everything portable is tested on the host against fake memory and a fake hook
+engine: signature matching, build identification, the verify-then-hook policy,
+layout maths against `src/layout.js`, the glyph atlas against `src/font.js`,
+frame determinism, route detection, and the libc++ `std::string` reader. What is
+**not** verified is what needs a phone: ShadowHook's trampolines and GLES itself.
+
+The skin is drawn as an overlay on top of the vanilla menu. Painting the real menu
+through `MinecraftUIRenderContext` needs a slot verified as `fillRectangle`, which
+the offset profiles do not record by name; `docs/NATIVE.md` says exactly what that
+needs and why `draw.ui_api` refuses instead of guessing. Builds that match no
+profile are refused the same way: no hooks, no drawing, a log line naming the
+builds that were tried.
+
 ## Known limits
 
 * **Not yet on hardware.** The offsets are verified and the payload is exercised

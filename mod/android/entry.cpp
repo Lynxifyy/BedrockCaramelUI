@@ -1,0 +1,482 @@
+// Entry points for every loader this mod can be loaded by, and the glue between
+// them and the portable core.
+//
+//   JNI_OnLoad(JavaVM *, void *)        System.load / System.loadLibrary
+//   PLMod_Load/Enable/Disable/Unload    LeviLauncher and CaramelClient `preload-native`
+//   universe_init/tick/shutdown         CaramelClient `.universe` (SweetLoader, RustyLoader)
+//
+// Why a watcher instead of hooking in PLMod_Load: a preload-native mod is loaded
+// before the game library is mapped, so there is nothing to hook yet. Load
+// answers true (the mod is present and healthy) and a watcher waits for
+// libminecraftpe.so, identifies the build by signature, and hooks once. Every
+// entry point pokes the same watcher, so a loader that calls `universe_tick` per
+// frame also gets there without a thread.
+
+#include <dlfcn.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "detect.h"
+#include "engine_shadowhook.h"
+#include "gles.h"
+#include "hook_plan.h"
+#include "layout.h"
+#include "log.h"
+#include "log_android.h"
+#include "module.h"
+#include "profiles.h"
+#include "scene.h"
+#include "theme.h"
+#include "view_strings.h"
+
+namespace {
+
+constexpr const char* kGameLibrary = "libminecraftpe.so";
+constexpr int kMaxHooks = 4;
+constexpr int kWatchIntervalMs = 200;
+constexpr int kWatchTimeoutMs = 180000;  // three minutes: longer than any load
+
+struct HookSlot {
+  const char* name;
+  void* handle;
+};
+
+struct State {
+  bool started;
+  bool hooks_installed;
+  bool giving_up;
+  volatile bool stop_watch;
+  bool debug_build;
+  bool watch_running;
+  char mod_root[512];
+  caramel::Theme theme;
+  caramel::Detector detector;
+  caramel::ModuleInfo module;
+  caramel::OverlayRenderer overlay;
+  const caramel::Profile* profile;
+  caramel::HookEngine engine;
+  HookSlot hooks[kMaxHooks];
+  int hook_count;
+  int swap_calls;
+  int draw_failures;
+};
+
+State g_state;
+
+// --- hook replacements -----------------------------------------------------
+
+/**
+ * The game's own entry points are called through these, typed with eight integer
+ * arguments and a return value.
+ *
+ * AAPCS64 passes integer arguments in x0..x7 and a callee ignores arguments it
+ * does not take, so forwarding eight register-width values works whatever the
+ * real arity is (the compositor hook's shape is `this, int, int, int, int, int`
+ * per the offset profile). Returning the call's value passes a real return
+ * through; a `void` function ignores whatever is left in x0.
+ */
+using ForwardFn = uintptr_t (*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t,
+                                uintptr_t, uintptr_t);
+
+ForwardFn g_render_original = nullptr;
+ForwardFn g_bindings_original = nullptr;
+
+using SwapFn = int (*)(void* display, void* surface);
+SwapFn g_swap_original = nullptr;
+
+double now_ms() {
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  return static_cast<double>(now.tv_sec) * 1000.0 + static_cast<double>(now.tv_nsec) / 1e6;
+}
+
+void draw_frame();
+
+uintptr_t render_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4,
+                      uintptr_t a5, uintptr_t a6, uintptr_t a7) {
+  caramel::detector_note_ui_frame(&g_state.detector, now_ms());
+  if (g_render_original != nullptr) {
+    return g_render_original(a0, a1, a2, a3, a4, a5, a6, a7);
+  }
+  return 0;
+}
+
+uintptr_t bindings_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4,
+                        uintptr_t a5, uintptr_t a6, uintptr_t a7) {
+  // `this` is the OreUI view; its route name is a libc++ string inside it, which
+  // is why the scanner reads inline strings as well as pointers.
+  if (a0 != 0) {
+    const caramel::Reader reader = caramel::mapped_reader();
+    char strings[caramel::kMaxViewStrings][caramel::kMaxViewStringChars];
+    const int found = caramel::view_strings(reader, caramel::address_of(a0), 48, strings,
+                                            caramel::kMaxViewStrings);
+    if (found > 0) {
+      const char* pointers[caramel::kMaxViewStrings];
+      for (int index = 0; index < found; index += 1) {
+        pointers[index] = strings[index];
+      }
+      const char* match =
+          caramel::detector_note_strings(&g_state.detector, pointers, found, now_ms());
+      if (match != nullptr) {
+        caramel::logf(caramel::Level::kInfo, "menu route: %s", match);
+      }
+    }
+  }
+  if (g_bindings_original != nullptr) {
+    return g_bindings_original(a0, a1, a2, a3, a4, a5, a6, a7);
+  }
+  return 0;
+}
+
+int swap_hook(void* display, void* surface) {
+  g_state.swap_calls += 1;
+  draw_frame();
+  if (g_swap_original != nullptr) {
+    return g_swap_original(display, surface);
+  }
+  return 0;
+}
+
+// --- drawing ---------------------------------------------------------------
+
+void draw_menu_or_badge() {
+  float width = 0;
+  float height = 0;
+  if (!caramel::overlay_surface_size(&width, &height)) {
+    return;
+  }
+  caramel::Batch solid;
+  caramel::Batch glyphs;
+  caramel::batch_init(&solid, g_state.overlay.solid, caramel::kMaxSolidVertices);
+  caramel::batch_init(&glyphs, g_state.overlay.glyphs, caramel::kMaxGlyphVertices);
+  const double now = now_ms();
+  const float seconds = static_cast<float>(now / 1000.0);
+
+  if (caramel::detector_is_menu(g_state.detector, now)) {
+    caramel::MenuLayout layout;
+    if (!caramel::menu_layout(&layout, width, height, g_state.theme)) {
+      return;
+    }
+    caramel::scene_menu(&solid, &glyphs, layout, g_state.theme, seconds);
+  } else if (g_state.theme.badge_show) {
+    caramel::BadgeLayout badge;
+    const char* route = g_state.detector.has_route ? g_state.detector.last_route : nullptr;
+    if (!caramel::badge_layout(&badge, width, height, route)) {
+      return;
+    }
+    caramel::scene_badge(&solid, &glyphs, badge, g_state.theme, seconds);
+  } else {
+    return;
+  }
+
+  if (!caramel::overlay_draw(&g_state.overlay, solid, glyphs, width, height)) {
+    g_state.draw_failures += 1;
+    if (g_state.draw_failures == 1) {
+      caramel::logf(caramel::Level::kError, "the overlay refused to draw; the skin is off");
+    }
+  }
+}
+
+void draw_frame() {
+  if (!g_state.hooks_installed || g_state.overlay.failed) {
+    return;
+  }
+  draw_menu_or_badge();
+}
+
+// --- hooking ---------------------------------------------------------------
+
+bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void* replacement) {
+  if (g_state.hook_count >= kMaxHooks) {
+    return false;
+  }
+  void* trampoline = nullptr;
+  void* handle = nullptr;
+  const caramel::HookOutcome outcome =
+      caramel::install_verified(g_state.engine, reader, target, replacement, &trampoline, &handle);
+  if (outcome != caramel::HookOutcome::kInstalled) {
+    return false;
+  }
+  if (strcmp(target.name, "render") == 0) {
+    g_render_original = reinterpret_cast<ForwardFn>(trampoline);
+  } else if (strcmp(target.name, "bindings") == 0) {
+    g_bindings_original = reinterpret_cast<ForwardFn>(trampoline);
+  }
+  g_state.hooks[g_state.hook_count].name = target.name;
+  g_state.hooks[g_state.hook_count].handle = handle;
+  g_state.hook_count += 1;
+  return true;
+}
+
+void install_hooks(const caramel::Reader& reader) {
+  const void* base = caramel::address_of(g_state.module.base);
+  // Each game hook stands on its own: a verified compositor with a refused
+  // bindings still leaves the frame signal, and a refused compositor still lets
+  // the swap hook draw the badge.
+  add_hook(reader, caramel::target_of(g_state.profile->render, "render", base),
+           reinterpret_cast<void*>(&render_hook));
+  add_hook(reader, caramel::target_of(g_state.profile->bindings, "bindings", base),
+           reinterpret_cast<void*>(&bindings_hook));
+
+  // eglSwapBuffers is an export, not an RVA, so it needs no profile. Exactly one
+  // of the two swap names is hooked: the damage-aware one is a superset, and
+  // hooking both drew every frame twice.
+  void* swap = dlsym(RTLD_DEFAULT, "eglSwapBuffers");
+  const char* swap_name = "swap(eglSwapBuffers)";
+  if (swap == nullptr) {
+    swap = dlsym(RTLD_DEFAULT, "eglSwapBuffersWithDamageKHR");
+    swap_name = "swap(eglSwapBuffersWithDamageKHR)";
+  }
+  if (swap == nullptr) {
+    caramel::logf(caramel::Level::kError, "no EGL swap export; the overlay cannot draw");
+    return;
+  }
+  caramel::Target target{swap_name, swap, nullptr};
+  void* trampoline = nullptr;
+  void* handle = nullptr;
+  // No recorded signature: dlsym resolved the export, which is the verification
+  // available for a libc/EGL symbol. See install_export in core/hook_plan.h.
+  if (caramel::install_export(g_state.engine, target, reinterpret_cast<void*>(&swap_hook),
+                              &trampoline, &handle) == caramel::HookOutcome::kInstalled) {
+    g_swap_original = reinterpret_cast<SwapFn>(trampoline);
+    g_state.hooks[g_state.hook_count].name = swap_name;
+    g_state.hooks[g_state.hook_count].handle = handle;
+    g_state.hook_count += 1;
+  }
+}
+
+void unhook_all() {
+  for (int index = 0; index < g_state.hook_count; index += 1) {
+    if (g_state.hooks[index].handle != nullptr &&
+        !g_state.engine.remove(g_state.engine.ctx, g_state.hooks[index].handle)) {
+      caramel::logf(caramel::Level::kWarn, "%s: could not be unhooked", g_state.hooks[index].name);
+    }
+    g_state.hooks[index].handle = nullptr;
+  }
+  g_state.hook_count = 0;
+  g_state.hooks_installed = false;
+  g_render_original = nullptr;
+  g_bindings_original = nullptr;
+  g_swap_original = nullptr;
+}
+
+// --- startup ---------------------------------------------------------------
+
+/** The mod root: the package path the loader named, else this library's folder. */
+const char* mod_root() {
+  if (g_state.mod_root[0] != '\0') {
+    return g_state.mod_root;
+  }
+  static char own[512];
+  Dl_info info;
+  if (dladdr(reinterpret_cast<void*>(&mod_root), &info) != 0 && info.dli_fname != nullptr) {
+    snprintf(own, sizeof(own), "%s", info.dli_fname);
+    char* slash = strrchr(own, '/');
+    if (slash != nullptr) {
+      *slash = '\0';
+    }
+  }
+  return own;
+}
+
+/**
+ * Looks for the game library and, once it is mapped, identifies the build and
+ * hooks it. Called by the watcher thread and by every entry point.
+ */
+bool try_start(const char* reason) {
+  if (g_state.hooks_installed) {
+    return true;
+  }
+  if (!caramel::find_module(kGameLibrary, &g_state.module)) {
+    return false;  // not loaded yet
+  }
+  caramel::logf(caramel::Level::kInfo, "%s: %s at %p (span %lu), from %s", reason, kGameLibrary,
+                reinterpret_cast<void*>(g_state.module.base),
+                static_cast<unsigned long>(g_state.module.span), g_state.module.path);
+
+  const caramel::Reader reader = caramel::mapped_reader();
+  g_state.profile = caramel::select_profile(reader, caramel::address_of(g_state.module.base));
+  if (g_state.profile == nullptr) {
+    char supported[128];
+    caramel::describe_profiles(supported, static_cast<int>(sizeof(supported)));
+    caramel::logf(caramel::Level::kError,
+                  "this library matches none of the supported builds (%s): no hooks and nothing "
+                  "drawn. Add a profile from this build's library.",
+                  supported);
+    g_state.giving_up = true;
+    return false;
+  }
+  caramel::logf(caramel::Level::kInfo, "using the %s profile (%s)", g_state.profile->label,
+                g_state.profile->versionName);
+
+  if (!caramel::overlay_load(&g_state.overlay)) {
+    caramel::logf(caramel::Level::kWarn, "GLES2 is not available: hooks only, nothing drawn");
+  }
+  install_hooks(reader);
+  g_state.hooks_installed = g_state.hook_count > 0;
+  caramel::logf(g_state.hooks_installed ? caramel::Level::kInfo : caramel::Level::kError,
+                "%d hook(s) installed", g_state.hook_count);
+  return g_state.hooks_installed;
+}
+
+void* watch_thread(void*) {
+  const double started = now_ms();
+  while (!g_state.stop_watch) {
+    if (try_start("watcher")) {
+      caramel::logf(caramel::Level::kInfo, "ready (took %.0f ms)", now_ms() - started);
+      return nullptr;
+    }
+    if (g_state.giving_up) {
+      return nullptr;
+    }
+    if (now_ms() - started > kWatchTimeoutMs) {
+      caramel::logf(caramel::Level::kError,
+                    "%s did not appear within %d s; if the game was running, this launcher loads "
+                    "mods into the wrong process",
+                    kGameLibrary, kWatchTimeoutMs / 1000);
+      return nullptr;
+    }
+    usleep(kWatchIntervalMs * 1000);
+  }
+  return nullptr;
+}
+
+bool start(const char* mod_root_path, const char* reason) {
+  if (!g_state.started) {
+    if (mod_root_path != nullptr && mod_root_path[0] != '\0') {
+      snprintf(g_state.mod_root, sizeof(g_state.mod_root), "%s", mod_root_path);
+    }
+    caramel::install_log_sink(mod_root());
+    const char* root = mod_root();
+    char config[600];
+    snprintf(config, sizeof(config), "%s/caramel.ini", root);
+    const bool configured = caramel::theme_load(&g_state.theme, config);
+    caramel::logf(caramel::Level::kInfo, "CaramelUI native 2.0.0 (%s config at %s)",
+                  configured ? "with" : "default", config);
+    caramel::detector_init(&g_state.detector, g_state.theme);
+    g_state.engine = caramel::shadowhook_engine(g_state.debug_build);
+    g_state.started = true;
+  }
+  if (try_start(reason)) {
+    return true;
+  }
+  if (!g_state.watch_running && !g_state.giving_up) {
+    g_state.watch_running = true;
+    pthread_t thread;
+    if (pthread_create(&thread, nullptr, watch_thread, nullptr) == 0) {
+      pthread_detach(thread);
+    } else {
+      g_state.watch_running = false;
+      caramel::logf(caramel::Level::kWarn, "no watcher thread; a per-frame loader has to tick");
+    }
+  }
+  // True means "the mod is loaded and healthy", not "the game is hooked": the
+  // game library usually is not mapped yet, and a false return makes the launcher
+  // report the mod as broken.
+  return true;
+}
+
+}  // namespace
+
+// --- preload-native (LeviLauncher, CaramelClient) --------------------------
+
+/*
+ * The loader's PLModInfo, from preloader-android src/pl/legacy/LegacyMod.h. Only
+ * `size` and `mod_root_path` are read: a newer preloader may append fields, so
+ * nothing past what `size` covers is touched. `mod_root_path` is the point — the
+ * launcher copies a package into its cache and loads the entry from there, but
+ * keeps the config in the package folder.
+ */
+typedef struct {
+  uint32_t size;
+  const char* mod_id;
+  const char* display_name;
+  const char* author;
+  const char* version;
+  const char* entry_path;
+  const char* entry_file_name;
+  const char* library_path;
+  const char* icon_path;
+  const char* manifest_path;
+  const char* mod_root_path;
+} pl_mod_info;
+
+extern "C" __attribute__((visibility("default"))) bool PLMod_Load(void* vm, const void* mod_info) {
+  (void)vm;
+  const pl_mod_info* info = static_cast<const pl_mod_info*>(mod_info);
+  const char* root = nullptr;
+  if (info != nullptr && info->size >= sizeof(pl_mod_info) && info->mod_root_path != nullptr) {
+    root = info->mod_root_path;
+  }
+  return start(root, "PLMod_Load");
+}
+
+extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
+  return start(nullptr, "PLMod_Enable");
+}
+
+extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
+  if (g_state.started) {
+    unhook_all();
+    caramel::logf(caramel::Level::kInfo, "disabled: every hook is out");
+  }
+  return true;
+}
+
+extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
+  g_state.stop_watch = true;
+  if (g_state.started) {
+    unhook_all();
+    caramel::shadowhook_shutdown();
+  }
+}
+
+// --- JNI -------------------------------------------------------------------
+
+/* System.loadLibrary(); jint is 32-bit, so the return type is spelled out. */
+extern "C" __attribute__((visibility("default"))) int32_t JNI_OnLoad(void* vm, void* reserved) {
+  (void)vm;
+  (void)reserved;
+  start(nullptr, "JNI_OnLoad");
+  return 0x00010006;  // JNI_VERSION_1_6
+}
+
+// --- .universe (SweetLoader, RustyLoader) ----------------------------------
+
+/* The engine's host table is read for its size and ABI only; see the shim. */
+#define CARAMEL_UNIVERSE_ABI_VERSION 1u
+#define CARAMEL_UNIVERSE_POINTERS 8u
+#define CARAMEL_UNIVERSE_TABLE_SIZE \
+  (2u * (unsigned)sizeof(uint32_t) + CARAMEL_UNIVERSE_POINTERS * (unsigned)sizeof(void*))
+
+extern "C" __attribute__((visibility("default"))) void universe_init(const void* table) {
+  if (table != nullptr) {
+    const uint32_t* header = static_cast<const uint32_t*>(table);
+    if (header[0] < CARAMEL_UNIVERSE_TABLE_SIZE || header[1] != CARAMEL_UNIVERSE_ABI_VERSION) {
+      caramel::install_log_sink(nullptr);
+      caramel::logf(caramel::Level::kError, "universe host table %u/%u is not one this mod knows",
+                    header[0], header[1]);
+      return;
+    }
+  }
+  start(nullptr, "universe_init");
+}
+
+extern "C" __attribute__((visibility("default"))) void universe_tick(void) {
+  // Engines that drive a mod per frame call this, and it is the cheapest place to
+  // notice the game library appearing if no watcher thread was started.
+  if (g_state.started && !g_state.hooks_installed && !g_state.giving_up) {
+    try_start("universe_tick");
+  }
+}
+
+extern "C" __attribute__((visibility("default"))) void universe_shutdown(void) {
+  g_state.stop_watch = true;
+  if (g_state.started) {
+    unhook_all();
+  }
+}
