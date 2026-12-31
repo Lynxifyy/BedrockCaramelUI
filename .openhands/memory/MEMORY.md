@@ -17,3 +17,18 @@
 - Host quirk: Python `zipfile` loses symlinks, so NDK `bin/clang`/`ld.lld` arrive as text files —
   rewrite them as `exec` wrappers (`ld.lld` needs `-flavor gnu`); keep the NDK bin dir OFF `PATH`
   or host `gcc` breaks with `collect2: Exec format error`.
+
+## BedrockCaramelUI (2026-12-27)
+
+- Repo `/workspace/BedrockCaramelUI`, MC PE 1.26.60.04 / 1.26.33.1, arm64, Frida gadget mod.
+  Releases v1.0.0 then v1.0.1 (fix) each ship exactly two zips: mod folder
+  (`manifest.json`+`libcaramelui.so`+`gadget.bin`+`payload.js`+`icon.png`) and
+  `CaramelUI.levipack`+`libcaramelui.so`+`manifest.json`. `release` job has no `body:` —
+  softprops would overwrite a hand-written description; `gh release create` (API) does not
+  trigger the push workflow, but pushing the tag does, so let it run and check the body.
+- LeviLauncher loads a preload-native entry **twice** (System.load on its cache copy, then
+  the preloader's dlopen of the package + `PLMod_Load`); "Failed to finish native
+  initialization" means either step returned false. Loader now defers in the constructor
+  inside a package, stages to `<mod root>/data/caramelui` (the folder the launcher's copy
+  skips), reuses the gadget via `/proc/self/maps`, and writes `loader.log`. Details in
+  `2026-12-27.md`.
