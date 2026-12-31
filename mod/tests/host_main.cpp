@@ -351,8 +351,15 @@ void test_ui_gate() {
   CHECK(!caramel::ui_gate_evaluate(ui, version).allowed);
 
   ui.enabled = true;
-  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotUnset);
+  // -1 is "the map decides", in evaluate as well as resolve: nothing has to be
+  // typed in, and the map is still the only thing choosing an index.
+  CHECK(caramel::ui_gate_evaluate(ui, version).allowed);
   CHECK(caramel::ui_gate_evaluate(ui, nullptr).reason == caramel::GateReason::kBuildNotInMap);
+
+  // With the strict mode on, "the map decides" still needs a probe run.
+  ui.require_probe = true;
+  CHECK(caramel::ui_gate_evaluate(ui, version).reason == caramel::GateReason::kSlotNotConfirmed);
+  ui.require_probe = false;
 
   // An index that is not the one the map names is a guess, and it is refused.
   ui.fill_slot = 999;
@@ -456,6 +463,7 @@ void test_ui_gate() {
     static float seen_color[4];
     static float seen_alpha;
     static int calls;
+    static int other_calls;
     struct Fake {
       static void fill(void*, const float* rect, const void* color, float alpha) {
         calls += 1;
@@ -463,23 +471,40 @@ void test_ui_gate() {
         memcpy(seen_color, color, sizeof(seen_color));
         seen_alpha = alpha;
       }
+      static void fill_other(void*, const float*, const void*, float) { other_calls += 1; }
     };
     calls = 0;
+    other_calls = 0;
 
-    // A context whose first word points at a vtable of 22 entries.
+    // A context is a word that points at its vtable; here the two vtables are
+    // distinct, so a draw that kept the first context would call the first one.
     static void* vtable[22];
-    static void* context = nullptr;
-    context = &vtable[0];  // the context's first word is its vtable
+    static void* other_vtable[22];
+    static void* context = &vtable[0];
+    static void* other_context = &other_vtable[0];
     vtable[21] = reinterpret_cast<void*>(&Fake::fill);
     vtable[16] = reinterpret_cast<void*>(&Fake::fill);
+    other_vtable[21] = reinterpret_cast<void*>(&Fake::fill_other);
+    other_vtable[16] = reinterpret_cast<void*>(&Fake::fill);
 
     FakeMemory memory{};
-    Blob* ctx_blob = blob_at(&memory, reinterpret_cast<uintptr_t>(&context));
-    memcpy(ctx_blob->bytes, &context, sizeof(context));
-    ctx_blob->length = static_cast<int>(sizeof(context));
-    Blob* table_blob = blob_at(&memory, reinterpret_cast<uintptr_t>(&vtable[0]));
-    memcpy(table_blob->bytes, vtable, sizeof(vtable));
-    table_blob->length = static_cast<int>(sizeof(vtable));
+    const struct {
+      uintptr_t address;
+      const void* bytes;
+      int length;
+    } blobs[] = {
+        {reinterpret_cast<uintptr_t>(&context), &context, static_cast<int>(sizeof(context))},
+        {reinterpret_cast<uintptr_t>(&other_context), &other_context,
+         static_cast<int>(sizeof(other_context))},
+        {reinterpret_cast<uintptr_t>(&vtable[0]), vtable, static_cast<int>(sizeof(vtable))},
+        {reinterpret_cast<uintptr_t>(&other_vtable[0]), other_vtable,
+         static_cast<int>(sizeof(other_vtable))},
+    };
+    for (const auto& blob : blobs) {
+      Blob* slot = blob_at(&memory, blob.address);
+      memcpy(slot->bytes, blob.bytes, static_cast<size_t>(blob.length));
+      slot->length = blob.length;
+    }
     const caramel::Reader reader{&memory, fake_read};
 
     caramel::UiDraw draw{};
@@ -493,31 +518,54 @@ void test_ui_gate() {
     draw.color[3] = 0.25f;
     strcpy(draw.label, "");
     caramel::Theme theme{};
-    CHECK(caramel::ui_draw_prepare(&draw, theme, reader, &context));
+    CHECK(caramel::ui_draw_prepare(&draw, theme));
     CHECK(draw.prepared);
-    CHECK(draw.fill_fn == reinterpret_cast<void*>(&Fake::fill));
 
-    // A hit on a slot that is not the flush draws nothing.
-    caramel::ui_draw_on_hit(&draw, 16, reader, &context, nullptr);
-    CHECK(calls == 0);
-    // The flush hit, with the context we prepared, draws exactly once.
-    caramel::ui_draw_on_hit(&draw, 20, reader, &context, nullptr);
+    // The flush draws through the live context and resolves the vtable on first
+    // use: one call, the rectangle and the colour where they belong.
+    caramel::ui_draw_on_flush(&draw, reader, &context);
     CHECK(calls == 1);
+    CHECK(draw.fill_fn == reinterpret_cast<void*>(&Fake::fill));
     CHECK(seen_rect[0] == 10.0f && seen_rect[3] == 13.0f);
     CHECK(seen_color[1] == 0.5f);
     CHECK(seen_alpha == 0.25f);
     CHECK(draw.drew_fill);
-    // A flush with a different context is not ours to draw into.
-    caramel::ui_draw_on_hit(&draw, 20, reader, &vtable[1], nullptr);
+
+    // A different context on the next flush is re-resolved, not reused: this is
+    // the bug that made the first pointer permanent.
+    caramel::ui_draw_on_flush(&draw, reader, &other_context);
+    CHECK(other_calls == 1);
     CHECK(calls == 1);
-    // An unreadable context is refused rather than dereferenced.
-    caramel::UiDraw other{};
-    other.fill_slot = 21;
-    other.text_slot = 16;
-    other.flush_slot = 20;
-    CHECK(!caramel::ui_draw_prepare(&other, theme, reader, reinterpret_cast<void*>(0x1000)));
-    CHECK(other.failed);
-    CHECK(strcmp(caramel::ui_draw_status(&other), "refused (see the line above)") == 0);
+    CHECK(draw.fill_fn == reinterpret_cast<void*>(&Fake::fill_other));
+    CHECK(draw.context == &other_context);
+
+    // An unreadable context is refused rather than dereferenced, and it does not
+    // poison the path: the next readable flush draws again.
+    caramel::ui_draw_on_flush(&draw, reader, reinterpret_cast<void*>(0x1000));
+    CHECK(other_calls == 1);
+    CHECK(draw.context_refusals == 1);
+    caramel::ui_draw_on_flush(&draw, reader, &context);
+    CHECK(calls == 2);
+
+    // The font is taken from a drawText hit, and only when it is readable.
+    static int font_word[2] = {0, 0};  // 8 bytes: the font probe reads that much
+    Blob* font_blob = blob_at(&memory, reinterpret_cast<uintptr_t>(&font_word[0]));
+    font_blob->length = static_cast<int>(sizeof(font_word));
+    caramel::ui_draw_note_text(&draw, reader, &context, nullptr);
+    CHECK(!draw.have_font);
+    caramel::ui_draw_note_text(&draw, reader, &context, &font_word);
+    CHECK(draw.have_font);
+    CHECK(draw.font == &font_word[0]);
+    CHECK(draw.text_hits == 2);
+
+    // A slot that never resolved is refused at prepare time, permanently.
+    caramel::UiDraw unresolved{};
+    unresolved.fill_slot = -1;
+    unresolved.text_slot = 16;
+    unresolved.flush_slot = 20;
+    CHECK(!caramel::ui_draw_prepare(&unresolved, theme));
+    CHECK(unresolved.failed);
+    CHECK(strcmp(caramel::ui_draw_status(&unresolved), "refused (see the line above)") == 0);
 
     // The label's marker file: present at prepare time means the label's call
     // killed the last run, so this run draws the rectangle only.
@@ -528,7 +576,7 @@ void test_ui_gate() {
     guarded.text_slot = 16;
     guarded.flush_slot = 20;
     snprintf(guarded.guard_path, sizeof(guarded.guard_path), "%s", guard);
-    CHECK(caramel::ui_draw_prepare(&guarded, theme, reader, &context));
+    CHECK(caramel::ui_draw_prepare(&guarded, theme));
     CHECK(!guarded.text_blocked);
     FILE* marker = fopen(guard, "wb");
     CHECK(marker != nullptr);
@@ -538,7 +586,7 @@ void test_ui_gate() {
     after_crash.text_slot = 16;
     after_crash.flush_slot = 20;
     snprintf(after_crash.guard_path, sizeof(after_crash.guard_path), "%s", guard);
-    CHECK(caramel::ui_draw_prepare(&after_crash, theme, reader, &context));
+    CHECK(caramel::ui_draw_prepare(&after_crash, theme));
     CHECK(after_crash.text_blocked);
     remove(guard);
   }

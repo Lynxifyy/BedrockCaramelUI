@@ -96,27 +96,35 @@ void guard_clear(const char* path) {
   remove(path);
 }
 
-}  // namespace
-
-bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, void* context) {
-  if (draw == nullptr || draw->prepared || draw->failed) {
-    return draw != nullptr && draw->prepared;
-  }
+/**
+ * Re-resolves the two vtable entries for `context` when the cache belongs to a
+ * different one. Returns false when this context cannot be drawn through, having
+ * said why.
+ */
+bool use_context(UiDraw* draw, const Reader& reader, void* context) {
   if (context == nullptr) {
     return false;
   }
   if (!readable(reader, context, static_cast<int>(sizeof(void*)))) {
-    logf(Level::kError, "ui_draw: context %p is not in a mapped region; not drawing", context);
-    draw->failed = true;
+    draw->context_refusals += 1;
+    if (draw->context_refusals == 1) {
+      logf(Level::kError,
+           "ui_draw: the flush context %p is not in a mapped region; not drawing. Every flush is "
+           "checked, so a later one with a real context still draws.",
+           context);
+    }
     return false;
   }
-  draw->context = context;
+  if (context == draw->context && draw->fill_fn != nullptr) {
+    return true;
+  }
   draw->fill_fn = vtable_entry(reader, context, draw->fill_slot);
   draw->text_fn = vtable_entry(reader, context, draw->text_slot);
   if (draw->fill_fn == nullptr) {
     draw->failed = true;
     return false;
   }
+  draw->context = context;
   const ArgShape fill = arg_shape_at(draw->fill_fn, 32);
   const ArgShape text = draw->text_fn == nullptr ? ArgShape{} : arg_shape_at(draw->text_fn, 32);
   logf(Level::kInfo,
@@ -139,6 +147,21 @@ bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, voi
          "this call passes pointers and the rectangle may land somewhere unexpected",
          fill.fp);
   }
+  return true;
+}
+
+}  // namespace
+
+bool ui_draw_prepare(UiDraw* draw, const Theme& theme) {
+  if (draw == nullptr || draw->prepared || draw->failed) {
+    return draw != nullptr && draw->prepared;
+  }
+  if (draw->fill_slot < 0 || draw->text_slot < 0 || draw->flush_slot < 0) {
+    logf(Level::kError, "ui_draw: slots are not resolved (fill %d, text %d, flush %d)",
+         draw->fill_slot, draw->text_slot, draw->flush_slot);
+    draw->failed = true;
+    return false;
+  }
   if (guard_exists(draw->guard_path)) {
     draw->text_blocked = true;
     logf(Level::kWarn,
@@ -151,25 +174,26 @@ bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, voi
   return true;
 }
 
-void ui_draw_on_hit(UiDraw* draw, int slot, const Reader& reader, void* x0, void* x1) {
+void ui_draw_note_text(UiDraw* draw, const Reader& reader, void* context, void* font) {
   if (draw == nullptr || !draw->prepared || draw->failed) {
     return;
   }
-  if (slot == draw->text_slot) {
-    draw->text_hits += 1;
-    if (!draw->have_font && x1 != nullptr && readable(reader, x1, 8)) {
-      draw->font = x1;
-      draw->have_font = true;
-      logf(Level::kInfo, "ui_draw: font captured at %p", x1);
-    }
+  draw->text_hits += 1;
+  if (draw->have_font || font == nullptr || !readable(reader, font, 8)) {
     return;
   }
-  if (slot != draw->flush_slot) {
+  draw->font = font;
+  draw->font_context = context;
+  draw->have_font = true;
+  logf(Level::kInfo, "ui_draw: font captured at %p (from the context at %p)", font, context);
+}
+
+void ui_draw_on_flush(UiDraw* draw, const Reader& reader, void* context) {
+  if (draw == nullptr || !draw->prepared || draw->failed) {
     return;
   }
   draw->fill_hits += 1;
-  // The context the game is flushing with is the only one worth drawing into.
-  if (x0 != draw->context) {
+  if (!use_context(draw, reader, context)) {
     return;
   }
   const float alpha = draw->color[3] > 0 ? draw->color[3] : 1.0f;
@@ -210,10 +234,13 @@ const char* ui_draw_status(const UiDraw* draw) {
     return "refused (see the line above)";
   }
   if (!draw->prepared) {
-    return "waiting for the first render call";
+    return "waiting for the first flush call";
   }
   if (draw->drew_fill) {
     return draw->drew_text ? "drew a rectangle and a label" : "drew a rectangle";
+  }
+  if (draw->context_refusals > 0) {
+    return "no readable context yet";
   }
   return "prepared, nothing drawn yet";
 }

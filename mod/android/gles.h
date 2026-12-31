@@ -23,6 +23,10 @@ struct GlState {
   int active_texture;
   int unpack_alignment;
   int viewport[4];
+  // ES3 only: on ES2 there is no VAO to leave bound, so nothing is read or put
+  // back. `have_vertex_array` says whether the driver had the query at all.
+  int vertex_array;
+  bool have_vertex_array;
   bool blend;
   bool depth_test;
   bool cull_face;

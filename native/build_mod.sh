@@ -117,7 +117,9 @@ for abi in $ABIS; do
 
   # -fno-exceptions/-fno-rtti and a static libc++ keep the library free of a
   # libc++_shared.so dependency; --exclude-libs hides ShadowHook's symbols so the
-  # mod exports its entry points and nothing else.
+  # mod exports its entry points and nothing else. No -llog: logging is resolved
+  # with dlsym at run time, so this library has no liblog import to satisfy and
+  # loads in a namespace that does not provide one.
   "$HOST/$CXX" \
     -std=c++17 -O2 -fPIC -shared -fno-exceptions -fno-rtti \
     -fvisibility=hidden -fvisibility-inlines-hidden \
@@ -126,7 +128,7 @@ for abi in $ABIS; do
     -Wl,--exclude-libs,ALL -Wl,--gc-sections -Wl,-z,max-page-size=16384 \
     -I "$ROOT/mod/core" -I "$ROOT/mod/android" -I "$HOOK_ROOT/include" \
     "$ROOT"/mod/core/*.cpp "$ROOT"/mod/android/*.cpp "$OBJECTS"/*.o \
-    -llog -ldl -landroid \
+    -ldl \
     -o "$OUT/$abi/libcaramelui.so"
   echo "  $OUT/$abi/libcaramelui.so ($(stat -c %s "$OUT/$abi/libcaramelui.so") bytes)"
 done

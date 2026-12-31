@@ -40,6 +40,7 @@ constexpr unsigned GL_ACTIVE_TEXTURE = 0x84e0;
 constexpr unsigned GL_TEXTURE_BINDING_2D = 0x8069;
 constexpr unsigned GL_ARRAY_BUFFER_BINDING = 0x8894;
 constexpr unsigned GL_UNPACK_ALIGNMENT = 0x0cf5;
+constexpr unsigned GL_VERTEX_ARRAY_BINDING = 0x85b5;
 
 const char* const kVertexShader =
     "attribute vec2 aPos;\n"
@@ -101,6 +102,7 @@ struct Gl {
   void (*get_integrv)(unsigned, int*);
   void (*get_booleanv)(unsigned, unsigned char*);
   void (*bind_buffer)(unsigned, unsigned);
+  void (*bind_vertex_array)(unsigned);
   void (*delete_program)(unsigned);
   void (*delete_textures)(int, const unsigned*);
 };
@@ -143,6 +145,14 @@ void capture(GlState* state) {
   g_gl.get_integrv(GL_ACTIVE_TEXTURE, &state->active_texture);
   g_gl.get_integrv(GL_UNPACK_ALIGNMENT, &state->unpack_alignment);
   g_gl.get_integrv(GL_VIEWPORT, state->viewport);
+  // A VAO left bound is the one piece of state that silently breaks the game's
+  // next draw on ES3, and ES2 drivers answer the query with an error, so it is
+  // only asked for when the driver has the binding entry point.
+  state->have_vertex_array = g_gl.bind_vertex_array != nullptr;
+  if (state->have_vertex_array) {
+    state->vertex_array = 0;
+    g_gl.get_integrv(GL_VERTEX_ARRAY_BINDING, &state->vertex_array);
+  }
   unsigned char flag = 0;
   g_gl.get_booleanv(GL_BLEND, &flag);
   state->blend = flag != 0;
@@ -172,6 +182,9 @@ void restore(const GlState& state) {
   g_gl.bind_texture(GL_TEXTURE_2D, static_cast<unsigned>(state.texture));
   if (g_gl.bind_buffer != nullptr) {
     g_gl.bind_buffer(GL_ARRAY_BUFFER, static_cast<unsigned>(state.array_buffer));
+  }
+  if (state.have_vertex_array && g_gl.bind_vertex_array != nullptr) {
+    g_gl.bind_vertex_array(static_cast<unsigned>(state.vertex_array));
   }
   g_gl.pixel_storei(GL_UNPACK_ALIGNMENT, state.unpack_alignment);
 }
@@ -338,6 +351,9 @@ bool overlay_load(OverlayRenderer* renderer) {
   // an ES2 driver had anyway.
   void* bind_buffer = dlsym(library, "glBindBuffer");
   g_gl.bind_buffer = reinterpret_cast<void (*)(unsigned, unsigned)>(bind_buffer);
+  // ES3 only, and optional: ES2 has no vertex array objects to leak.
+  void* bind_vertex_array = dlsym(library, "glBindVertexArray");
+  g_gl.bind_vertex_array = reinterpret_cast<void (*)(unsigned)>(bind_vertex_array);
   if (!ok) {
     logf(Level::kError, "the GL driver is missing entry points the overlay needs");
     return false;
@@ -356,6 +372,17 @@ bool overlay_surface_size(float* width, float* height) {
   int viewport[4] = {0, 0, 0, 0};
   g_gl.get_integrv(GL_VIEWPORT, viewport);
   if (viewport[2] <= 0 || viewport[3] <= 0) {
+    // Once, not once per frame: a 0x0 viewport means there is no GLES context
+    // to measure - the Vulkan backend, or a frame before the surface exists -
+    // and repeating that every frame would bury everything else in the log.
+    static bool warned = false;
+    if (!warned) {
+      warned = true;
+      logf(Level::kWarn,
+           "GL_VIEWPORT is %dx%d: there is no GLES surface to measure (a Vulkan backend, or no "
+           "current context). The overlay cannot draw until this is non-zero.",
+           viewport[2], viewport[3]);
+    }
     return false;
   }
   *width = static_cast<float>(viewport[2]);

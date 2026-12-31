@@ -53,6 +53,7 @@ void start_probes();
 void report_ui_api_gate();
 void start_draw_probes();
 void on_probe_hit(int slot, void* x0, void* x1);
+void on_flush(void* self, long arg1, long arg2, long arg3, float f0, float f1, float f2, float f3);
 
 // The draw-through-the-game's-own-UI path. Filled in by start_probes() once the
 // gate has resolved, driven by the probe callbacks, and reported in the log.
@@ -339,16 +340,17 @@ bool try_start(const char* reason) {
 }
 
 /**
- * Turns `probe.slots` into interceptors. A probe only ever *watches*: it logs
- * the arguments a slot is called with and lets the original run. Nothing here
- * calls a slot, so a wrong guess costs a log line, not a crash.
- */
-/**
- * Watches the two slots the draw path draws from: the text flush (where a font
- * pointer is visible and text can be queued) and the image flush (where a
- * rectangle can be). Both are installed as interceptors, so the game's own call
- * still happens exactly as it would have; the mod only adds geometry to the
- * batch that call is about to submit.
+ * Watches the two slots the draw path reads from, and hooks the one it draws
+ * from.
+ *
+ * `drawText` and `fillRectangle` are *interceptors*: read-only, so the game's own
+ * call still happens exactly as it would have and the only thing that comes out
+ * of them is the font pointer and the argument-shape evidence in the log.
+ *
+ * `flushImages` is a *replacement*: the draw happens inside it, and drawing is
+ * calling into the game, which is not something a read-only interceptor may do.
+ * The replacement owns the call, draws, then hands the original its own
+ * arguments.
  */
 void start_draw_probes() {
   const char* version = g_state.profile->versionName;
@@ -371,6 +373,10 @@ void start_draw_probes() {
   if (root != nullptr) {
     snprintf(g_ui_draw.guard_path, sizeof(g_ui_draw.guard_path), "%s/ui_draw.guard", root);
   }
+  if (!caramel::ui_draw_prepare(&g_ui_draw, g_state.theme)) {
+    caramel::logf(caramel::Level::kError, "ui_draw: %s", caramel::ui_draw_status(&g_ui_draw));
+    return;
+  }
 
   const uintptr_t base = reinterpret_cast<uintptr_t>(caramel::address_of(g_state.module.base));
   caramel::ProbeTarget targets[2];
@@ -378,49 +384,78 @@ void start_draw_probes() {
   const struct {
     const char* name;
     int slot;
-  } wanted[2] = {{"drawText", resolved.text_slot}, {"flushImages", resolved.flush_slot}};
+  } watched[2] = {{"drawText", resolved.text_slot}, {"fillRectangle", resolved.fill_slot}};
   for (int index = 0; index < 2; index += 1) {
-    const caramel::UiSlot* entry = caramel::ui_slot_find(version, wanted[index].name);
+    const caramel::UiSlot* entry = caramel::ui_slot_find(version, watched[index].name);
     if (entry == nullptr) {
-      caramel::logf(caramel::Level::kError, "ui.draw_test: no %s entry for %s", wanted[index].name,
+      caramel::logf(caramel::Level::kError, "ui.draw_test: no %s entry for %s", watched[index].name,
                     version);
       return;
     }
-    targets[count].slot = wanted[index].slot;
+    targets[count].slot = watched[index].slot;
     targets[count].address = reinterpret_cast<void*>(base + entry->rva);
     count += 1;
   }
   caramel::probe_set_hit_callback(on_probe_hit);
-  const int installed = caramel::probe_install(targets, count, 0);
-  caramel::logf(caramel::Level::kInfo,
-                "ui.draw_test: %d of %d interceptor(s) installed (fill %d, text %d, flush %d, "
-                "label \"%s\"); the first flush of a live context draws",
-                installed, count, resolved.fill_slot, resolved.text_slot, resolved.flush_slot,
-                g_ui_draw.label);
+  // Three hits each: enough to see the argument registers twice over and to tell
+  // a stable call from a one-off, without turning a per-frame virtual into a
+  // per-frame log line.
+  const int installed = caramel::probe_install(targets, count, 3);
+
+  const caramel::UiSlot* flush = caramel::ui_slot_find(version, "flushImages");
+  void* flush_stub = nullptr;
+  if (flush != nullptr) {
+    flush_stub = caramel::flush_hook_install(reinterpret_cast<void*>(base + flush->rva), on_flush);
+  }
+  caramel::logf(flush_stub != nullptr ? caramel::Level::kInfo : caramel::Level::kError,
+                "ui.draw_test: %d interceptor(s), flush hook %s (fill %d, text %d, flush %d, "
+                "label \"%s\")",
+                installed, flush_stub != nullptr ? "installed" : "not installed",
+                resolved.fill_slot, resolved.text_slot, resolved.flush_slot, g_ui_draw.label);
 }
 
 /**
- * Runs inside the interceptor, on the game's UI thread, before the slot's own
- * instructions. The context is live here, which is the only moment a call into
- * it is safe: the batch the slot is about to submit is the batch to draw into.
+ * Runs inside the flush replacement, before the original submits its batch, on
+ * the game's UI thread. `self` is the live context; the other three integers and
+ * four floats are logged for the first few hits so the measured argument shape
+ * can be checked against what the game really passes.
  */
-void on_probe_hit(int slot, void* x0, void* x1) {
-  // The reader parses /proc/self/maps, and this runs on every flush: one is
-  // built the first time and reused, because the mappings only ever grow.
+void on_flush(void* self, long arg1, long arg2, long arg3, float f0, float f1, float f2, float f3) {
   static caramel::Reader reader;
   if (reader.read == nullptr) {
     reader = caramel::mapped_reader();
   }
-  if (!g_ui_draw.prepared && !g_ui_draw.failed) {
-    if (!caramel::ui_draw_prepare(&g_ui_draw, g_state.theme, reader, x0)) {
-      return;
-    }
-    caramel::logf(caramel::Level::kInfo, "ui_draw: %s", caramel::ui_draw_status(&g_ui_draw));
+  static unsigned long long hits = 0;
+  hits += 1;
+  if (hits <= 3) {
+    caramel::logf(caramel::Level::kInfo,
+                  "probe slot %d hit %llu: this=%p x1=%p x2=%p x3=%p s0=%.3f s1=%.3f s2=%.3f "
+                  "s3=%.3f",
+                  g_ui_draw.flush_slot, hits, self, reinterpret_cast<const void*>(arg1),
+                  reinterpret_cast<const void*>(arg2), reinterpret_cast<const void*>(arg3),
+                  static_cast<double>(f0), static_cast<double>(f1), static_cast<double>(f2),
+                  static_cast<double>(f3));
   }
-  caramel::ui_draw_on_hit(&g_ui_draw, slot, reader, x0, x1);
+  caramel::ui_draw_on_flush(&g_ui_draw, reader, self);
   if (g_ui_draw.drew_fill && g_ui_draw.draw_calls == 1) {
     caramel::logf(caramel::Level::kInfo, "ui_draw: %s", caramel::ui_draw_status(&g_ui_draw));
   }
+}
+
+/**
+ * Runs inside an interceptor, before the slot's own instructions. Observation
+ * only: the font pointer is the one thing the draw path takes from here, and only
+ * from a `drawText` hit — a `fillRectangle` hit's x1 is a rectangle, not a font.
+ */
+void on_probe_hit(int slot, void* x0, void* x1) {
+  if (slot != g_ui_draw.text_slot) {
+    return;
+  }
+  static caramel::Reader reader;
+  if (reader.read == nullptr) {
+    reader = caramel::mapped_reader();
+  }
+  caramel::ui_draw_note_text(&g_ui_draw, reader, x0, x1);
 }
 
 void start_probes() {
@@ -453,6 +488,15 @@ void start_probes() {
       caramel::logf(caramel::Level::kWarn,
                     "probe slot %d is not in the slot map for %s: not watching it", slot,
                     g_state.profile->versionName);
+      continue;
+    }
+    // The flush slot is already a replacement hook when the draw path is on, and
+    // a second hook on the same address is a conflict, not a second opinion.
+    if (g_state.theme.ui_api.draw_test && slot == g_ui_draw.flush_slot) {
+      caramel::logf(caramel::Level::kInfo,
+                    "probe slot %d is the draw path's flush hook: watching it as an interceptor "
+                    "as well would hook one address twice, so it is skipped",
+                    slot);
       continue;
     }
     targets[count].slot = slot;
@@ -583,6 +627,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
   caramel::probe_uninstall();
+  caramel::flush_hook_uninstall();
   if (g_state.started) {
     caramel::overlay_end(&g_state.overlay);
     unhook_all();
@@ -594,6 +639,7 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
 extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
   g_state.stop_watch = true;
   caramel::probe_uninstall();
+  caramel::flush_hook_uninstall();
   caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();
@@ -643,6 +689,7 @@ extern "C" __attribute__((visibility("default"))) void universe_tick(void) {
 extern "C" __attribute__((visibility("default"))) void universe_shutdown(void) {
   g_state.stop_watch = true;
   caramel::probe_uninstall();
+  caramel::flush_hook_uninstall();
   caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();

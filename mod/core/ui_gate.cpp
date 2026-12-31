@@ -92,17 +92,16 @@ GateDecision ui_gate_evaluate(const Theme::UiApi& ui_api, const char* version) {
                             {"drawText", ui_api.text_slot},
                             {"flushImages", ui_api.flush_slot}};
   for (const Wanted& item : wanted) {
-    if (item.slot < 0) {
-      return refuse(GateReason::kSlotUnset, item.name);
-    }
     const UiSlot* entry = ui_slot_find(version, item.name);
     if (entry == nullptr) {
       return refuse(GateReason::kSlotNotInMap, item.name);
     }
-    if (entry->slot != item.slot) {
+    // -1 is not "unset": it is "the map decides", exactly as in the resolver. A
+    // configured index that disagrees with the map is still refused.
+    if (item.slot >= 0 && item.slot != entry->slot) {
       return refuse(GateReason::kSlotMismatch, item.name);
     }
-    if (ui_api.require_probe && !confirmed_contains(ui_api, item.slot)) {
+    if (ui_api.require_probe && !confirmed_contains(ui_api, entry->slot)) {
       return refuse(GateReason::kSlotNotConfirmed, item.name);
     }
   }

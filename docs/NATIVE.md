@@ -131,17 +131,26 @@ returns, which registers are live — and getting that wrong is a crash inside t
 game rather than a bug in the mod. So a probe never calls a slot, and a wrong
 guess costs a log line.
 
-The first hit of a slot also records `x0`, the render context itself, because
-that is the pointer any later draw would need.
+The first hit of a slot also records `x0`, the render context itself. That is
+evidence for the log only: the draw path takes its context from the flush call it
+is running inside, never from a recorded pointer.
 
 ### The draw path
 
 `ui.draw_test = on` (the default) draws a tinted rectangle and a label through
-the game's own context. The call is made **inside the interceptor** of the flush
-slot, not from the swap hook: at that moment the context is live and the batch
-the game is about to submit is the batch our rectangle joins, so the game itself
-does the flush. Drawing from the swap hook would queue geometry into a batch that
-has already gone, which is why that version of this never showed anything.
+the game's own context. The flush slot is a ShadowHook *replacement* hook, not an
+interceptor: drawing is a call into the game, and a read-only interceptor runs
+inside ShadowHook's trampoline with the game's registers only borrowed — calling
+from there is not what that mechanism is for. The replacement owns the call. It
+draws first, then hands the original the arguments it was given, so the game
+submits a batch that already holds our rectangle and does the flush itself. A
+thread-local flag stops a draw that flushes from recursing into the callback.
+
+The context is the `this` of that flush call, checked against `/proc/self/maps`
+before anything is dereferenced, and the two vtable entries are re-resolved
+whenever it changes: a pointer that was live last frame is not evidence about
+this one. Drawing from the swap hook instead would queue geometry into a batch
+that has already gone, which is why that version of this never showed anything.
 
 What is called, and why that shape:
 
@@ -182,7 +191,8 @@ survives the process dying mid-frame:
 CaramelUI native 2.0.0 (with config at …/caramel.ini)
 using the 1.26.33.1 profile (…)
 draw.ui_api: gate passed (all three slots are in the map and match it)
-ui.draw_test: 2 of 2 interceptor(s) installed (fill 21, text 16, flush 20, label "CARAMEL UI")
+probe slot 20 hit 1: this=0x… x1=0x… x2=0x… x3=0x… s0=0.000 s1=0.000 s2=0.000 s3=0.000
+ui.draw_test: 2 interceptor(s), flush hook installed (fill 21, text 16, flush 20, label "CARAMEL UI")
 ui_draw: ctx 0x…, fill slot 21 -> 0x… (1 gp, 0 fp), text slot 16 -> 0x… (5 gp, 1 fp)
 ui_draw: font captured at 0x…
 ui_draw: fill 0x… rect 40.0,120.0,440.0,260.0 rgba 0.55 0.29 0.55 1.00

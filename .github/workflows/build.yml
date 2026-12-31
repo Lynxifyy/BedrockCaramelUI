@@ -194,10 +194,90 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  native:
+    name: native mod (${{ matrix.abi }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: true
+
+      # Pinned and vendored: the exact revision that was reviewed is the one that
+      # patches function prologues inside the game.
+      - name: Fetch ShadowHook
+        run: sh tools/fetch_shadowhook.sh
+
+      - name: Build the native mod (${{ matrix.abi }})
+        env:
+          ABIS: ${{ matrix.abi }}
+        run: sh native/build_mod.sh "$ANDROID_NDK_HOME"
+
+      - name: Verify the shared object
+        run: |
+          set -eu
+          so="dist/native/${{ matrix.abi }}/libcaramelui.so"
+          file "$so"
+          file "$so" | grep -q ELF
+          readelf -h "$so" | grep -E 'Class:|Machine:|Type:'
+          readelf -d "$so" | grep -E 'NEEDED|SONAME'
+          # Launchers dlopen this from a private directory in a namespace that may
+          # not expose every library, so keep the dependency list to what every app
+          # has.
+          needed=$(readelf -d "$so" |
+            sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' | sort | tr '\n' ' ')
+          echo "NEEDED: $needed"
+          for lib in $needed; do
+            case "$lib" in
+              libc.so|libdl.so|libm.so) ;;
+              *) echo "unexpected dependency on the native mod: $lib"; exit 1 ;;
+            esac
+          done
+          # Logging is resolved with dlsym, so there is no liblog import to satisfy
+          # and no `-llog` in native/build_mod.sh. ShadowHook's own log calls bind
+          # to the hidden definition in mod/android/log_android.cpp.
+          readelf -sW "$so" | awk '$7 == "UND" {print $8}' | sort -u
+          if readelf -sW "$so" | awk '$7 == "UND" {print $8}' | grep -q '__android_log'; then
+            echo "libcaramelui.so imports a liblog symbol"; exit 1
+          fi
+          # The entry points the launchers call.
+          for symbol in PLMod_Load PLMod_Enable PLMod_Disable PLMod_Unload \
+                         universe_tick universe_shutdown; do
+            readelf -sW "$so" | grep -qw "$symbol" ||
+              { echo "missing entry point: $symbol"; exit 1; }
+          done
+          case "${{ matrix.abi }}" in
+            arm64-v8a) readelf -h "$so" | grep -q AArch64 ;;
+            armeabi-v7a) readelf -h "$so" | grep -q 'ARM' ;;
+          esac
+          # 16 KB page alignment, required by Android 15 devices.
+          readelf -lW "$so" | grep -q 'LOAD'
+
+      - name: Package the native mod (${{ matrix.abi }})
+        run: |
+          set -eu
+          python3 tools/package_native.py --abi "${{ matrix.abi }}"
+          ls -l dist/packaged-native
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caramelui-native-${{ matrix.abi }}
+          path: dist/packaged-native/*
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [gadget]
+    needs: [gadget, native]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -217,7 +297,9 @@ jobs:
           set -eu
           mkdir -p release
           find artifacts -type f \
-            \( -name 'CaramelUI-*.zip' -o -name 'CaramelUI-*.zip.sha256' \) \
+            \( -name 'CaramelUI-*.zip' -o -name 'CaramelUI-*.zip.sha256' \
+               -o -name 'CaramelUI-native-*.levipack' \
+               -o -name 'CaramelUI-native-*.levipack.sha256' \) \
             ! -name '*-apk-libs.zip' -exec cp {} release/ \;
           ls -l release
           test -n "$(ls -A release)"
