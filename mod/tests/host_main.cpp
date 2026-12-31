@@ -21,6 +21,7 @@
 #include "scene.h"
 #include "sig.h"
 #include "theme.h"
+#include "profile_table.h"
 #include "ui_gate.h"
 #include "view_strings.h"
 
@@ -381,6 +382,22 @@ void test_ui_gate() {
 
   CHECK(strcmp(caramel::gate_reason_text(caramel::GateReason::kSlotNotConfirmed),
                "no probe run has confirmed this slot") == 0);
+
+  // Both shipped builds are in the map, and each has the three draw functions as
+  // candidates — that is what makes probing them possible on either build.
+  for (int profile = 0; profile < caramel::kProfileCount; profile += 1) {
+    const char* name = caramel::kProfiles[profile].versionName;
+    CHECK(caramel::ui_slot_find(name, "fillRectangle") != nullptr);
+    CHECK(caramel::ui_slot_find(name, "drawText") != nullptr);
+    CHECK(caramel::ui_slot_find(name, "flushImages") != nullptr);
+    // Nothing generated is ever confirmed: only a probe run can say that.
+    for (int index = 0; index < caramel::kUiSlotCount; index += 1) {
+      if (strcmp(caramel::kUiSlots[index].version, name) == 0) {
+        CHECK(caramel::kUiSlots[index].confidence != caramel::SlotConfidence::kConfirmed);
+        CHECK(caramel::kUiSlots[index].rva != 0);
+      }
+    }
+  }
 }
 
 // --- theme and config ------------------------------------------------------

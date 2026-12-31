@@ -50,7 +50,7 @@ ui.confirmed_slots =
 
 # Probes: watch these slots, log what they are called with, forward untouched.
 # Nothing here calls a slot, so a wrong guess costs a log line, not a crash.
-# Indices come from the candidate map in docs/NATIVE.md (26.60.4: drawText ~17,
-# flushImages ~21, fillRectangle ~22).
+# Indices come from the candidate map in docs/NATIVE.md (26.60.4: drawText 17,
+# flushImages 21, fillRectangle 22; 26.33: 16, 20, 21).
 probe.slots =
 probe.hits = 8

@@ -32,7 +32,8 @@ jobs:
         run: |
           python3 tools/make_native_font.py
           python3 tools/make_native_profiles.py
-          python3 tools/identify_ui_slots.py --from-json offsets/ui-slot-map-mcpe-26.60.4.json \
+          python3 tools/identify_ui_slots.py \
+            --from-json offsets/ui-slot-map-mcpe-26.33.json,offsets/ui-slot-map-mcpe-26.60.4.json \
             --header mod/core/ui_slot_map.h
           git diff --exit-code mod/core/glyph_data.h mod/core/profile_table.h \
             mod/core/ui_slot_map.h

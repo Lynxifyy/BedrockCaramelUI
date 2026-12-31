@@ -94,20 +94,24 @@ accident.
 * **order** — the declaration order of the virtuals, which a vtable preserves and
   which the published `MinecraftUIRenderContext` headers list.
 
-For 1.26.60.04 the result is 13 candidates, and the ones that matter land in the
-order the header predicts:
+The candidates land in the order the header predicts, in both builds, and the
+indices differ between them — which is the whole reason a hand-typed index is
+worth nothing:
 
-| slot | shape | candidate | confidence |
-| ---: | --- | --- | --- |
-| 17 | 5 int + 1 float | `drawText` | partial |
-| 18 | 1 int | `flushText` | partial |
-| 21 | 3 int | `flushImages` | partial |
-| 22 | 3 int | `fillRectangle` | partial |
+| function | 1.26.60.04 | 1.26.33.1 | confidence |
+| --- | ---: | ---: | --- |
+| `drawText` | 17 | 16 | partial |
+| `flushText` | 18 | 17 | partial |
+| `flushImages` | 21 | 20 | partial |
+| `fillRectangle` | 22 | 21 | partial |
 
-13 of 42 slots get a name; the rest are `none`, because their shape matches no
-declaration this tool knows. Every entry is `partial` or `exact`, never
-`confirmed` — a shape match is not a name, and two slots with the same shape
-cannot be told apart statically.
+13 of 42 slots get a name in 26.60.04 and 12 of 41 in 26.33; the rest are
+`none`, because their shape matches no declaration this tool knows. Every entry
+is `partial` or `exact`, never `confirmed` — a shape match is not a name, and two
+slots with the same shape (every three-integer slot in the class) cannot be told
+apart statically. Note that `flushImages` and `fillRectangle` have the *same*
+shape: the order is the only thing separating them, which is exactly why they
+must be probed rather than assumed.
 
 What this is *not*: a search for `ui_fill_color` in the binary. That was tried
 first and it does not work. The draw path goes through a shared mesh helper, so

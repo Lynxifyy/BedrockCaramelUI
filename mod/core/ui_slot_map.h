@@ -21,6 +21,18 @@ struct UiSlot {
 };
 
 inline constexpr UiSlot kUiSlots[] = {
+    {"1.26.33.1", "~MinecraftUIRenderContext", 0, 197926136u, SlotConfidence::kExact},
+    {"1.26.33.1", "drawText", 16, 197946468u, SlotConfidence::kPartial},
+    {"1.26.33.1", "flushText", 17, 197946712u, SlotConfidence::kPartial},
+    {"1.26.33.1", "flushImages", 20, 197946856u, SlotConfidence::kPartial},
+    {"1.26.33.1", "fillRectangle", 21, 197947012u, SlotConfidence::kPartial},
+    {"1.26.33.1", "drawRectangle", 23, 197950980u, SlotConfidence::kPartial},
+    {"1.26.33.1", "drawRectShadow", 28, 197950916u, SlotConfidence::kPartial},
+    {"1.26.33.1", "drawMesh", 29, 197950936u, SlotConfidence::kPartial},
+    {"1.26.33.1", "drawMeshImmediate", 32, 197936848u, SlotConfidence::kPartial},
+    {"1.26.33.1", "drawVignette", 33, 197937476u, SlotConfidence::kPartial},
+    {"1.26.33.1", "getScreenSize", 37, 197950108u, SlotConfidence::kExact},
+    {"1.26.33.1", "getCursorPosition", 40, 197951740u, SlotConfidence::kExact},
     {"1.26.60.04", "~MinecraftUIRenderContext", 0, 192035520u, SlotConfidence::kExact},
     {"1.26.60.04", "drawText", 17, 192051356u, SlotConfidence::kPartial},
     {"1.26.60.04", "flushText", 18, 192051492u, SlotConfidence::kPartial},
