@@ -492,7 +492,7 @@ void start_probes() {
     }
     // The flush slot is already a replacement hook when the draw path is on, and
     // a second hook on the same address is a conflict, not a second opinion.
-    if (g_state.theme.ui_api.draw_test && slot == g_ui_draw.flush_slot) {
+    if (g_ui_draw.prepared && slot == g_ui_draw.flush_slot) {
       caramel::logf(caramel::Level::kInfo,
                     "probe slot %d is the draw path's flush hook: watching it as an interceptor "
                     "as well would hook one address twice, so it is skipped",
