@@ -145,6 +145,10 @@ class Pointer {
     return this;
   }
 
+  readU8() {
+    return this.device.readBytes(this.value, 1)[0];
+  }
+
   readByteArray(length) {
     return this.device.readBytes(this.value, length).buffer;
   }
@@ -179,6 +183,16 @@ class Device {
     this.gameBytes = gameSize > SPARSE_THRESHOLD ? new PagedBytes(gameSize) : new Uint8Array(gameSize);
     this.gameBase = GAME_BASE;
     this.regions.push({ base: this.gameBase, data: this.gameBytes });
+
+    // What Frida reports as `module.size` is the span the loader mapped, page
+    // aligned and rounded up — never the APK file's length — so the two are kept
+    // different here on purpose: a payload that picks a profile by comparing them
+    // fails this device, exactly as it failed on a phone.
+    this.librarySize = settings.librarySize || gameSize;
+    this.moduleSize = settings.moduleSize || (this.librarySize + 0x2f000);
+    if (this.moduleSize === this.librarySize) {
+      throw new Error('the fake device must report a module span that differs from librarySize');
+    }
 
     if (settings.lib) {
       const copy = settings.lib;
@@ -271,6 +285,38 @@ class Device {
     this.writeBytes(address, bytes);
   }
 
+  /** Writes a pointer into 8 bytes (the fake address space fits in 32). */
+  writePointer64(address, pointer) {
+    this.writeU32(address, pointer.value);
+    this.writeU32(address + 4, 0);
+  }
+
+  /**
+   * A view object whose fields are libc++ `std::string`s, the layout the game
+   * really uses: short strings live inside the object (first byte `size << 1`,
+   * characters after it) and long ones keep a heap pointer. `makeViewWithStrings`
+   * is the `char *` layout the old detector assumed.
+   */
+  makeViewWithStdStrings(strings) {
+    const field = 24;
+    const object = this.alloc(field * (strings.length + 1));
+    strings.forEach((text, index) => {
+      const at = object.value + index * field;
+      const bytes = Buffer.from(text, 'utf8');
+      if (bytes.length <= 22) {
+        this.writeAt(at, new Uint8Array([bytes.length << 1]));
+        this.writeAt(at + 1, bytes);
+        this.writeAt(at + 1 + bytes.length, new Uint8Array([0]));
+      } else {
+        const data = this.allocUtf8String(text);
+        this.writeAt(at, new Uint8Array([(bytes.length << 1) | 1, 0, 0, 0, 0, 0, 0, 0]));
+        this.writePointer64(at + 8, data);
+        this.writeU32(at + 16, bytes.length);
+      }
+    });
+    return object;
+  }
+
   /** Writes the ASCII strings a view object would point at, and returns the object. */
   makeViewWithStrings(strings) {
     const object = this.alloc(8 * 16);
@@ -343,11 +389,25 @@ class Device {
       glDisable: record('glDisable'),
       glBlendFunc: record('glBlendFunc'),
       glViewport: record('glViewport'),
+      glBindBuffer: record('glBindBuffer'),
+      glBindVertexArray: record('glBindVertexArray'),
       glGetIntegerv: (key, out) => {
-        out.writeInt(0);
-        out.add(4).writeInt(0);
-        out.add(8).writeInt(1280);
-        out.add(12).writeInt(720);
+        const values = {
+          0x0ba2: [0, 0, 1280, 720], // GL_VIEWPORT
+          0x8b8d: [0], // GL_CURRENT_PROGRAM
+          0x84e0: [0x84c0], // GL_ACTIVE_TEXTURE
+          0x8069: [0], // GL_TEXTURE_BINDING_2D
+          0x8894: [0], // GL_ARRAY_BUFFER_BINDING
+          0x85b5: [0], // GL_VERTEX_ARRAY_BINDING
+        }[key] || [0];
+        values.forEach((value, index) => out.add(index * 4).writeInt(value));
+      },
+      glGetBooleanv: (key, out) => {
+        // Blending and the depth test are on in the fake game; culling and the
+        // scissor test are off, so a restore has something real to put back.
+        const on = key === 0x0be2 || key === 0x0b71;
+        gl.glCalls.push(['glGetBooleanv', key]);
+        out.writeByteArray(new Uint8Array([on ? 1 : 0]));
       },
     };
     for (const name of Object.keys(byName)) {
@@ -376,7 +436,7 @@ class Device {
       Process: {
         pointerSize: 8,
         enumerateModules: () => [
-          { name: 'libminecraftpe.so', base: new Pointer(device, GAME_BASE), size: device.gameBytes.length },
+          { name: 'libminecraftpe.so', base: new Pointer(device, GAME_BASE), size: device.moduleSize },
           { name: 'libGLESv2.so', base: new Pointer(device, 0x40000000), size: 0x100000 },
           { name: 'libEGL.so', base: new Pointer(device, 0x41000000), size: 0x100000 },
         ],
@@ -422,9 +482,11 @@ class Device {
           },
         },
       Memory: {
+        // Deliberately no `readByteArray(pointer, length)`: Frida 17 reads bytes
+        // through the pointer (`pointer.readByteArray(length)`), and the payload
+        // has to survive with nothing else to fall back on.
         alloc: (size) => device.alloc(size),
         allocUtf8String: (text) => device.allocUtf8String(text),
-        readByteArray: (pointer, length) => device.readBytes(pointer.value, length).buffer,
       },
       Interceptor: {
         attach: (address, callbacks) => {

@@ -90,6 +90,20 @@ if ! grep -q '"type": "script"' "$RUNTIME/libgadget.config"; then
   echo "FAIL: the staged config is not a script interaction" >&2
   exit 1
 fi
+# 4d. Android 14+ refuses dlopen() of a writable file in app data, so the staged copy
+#     must be read-only — and the package's own gadget.bin must keep its mode, which is
+#     why a writable source is copied instead of hard-linked (a link shares the inode).
+if staged_mode=$(stat -c %a "$RUNTIME/libgadget.so" 2>/dev/null); then
+  if [ "$staged_mode" != "444" ]; then
+    echo "FAIL: the staged gadget is mode $staged_mode, not 444" >&2
+    exit 1
+  fi
+  source_mode=$(stat -c %a "$WORK/libgadget.so")
+  case "$source_mode" in
+    *4[24][24]) echo "FAIL: staging chmod'ed the package's own gadget (mode $source_mode)" >&2; exit 1 ;;
+  esac
+fi
+
 for wrong in libgadget.config.so libgadget.so.config; do
   if [ -e "$RUNTIME/$wrong" ]; then
     echo "FAIL: staged $wrong, a name the gadget does not read" >&2
@@ -116,6 +130,35 @@ fi
 if [ ! -f "$WORK/launcher/.caramelui/libgadget.config" ]; then
   echo "FAIL: the launcher layout was not staged" >&2
   exit 1
+fi
+
+# 4e. a source that is already read-only is hard-linked rather than copied, so the
+#     40 MB staging costs nothing — and the link is read-only for free.
+RO="$WORK/readonly"
+mkdir -p "$RO"
+cp "$WORK/libcaramelui.so" "$WORK/payload.js" "$RO/"
+cp "$WORK/libgadget.so" "$RO/gadget.bin"
+chmod 0444 "$RO/gadget.bin"
+rm -f "$MARKER"
+CARAMELUI_TEST_MARKER="$MARKER" python3 - "$RO" <<'STAGE'
+import ctypes
+import sys
+
+ctypes.CDLL(sys.argv[1] + "/libcaramelui.so", mode=ctypes.RTLD_GLOBAL)
+STAGE
+if [ ! -f "$MARKER" ]; then
+  echo "FAIL: a read-only gadget was not staged" >&2
+  exit 1
+fi
+if staged_inode=$(stat -c %i "$RO/.caramelui/libgadget.so" 2>/dev/null); then
+  if [ "$staged_inode" != "$(stat -c %i "$RO/gadget.bin")" ]; then
+    echo "FAIL: a read-only gadget was copied instead of linked" >&2
+    exit 1
+  fi
+  if [ "$(stat -c %a "$RO/.caramelui/libgadget.so")" != "444" ]; then
+    echo "FAIL: the hard-linked gadget is not read-only" >&2
+    exit 1
+  fi
 fi
 
 # 5. and an explicit CARAMELUI_GADGET wins over the directory search, bringing its

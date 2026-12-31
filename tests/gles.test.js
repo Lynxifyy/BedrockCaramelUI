@@ -66,30 +66,75 @@ test('vertex attributes are interleaved at 0 / 8 / 24 bytes', () => {
   assert.deepStrictEqual(pointers.map((call) => call[5]), [32, 32, 32, 32, 32, 32], 'stride');
 });
 
-test('blending is on for the frame and off afterwards', () => {
+test('blending is on for the frame, and the flags found on are put back', () => {
   const gl = makeGl();
   const overlay = new gles.Overlay(gl);
   overlay.frame({ width: 1280, height: 720, layout: menuAt(1280, 720), timeSeconds: 1 });
   const names = gl.names();
   const firstEnable = names.indexOf('enable');
-  const blendOff = gl.calls.map((call, index) => (call[0] === 'disable' && call[1] === gles.GL.BLEND ? index : -1))
-    .filter((index) => index >= 0);
   assert.ok(firstEnable >= 0, 'blend enabled');
   assert.strictEqual(gl.calls[firstEnable][1], gles.GL.BLEND);
-  assert.strictEqual(blendOff.length, 1, 'blend disabled once, at the end');
-  assert.ok(blendOff[0] > names.lastIndexOf('drawArrays'), 'restored after drawing');
+  const lastDraw = names.lastIndexOf('drawArrays');
+  const enablesAfter = gl.calls.filter((call, index) => index > lastDraw && call[0] === 'enable');
+  const disablesAfter = gl.calls.filter((call, index) => index > lastDraw && call[0] === 'disable');
+  assert.deepStrictEqual(enablesAfter.map((call) => call[1]), [gles.GL.BLEND, gles.GL.DEPTH_TEST],
+    'blend and depth test were on in the game, so both are left on');
+  assert.deepStrictEqual(disablesAfter.map((call) => call[1]),
+    [gles.GL.CULL_FACE, gles.GL.SCISSOR_TEST], 'cull face and scissor were off, so both are left off');
 });
 
-test('the frame restores program and texture bindings', () => {
+test('the frame restores the program, texture, buffer and VAO it replaced', () => {
   const gl = makeGl();
   const overlay = new gles.Overlay(gl);
   overlay.frame({ width: 1280, height: 720, layout: menuAt(1280, 720), timeSeconds: 1 });
-  const tail = gl.calls.slice(-3).map((call) => [call[0], call[1]]);
-  assert.deepStrictEqual(tail, [
-    ['bindTexture', gles.GL.TEXTURE_2D],
-    ['useProgram', null],
-    ['disable', gles.GL.BLEND],
-  ]);
+  const tail = gl.calls.slice(-5);
+  assert.deepStrictEqual(tail[0], ['useProgram', 777], 'the game program comes back');
+  assert.deepStrictEqual(tail[1], ['activeTexture', gles.GL.TEXTURE0]);
+  assert.deepStrictEqual(tail[2], ['bindTexture', gles.GL.TEXTURE_2D, 888], 'the game texture comes back');
+  assert.deepStrictEqual(tail[3], ['bindBuffer', gles.GL.ARRAY_BUFFER, 999], 'the game VBO comes back');
+  assert.deepStrictEqual(tail[4], ['bindVertexArray', 42], 'and the game VAO (ES3)');
+  assert.ok(gl.calls.some((call) => call[0] === 'viewport' && call[1] === 0 && call[3] === 1280),
+    'the viewport was set, and restored below');
+});
+
+test('the viewport is put back too', () => {
+  const gl = makeGl();
+  const overlay = new gles.Overlay(gl);
+  overlay.frame({ width: 640, height: 480, layout: menuAt(640, 480), timeSeconds: 1 });
+  const viewports = gl.calls.filter((call) => call[0] === 'viewport');
+  assert.equal(viewports.length, 2, 'one for our frame, one to restore');
+  assert.deepStrictEqual(viewports[0], ['viewport', 0, 0, 640, 480]);
+  assert.deepStrictEqual(viewports[1], ['viewport', 0, 0, 1280, 720]);
+});
+
+test('the vertex data is client-side, so buffer 0 is bound before the pointers', () => {
+  const gl = makeGl();
+  const overlay = new gles.Overlay(gl);
+  overlay.frame({ width: 1280, height: 720, layout: menuAt(1280, 720), timeSeconds: 1 });
+  const names = gl.names();
+  const first = names.indexOf('vertexAttribPointer');
+  assert.strictEqual(gl.calls[first - 1][0], 'bindBuffer');
+  assert.deepStrictEqual(gl.calls[first - 1], ['bindBuffer', gles.GL.ARRAY_BUFFER, 0]);
+});
+
+test('the frame never passes null where GL wants a uint32', () => {
+  const gl = makeGl();
+  const overlay = new gles.Overlay(gl);
+  // makeGl throws on null for a uint32 argument, exactly as Frida does.
+  assert.doesNotThrow(() =>
+    overlay.frame({ width: 1280, height: 720, layout: menuAt(1280, 720), timeSeconds: 1 }));
+  const unbinds = gl.calls.filter((call) => call[0] === 'bindTexture' || call[0] === 'useProgram');
+  for (const call of unbinds) {
+    assert.ok(call.every((value) => value !== null && value !== undefined),
+      call[0] + ' was called with null: ' + JSON.stringify(call));
+  }
+});
+
+test('the recorder itself refuses null for a uint32, like Frida', () => {
+  const gl = makeGl();
+  assert.throws(() => gl.fn.useProgram(null), /uint32/);
+  assert.throws(() => gl.fn.bindTexture(gles.GL.TEXTURE_2D, null), /uint32/);
+  assert.doesNotThrow(() => gl.fn.useProgram(0));
 });
 
 test('nothing is drawn for an unusable viewport', () => {

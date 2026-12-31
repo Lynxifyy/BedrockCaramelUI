@@ -18,8 +18,8 @@ GL — no device needed. `docs/preview-badge.png` is the corner badge.*
 
 | | |
 | --- | --- |
-| Offsets | two profiles, each verified against its own `libminecraftpe.so` (26.60.4: 390/394 slot signatures, 26.33: 366/368) |
-| Payload | 90 automated tests; the whole bundle runs against a simulated Frida runtime and a GL recorder once per profile |
+| Offsets | two profiles, each verified against its own `libminecraftpe.so` (26.60.4: 390/394 slot signatures, 26.33: 366/368); the loaded build is identified by the bytes at its own `render` address, never by a size |
+| Payload | 107 automated tests; the whole bundle runs against a simulated Frida runtime and a GL recorder once per profile |
 | Builds | `build.yml` compiles `libcaramelui.so` (NDK) and packages the Frida gadget into one zip per ABI |
 | On device | **not yet run on hardware** — everything above is off-device evidence; see [Known limits](#known-limits) |
 
@@ -131,8 +131,9 @@ python3 tools/package_mods.py                 # -> dist/packaged/<abi>/ (every p
 ## Use
 
 The skin switches itself on when the main menu route is detected. If it does not
-appear, the corner badge still proves the overlay is alive and shows the route
-string that was learned:
+appear on a supported build, the corner badge still proves the overlay is alive and
+shows the route string that was learned — and the payload logs the result of both
+signature checks (`verify render: ok`, `verify bindings: ok`) as it starts:
 
 ```js
 caramel.override('on')     // force the skin on
@@ -236,14 +237,18 @@ The script exposes `rpc.exports`, which `frida`'s REPL wraps as `caramel`:
 * **Not yet on hardware.** The offsets are verified and the payload is exercised
   end to end against a simulated Frida runtime, but the images in this README come
   from the CPU preview, not from a phone. Treat the first run as a smoke test: if
-  the badge appears, the pipeline works.
+  the badge appears, the pipeline works. On a build that matches no profile nothing
+  is drawn at all — no badge, no hooks — and the log says which builds were tried.
 * **Draws over, does not reimplement.** Panels are placed from measured fractions
   of the shipped layout, so on an unusual aspect ratio or GUI scale they can sit a
   few pixels off the vanilla buttons. `menu.buttons.*` is the knob.
 * **Visual only.** No new behaviour, no new buttons, no OreUI route of its own.
-* **GL state.** The overlay sets viewport/blend/attrib state and restores program,
-  texture and blend afterwards; bgfx rebinds its own state per draw call, but a
-  driver that caches state aggressively could show artefacts.
+* **GL state.** The overlay reads and puts back `GL_CURRENT_PROGRAM`,
+  `GL_ARRAY_BUFFER_BINDING`, `GL_TEXTURE_BINDING_2D`, `GL_ACTIVE_TEXTURE`,
+  `GL_VIEWPORT`, the blend/depth/cull/scissor enable flags and (on ES3) the bound VAO,
+  and binds buffer 0 before handing GL CPU pointers. The blend *function* is left as
+  `SRC_ALPHA, ONE_MINUS_SRC_ALPHA` — bgfx rebinds its own per draw call, but a driver
+  that caches state aggressively could show artefacts.
 * **Two builds.** `1.26.60.04` and `1.26.33.1`, arm64-v8a only. Another version
   needs a new profile from that build's library; the payload refuses to hook
   rather than guess.

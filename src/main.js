@@ -99,76 +99,166 @@ function findGlModule() {
   return null;
 }
 
-/** Reads `length` bytes at `address` as a Uint8Array, or null. */
+/**
+ * Reads `length` bytes at `address` as a Uint8Array, or null.
+ *
+ * `Memory.readByteArray(pointer, length)` is the Frida 16 spelling; Frida 17
+ * wants the method on the pointer itself (`pointer.readByteArray(length)`), and
+ * returns null rather than throwing when the range is not readable. Both cases
+ * end here as null so a signature check fails instead of throwing.
+ */
 function readBytes(address, length) {
+  if (address === null || address === undefined || typeof address.readByteArray !== 'function') {
+    return null;
+  }
+  let buffer;
   try {
-    const buffer = Memory.readByteArray(address, length);
-    return new Uint8Array(buffer);
+    buffer = address.readByteArray(length);
   } catch (error) {
     return null;
   }
+  if (buffer === null) {
+    return null;
+  }
+  return new Uint8Array(buffer);
 }
 
-/** Checks a target against its recorded signature. */
-function verify(address, signature, label, versionLabel) {
+/**
+ * Checks a target against its recorded signature.
+ *
+ * `quiet` is for the profile probe, which verifies every candidate build in turn:
+ * a candidate that does not apply is the normal case there, not an error worth
+ * reporting, so it only answers.
+ */
+function verify(address, signature, label, versionLabel, quiet) {
   const pattern = sig.parseSignature(signature);
   if (pattern === null) {
-    fail(label + ': no usable signature in the offset pack, refusing to hook');
+    if (!quiet) {
+      fail(label + ': no usable signature in the offset pack, refusing to hook');
+    }
     return false;
   }
   const bytes = readBytes(address, pattern.length);
   if (bytes === null) {
-    fail(label + ': cannot read target bytes');
+    if (!quiet) {
+      fail(label + ': cannot read target bytes');
+    }
     return false;
   }
   if (!sig.matchesSignature(bytes, pattern, config.minFixedBytes)) {
-    fail(label + ': signature mismatch at ' + address + ' — this is not Minecraft ' +
-      versionLabel + ', refusing to hook');
+    if (!quiet) {
+      fail(label + ': signature mismatch at ' + address + ' — this is not Minecraft ' +
+        versionLabel + ', refusing to hook');
+    }
     return false;
   }
   return true;
 }
 
+/** Reads a NUL-free ASCII string of 3..`limit` bytes at `address`, or null. */
+function readCString(address, limit) {
+  if (address === null || address === undefined || address.isNull()) {
+    return null;
+  }
+  try {
+    const range = Process.findRangeByAddress(address);
+    if (range === null || !range.readable) {
+      return null;
+    }
+  } catch (error) {
+    return null;
+  }
+  let text;
+  try {
+    text = address.readUtf8String(limit);
+  } catch (error) {
+    return null;
+  }
+  if (text === null || text.length < 3) {
+    return null;
+  }
+  return /^[\x20-\x7e]+$/.test(text) ? text : null;
+}
+
+/** Reads `length` bytes at `address` as printable ASCII, or null. */
+function readAscii(address, length) {
+  const bytes = readBytes(address, length);
+  if (bytes === null) {
+    return null;
+  }
+  let text = '';
+  for (let index = 0; index < bytes.length; index += 1) {
+    const byte = bytes[index];
+    if (byte < 0x20 || byte > 0x7e) {
+      return null;
+    }
+    text += String.fromCharCode(byte);
+  }
+  return text;
+}
+
 /**
- * Reads the C strings a UI view object points at, so the route name OreUI
- * publishes can be matched without knowing the object's layout.
+ * Reads a libc++ `std::string` that lives inside `object` at `offset`.
+ *
+ * libc++ keeps short strings in the object itself: the first byte is `size << 1`
+ * with bit 0 clear and the characters start at byte 1, so a 24-byte field holding
+ * "oreui:play" contains no pointer at all. A longer one sets bit 0, keeps the
+ * capacity in the first eight bytes, the data pointer in the second and the size
+ * in the third. Reading every 8-byte slot as a `char *` — which is what this used
+ * to do — finds neither layout, so route detection silently saw nothing.
+ */
+function readStdString(object, offset, limit) {
+  let first;
+  try {
+    first = object.add(offset).readU8();
+  } catch (error) {
+    return null;
+  }
+  if ((first & 1) === 1) {
+    let data;
+    let size;
+    try {
+      data = object.add(offset + 8).readPointer();
+      size = object.add(offset + 16).readU32();
+    } catch (error) {
+      return null;
+    }
+    if (size < 3 || size > limit) {
+      return null;
+    }
+    const text = readAscii(data, size);
+    return text !== null && /^[\x20-\x7e]+$/.test(text) ? text : null;
+  }
+  const size = first >> 1;
+  if (size < 3 || size > limit) {
+    return null;
+  }
+  return readAscii(object.add(offset + 1), size);
+}
+
+/**
+ * Reads the strings a UI view object holds, so the route name OreUI publishes can
+ * be matched without knowing the object's layout: every 8-byte-aligned field is
+ * tried both as a `char *` and as an inline `std::string`.
  */
 function stringsOn(pointer, maxSlots, maxLength) {
   const found = [];
-  if (pointer.isNull()) {
+  if (pointer === null || pointer === undefined || pointer.isNull()) {
     return found;
   }
   const slotCount = maxSlots || 48;
   const limit = maxLength || 96;
   for (let index = 0; index < slotCount; index += 1) {
-    let candidate;
+    const offset = index * 8;
+    let candidate = null;
     try {
-      candidate = pointer.add(index * 8).readPointer();
+      candidate = pointer.add(offset).readPointer();
     } catch (error) {
       break;
     }
-    if (candidate.isNull()) {
-      continue;
-    }
-    let range;
-    try {
-      range = Process.findRangeByAddress(candidate);
-    } catch (error) {
-      range = null;
-    }
-    if (range === null || !range.readable) {
-      continue;
-    }
-    let text;
-    try {
-      text = candidate.readUtf8String(limit);
-    } catch (error) {
-      continue;
-    }
-    if (text === null || text.length < 3) {
-      continue;
-    }
-    if (!/^[\x20-\x7e]+$/.test(text)) {
+    const direct = readCString(candidate, limit);
+    const text = direct !== null ? direct : readStdString(pointer, offset, limit);
+    if (text === null || text.length < 3 || found.indexOf(text) !== -1) {
       continue;
     }
     found.push(text);
@@ -187,6 +277,10 @@ function bindGl(library) {
       throw new Error('missing GL export: ' + name);
     }
     return new NativeFunction(address, ret, args);
+  };
+  const optional = (name, ret, args) => {
+    const address = findExport(library, name);
+    return address === null ? null : new NativeFunction(address, ret, args);
   };
   return {
     createShader: bind('glCreateShader', 'uint32', ['uint32']),
@@ -221,6 +315,10 @@ function bindGl(library) {
     blendFunc: bind('glBlendFunc', 'void', ['uint32', 'uint32']),
     viewport: bind('glViewport', 'void', ['int', 'int', 'int', 'int']),
     getIntegerv: bind('glGetIntegerv', 'void', ['uint32', 'pointer']),
+    getBooleanv: bind('glGetBooleanv', 'void', ['uint32', 'pointer']),
+    bindBuffer: bind('glBindBuffer', 'void', ['uint32', 'uint32']),
+    // ES3 only: absent on an ES2 driver, and the overlay then leaves VAO state alone.
+    bindVertexArray: optional('glBindVertexArray', 'void', ['uint32']),
   };
 }
 
@@ -309,6 +407,18 @@ function wrapGl(raw, scratch) {
         raw.getIntegerv(key, out);
         return [out.readInt(), out.add(4).readInt(), out.add(8).readInt(), out.add(12).readInt()];
       },
+      getInteger: (key) => {
+        const out = Memory.alloc(4);
+        raw.getIntegerv(key, out);
+        return out.readInt();
+      },
+      getBooleanv: (key) => {
+        const out = Memory.alloc(4);
+        raw.getBooleanv(key, out);
+        return out.readU8() !== 0;
+      },
+      bindBuffer: raw.bindBuffer,
+      bindVertexArray: raw.bindVertexArray,
     },
   };
 }
@@ -319,26 +429,34 @@ function main() {
     fail('libminecraftpe.so is not loaded; start Minecraft first');
     return;
   }
-  log('game module', game.name, 'base', game.base, 'size', game.size);
+  log('game module', game.name, 'base', game.base, 'span', game.size);
+  log('note: game.size is the mapped span Frida reports, not the APK file size — ' +
+    'the profile is picked by byte signatures, never by size');
 
-  const profile = profilesOf.pickBySize(offsets.profiles, game.size);
+  // The bytes decide which profile applies: each candidate's own render address
+  // is checked against its recorded signature, and the first that matches wins.
+  // `game.size` cannot do this — it is the page-aligned mapped span, so comparing
+  // it with `game.librarySize` (the length of the file in the APK) matched no
+  // profile on a real device and the payload refused to run on every build.
+  const profile = profilesOf.pickBySignature(offsets.profiles, (candidate) => {
+    const candidateHooks = profilesOf.hooksOf(candidate);
+    const address = game.base.add(candidateHooks.render.address);
+    const matched = verify(address, candidateHooks.render.slot.signature,
+      'DefaultUIRendererCompositorStage::render', candidate.game.versionLabel, true);
+    log('profile ' + candidate.game.versionLabel + ': render signature ' +
+      (matched ? 'matches at ' : 'does not match at ') + address);
+    return matched;
+  });
+
   if (profile === null) {
-    fail('libminecraftpe.so is ' + game.size + ' bytes, which is not a supported build; this ' +
-      'script knows ' + profilesOf.describe(offsets.profiles));
-    return;
+    fail('libminecraftpe.so matches none of the supported builds (' +
+      profilesOf.describe(offsets.profiles) + '): every render signature mismatched, so ' +
+      'this is not a supported build; refusing to hook or draw');
   }
-  const targets = profilesOf.hooksOf(profile);
-  if (targets === null) {
-    fail('the ' + profile.game.versionLabel + ' offset profile does not hold the hooks this ' +
-      'script needs');
-    return;
+  const versionLabel = profile !== null ? profile.game.versionLabel : null;
+  if (profile !== null) {
+    log('using the', versionLabel, 'offset profile');
   }
-  const versionLabel = profile.game.versionLabel;
-  const renderSlot = targets.render.slot;
-  const bindingsSlot = targets.bindings.slot;
-
-  const renderAddress = game.base.add(targets.render.address);
-  const bindingsAddress = game.base.add(targets.bindings.address);
 
   const detector = detectOf.makeDetector(config);
   const hooks = [];
@@ -427,39 +545,72 @@ function main() {
     return listener;
   }
 
-  if (verify(renderAddress, renderSlot.signature, 'DefaultUIRendererCompositorStage::render',
-    versionLabel)) {
-    attach(renderAddress, {
-      onEnter() {
-        detector.noteUiFrame();
-      },
-    });
-    log('hooked the UI compositor stage at', renderAddress);
-  }
+  if (profile !== null) {
+    const targets = profilesOf.hooksOf(profile);
+    const renderAddress = game.base.add(targets.render.address);
+    const bindingsAddress = game.base.add(targets.bindings.address);
 
-  if (verify(bindingsAddress, bindingsSlot.signature, 'OreUI::View::OnReadyForBindings',
-    versionLabel)) {
-    attach(bindingsAddress, {
-      onEnter(args) {
-        const strings = stringsOn(args[0], 48, 96);
-        if (strings.length > 0) {
-          const match = detector.noteRoute(strings);
-          if (match !== null) {
-            log('menu route:', match);
-          }
-        }
-      },
-    });
-    log('hooked the OreUI view bindings at', bindingsAddress);
-  }
-
-  const swapNames = ['eglSwapBuffers', 'eglSwapBuffersWithDamageKHR'];
-  for (const name of swapNames) {
-    const address = findExport(null, name);
-    if (address === null) {
-      continue;
+    // Logged while this is still being brought up on hardware: the profile was
+    // picked on `render`, so its result is the one already known to match, and
+    // `bindings` is the hook that decides whether the full skin ever appears.
+    const renderVerified = verify(renderAddress, targets.render.slot.signature,
+      'DefaultUIRendererCompositorStage::render', versionLabel);
+    log('verify render:', renderVerified ? 'ok' : 'failed', 'at', renderAddress,
+      'slot', targets.render.slot.slot);
+    if (renderVerified) {
+      attach(renderAddress, {
+        onEnter() {
+          detector.noteUiFrame();
+        },
+      });
+      log('hooked the UI compositor stage at', renderAddress);
     }
-    attach(address, {
+
+    const bindingsVerified = verify(bindingsAddress, targets.bindings.slot.signature,
+      'OreUI::View::OnReadyForBindings', versionLabel);
+    log('verify bindings:', bindingsVerified ? 'ok' : 'failed', 'at', bindingsAddress,
+      'slot', targets.bindings.slot.slot);
+    if (bindingsVerified) {
+      attach(bindingsAddress, {
+        onEnter(args) {
+          const strings = stringsOn(args[0], 48, 96);
+          if (strings.length > 0) {
+            const match = detector.noteRoute(strings);
+            if (match !== null) {
+              log('menu route:', match);
+            }
+          }
+        },
+      });
+      log('hooked the OreUI view bindings at', bindingsAddress);
+    }
+  }
+
+  // Exactly one swap hook. `eglSwapBuffersWithDamageKHR` is the damage-aware
+  // superset of `eglSwapBuffers`, and a driver can export both: hooking both drew
+  // every frame twice (two fullscreen passes, doubled counters). Prefer the plain
+  // one, fall back to the KHR one.
+  const swapCandidates = ['eglSwapBuffers', 'eglSwapBuffersWithDamageKHR'];
+  let swapName = null;
+  let swapAddress = null;
+  for (const name of swapCandidates) {
+    const address = findExport(null, name);
+    if (address !== null) {
+      swapName = name;
+      swapAddress = address;
+      break;
+    }
+  }
+  if (profile === null) {
+    // Nothing is drawn for a build that was not recognised: its GL state, its
+    // frame layout and its UI are all unknown, so painting over it is the one
+    // thing that could turn "unsupported version" into a visual mess. The log
+    // above says why, and `caramel.state()` still answers.
+    log('not hooking the swap: no profile matched');
+  } else if (swapAddress === null) {
+    fail('no eglSwapBuffers or eglSwapBuffersWithDamageKHR export; the overlay cannot draw');
+  } else {
+    attach(swapAddress, {
       onEnter(args) {
         if (!config.enabled) {
           return;
@@ -472,7 +623,7 @@ function main() {
         draw();
       },
     });
-    log('hooked', name);
+    log('hooked', swapName);
   }
 
   // --- surface size ---------------------------------------------------
@@ -509,7 +660,8 @@ function main() {
     state() {
       return {
         game: versionLabel,
-        librarySize: profile.game.librarySize,
+        librarySize: profile !== null ? profile.game.librarySize : null,
+        librarySpan: game.size,
         gl: glLibrary,
         overlay: overlay !== null && overlay.ready,
         broken,
@@ -542,7 +694,11 @@ function main() {
     },
   };
 
-  log('ready for Minecraft', profile.game.versionName, '(' + versionLabel + ')');
+  if (profile !== null) {
+    log('ready for Minecraft', profile.game.versionName, '(' + versionLabel + ')');
+  } else {
+    log('the game UI is not hooked; the badge overlay is all this run can show');
+  }
 }
 
 main();

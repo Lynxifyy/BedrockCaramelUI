@@ -2,21 +2,24 @@
 
 // Chooses which offset profile describes the libminecraftpe that is loaded.
 //
-// The bundle carries one profile per supported build. `librarySize` is the
-// cheap, exact discriminator: it comes from the APK's own file, the game cannot
-// be running a different build than the one whose library has that size, and
-// reading it costs nothing next to hashing 340 MB on the device. The size only
-// picks a candidate; the byte signatures in `main.js` still have to match
-// before anything is hooked, so a repacked library of the same length is
-// refused rather than hooked.
+// The bundle carries one profile per supported build, and which one applies is
+// decided by the bytes themselves: every candidate's
+// `DefaultUIRendererCompositorStage::render` address is checked against its
+// recorded signature, and the first profile whose bytes are really there wins.
+// Nothing else can decide it.
+//
+// In particular the module size cannot. `Process.enumerateModules()[n].size` is
+// the span the loader mapped, page-aligned and rounded up, not the length of the
+// file in the APK — so comparing it with `game.librarySize` matched nothing on a
+// device and the payload refused to run on every build it claimed to support.
 
-/** The profile whose library size equals `size`, or null. */
-function pickBySize(profiles, size) {
-  if (!Array.isArray(profiles) || typeof size !== 'number' || !Number.isFinite(size)) {
+/** The first profile `matches()` accepts, or null. */
+function pickBySignature(profiles, matches) {
+  if (!Array.isArray(profiles) || typeof matches !== 'function') {
     return null;
   }
   for (const profile of profiles) {
-    if (profile && profile.game && profile.game.librarySize === size) {
+    if (profile && hooksOf(profile) !== null && matches(profile) === true) {
       return profile;
     }
   }
@@ -53,14 +56,16 @@ function hooksOf(profile) {
   };
 }
 
-/** One line per supported build, for the "this is not a supported version" error. */
+/**
+ * One line per supported build, for the "this build is not supported" error.
+ * The size is left out on purpose: it is not what the payload checks, and
+ * printing it invited the wrong comparison in the first place.
+ */
 function describe(profiles) {
   if (!Array.isArray(profiles) || profiles.length === 0) {
     return 'none';
   }
-  return profiles
-    .map((profile) => profile.game.versionLabel + ' (' + profile.game.librarySize + ' bytes)')
-    .join(', ');
+  return profiles.map((profile) => profile.game.versionLabel).join(', ');
 }
 
-module.exports = { pickBySize, roleSlot, hooksOf, describe };
+module.exports = { pickBySignature, roleSlot, hooksOf, describe };

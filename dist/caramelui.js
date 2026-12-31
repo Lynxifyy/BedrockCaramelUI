@@ -381,6 +381,14 @@
       COMPILE_STATUS: 0x8b81,
       LINK_STATUS: 0x8b82,
       SAMPLER_2D: 0x8b5e,
+      // state the overlay changes and puts back afterwards
+      VIEWPORT: 0x0ba2,
+      CURRENT_PROGRAM: 0x8b8d,
+      ACTIVE_TEXTURE: 0x84e0,
+      TEXTURE_BINDING_2D: 0x8069,
+      ARRAY_BUFFER: 0x8892,
+      ARRAY_BUFFER_BINDING: 0x8894,
+      VERTEX_ARRAY_BINDING: 0x85b5,
     };
 
     const VERTEX_SHADER = [
@@ -583,6 +591,95 @@
         return true;
       }
 
+      /** One scalar GL integer, or null when the injected bindings cannot read it. */
+      integerState(key) {
+        const fn = this.gl.fn;
+        if (typeof fn.getInteger === 'function') {
+          const value = fn.getInteger(key);
+          return Number.isFinite(value) ? value : null;
+        }
+        if (typeof fn.getIntegerv === 'function') {
+          const values = fn.getIntegerv(key);
+          return Array.isArray(values) && Number.isFinite(values[0]) ? values[0] : null;
+        }
+        return null;
+      }
+
+      /** One GL boolean (an enable flag), or null when it cannot be read. */
+      booleanState(key) {
+        const fn = this.gl.fn;
+        if (typeof fn.getBooleanv !== 'function') {
+          return null;
+        }
+        const value = fn.getBooleanv(key);
+        return typeof value === 'boolean' ? value : null;
+      }
+
+      /**
+       * Everything the overlay is about to change, so it can be put back.
+       *
+       * Drawing into someone else's context without restoring it is what makes an
+       * overlay work in isolation and break the game it is drawn over: the next
+       * frame the game draws arrives with our program bound, our texture on unit 0,
+       * a viewport we set and blending on. Every value is read defensively — a
+       * driver, or the injected bindings, may simply not answer.
+       */
+      captureState() {
+        const fn = this.gl.fn;
+        const viewport = typeof fn.getIntegerv === 'function' ? fn.getIntegerv(GL.VIEWPORT) : null;
+        return {
+          program: this.integerState(GL.CURRENT_PROGRAM),
+          arrayBuffer: this.integerState(GL.ARRAY_BUFFER_BINDING),
+          texture: this.integerState(GL.TEXTURE_BINDING_2D),
+          activeTexture: this.integerState(GL.ACTIVE_TEXTURE),
+          viewport: Array.isArray(viewport) && viewport.length === 4 ? viewport.slice(0, 4) : null,
+          blend: this.booleanState(GL.BLEND),
+          depthTest: this.booleanState(GL.DEPTH_TEST),
+          cullFace: this.booleanState(GL.CULL_FACE),
+          scissor: this.booleanState(GL.SCISSOR_TEST),
+          vertexArray: typeof fn.bindVertexArray === 'function'
+            ? this.integerState(GL.VERTEX_ARRAY_BINDING)
+            : null,
+        };
+      }
+
+      /** Puts back what `captureState()` recorded; whatever could not be read is left alone. */
+      restoreState(state) {
+        if (state === null || state === undefined) {
+          return;
+        }
+        const fn = this.gl.fn;
+        const setFlag = (key, wanted) => {
+          if (wanted === true) {
+            fn.enable(key);
+          } else if (wanted === false) {
+            fn.disable(key);
+          }
+        };
+        if (state.viewport !== null) {
+          fn.viewport(state.viewport[0], state.viewport[1], state.viewport[2], state.viewport[3]);
+        }
+        setFlag(GL.BLEND, state.blend);
+        setFlag(GL.DEPTH_TEST, state.depthTest);
+        setFlag(GL.CULL_FACE, state.cullFace);
+        setFlag(GL.SCISSOR_TEST, state.scissor);
+        if (state.program !== null) {
+          fn.useProgram(state.program);
+        }
+        if (state.activeTexture !== null) {
+          fn.activeTexture(state.activeTexture);
+        }
+        if (state.texture !== null) {
+          fn.bindTexture(GL.TEXTURE_2D, state.texture);
+        }
+        if (state.arrayBuffer !== null) {
+          fn.bindBuffer(GL.ARRAY_BUFFER, state.arrayBuffer);
+        }
+        if (state.vertexArray !== null) {
+          fn.bindVertexArray(state.vertexArray);
+        }
+      }
+
       begin(width, height) {
         const fn = this.gl.fn;
         fn.viewport(0, 0, width, height);
@@ -609,6 +706,12 @@
         fn.uniform1f(this.locations.textured, textured ? 1 : 0);
         const pointer = this.gl.scratch(batch.asFloat32());
         const stride = FLOATS_PER_VERTEX * 4;
+        // A client-side vertex array is only legal with no buffer bound: with a VBO
+        // still bound from the game, `vertexAttribPointer` reads our CPU pointer as a
+        // buffer offset and the draw either reads garbage or faults.
+        if (typeof fn.bindBuffer === 'function') {
+          fn.bindBuffer(GL.ARRAY_BUFFER, 0);
+        }
         fn.vertexAttribPointer(this.locations.pos, 2, GL.FLOAT, false, stride, pointer.add(0));
         fn.vertexAttribPointer(this.locations.color, 4, GL.FLOAT, false, stride, pointer.add(8));
         fn.vertexAttribPointer(this.locations.uv, 2, GL.FLOAT, false, stride, pointer.add(24));
@@ -616,14 +719,19 @@
         return 1;
       }
 
-      end() {
+      /**
+       * Ends the frame and puts the caller's state back.
+       *
+       * `0`, never `null`: Frida's `uint32` marshalling throws on `null`, so
+       * `bindTexture(GL.TEXTURE_2D, null)` and `useProgram(null)` failed the whole
+       * frame on a device, which is why a frame drew once and then stopped.
+       */
+      end(state) {
         const fn = this.gl.fn;
         for (const attribute of [this.locations.pos, this.locations.color, this.locations.uv]) {
           fn.disableVertexAttribArray(attribute);
         }
-        fn.bindTexture(GL.TEXTURE_2D, null);
-        fn.useProgram(null);
-        fn.disable(GL.BLEND);
+        this.restoreState(state);
       }
 
       /**
@@ -638,14 +746,24 @@
         if ((!layout || !layout.viewport) && !badgeEnabled) {
           return { drawCalls: 0, solidVertices: 0, textVertices: 0 };
         }
+        // Captured before `ensure()`: building the program and uploading the atlas
+        // also bind and enable things, and they are the game's to get back.
+        const saved = this.captureState();
         if (!this.ensure()) {
+          this.restoreState(saved);
           return { drawCalls: 0, solidVertices: 0, textVertices: 0 };
         }
         const batches = buildFrame(frame);
+        let solidCalls = 0;
+        let textCalls = 0;
         this.begin(frame.width, frame.height);
-        const solidCalls = this.submit(batches.solid, false);
-        const textCalls = this.submit(batches.glyphs, true);
-        this.end();
+        try {
+          solidCalls = this.submit(batches.solid, false);
+          textCalls = this.submit(batches.glyphs, true);
+        } finally {
+          // Even a driver error on one call must not leave the game's GL state ours.
+          this.end(saved);
+        }
 
         this.stats.frames += 1;
         this.stats.solidVertices = batches.solid.vertices;
@@ -1074,76 +1192,166 @@
       return null;
     }
 
-    /** Reads `length` bytes at `address` as a Uint8Array, or null. */
+    /**
+     * Reads `length` bytes at `address` as a Uint8Array, or null.
+     *
+     * `Memory.readByteArray(pointer, length)` is the Frida 16 spelling; Frida 17
+     * wants the method on the pointer itself (`pointer.readByteArray(length)`), and
+     * returns null rather than throwing when the range is not readable. Both cases
+     * end here as null so a signature check fails instead of throwing.
+     */
     function readBytes(address, length) {
+      if (address === null || address === undefined || typeof address.readByteArray !== 'function') {
+        return null;
+      }
+      let buffer;
       try {
-        const buffer = Memory.readByteArray(address, length);
-        return new Uint8Array(buffer);
+        buffer = address.readByteArray(length);
       } catch (error) {
         return null;
       }
+      if (buffer === null) {
+        return null;
+      }
+      return new Uint8Array(buffer);
     }
 
-    /** Checks a target against its recorded signature. */
-    function verify(address, signature, label, versionLabel) {
+    /**
+     * Checks a target against its recorded signature.
+     *
+     * `quiet` is for the profile probe, which verifies every candidate build in turn:
+     * a candidate that does not apply is the normal case there, not an error worth
+     * reporting, so it only answers.
+     */
+    function verify(address, signature, label, versionLabel, quiet) {
       const pattern = sig.parseSignature(signature);
       if (pattern === null) {
-        fail(label + ': no usable signature in the offset pack, refusing to hook');
+        if (!quiet) {
+          fail(label + ': no usable signature in the offset pack, refusing to hook');
+        }
         return false;
       }
       const bytes = readBytes(address, pattern.length);
       if (bytes === null) {
-        fail(label + ': cannot read target bytes');
+        if (!quiet) {
+          fail(label + ': cannot read target bytes');
+        }
         return false;
       }
       if (!sig.matchesSignature(bytes, pattern, config.minFixedBytes)) {
-        fail(label + ': signature mismatch at ' + address + ' — this is not Minecraft ' +
-          versionLabel + ', refusing to hook');
+        if (!quiet) {
+          fail(label + ': signature mismatch at ' + address + ' — this is not Minecraft ' +
+            versionLabel + ', refusing to hook');
+        }
         return false;
       }
       return true;
     }
 
+    /** Reads a NUL-free ASCII string of 3..`limit` bytes at `address`, or null. */
+    function readCString(address, limit) {
+      if (address === null || address === undefined || address.isNull()) {
+        return null;
+      }
+      try {
+        const range = Process.findRangeByAddress(address);
+        if (range === null || !range.readable) {
+          return null;
+        }
+      } catch (error) {
+        return null;
+      }
+      let text;
+      try {
+        text = address.readUtf8String(limit);
+      } catch (error) {
+        return null;
+      }
+      if (text === null || text.length < 3) {
+        return null;
+      }
+      return /^[\x20-\x7e]+$/.test(text) ? text : null;
+    }
+
+    /** Reads `length` bytes at `address` as printable ASCII, or null. */
+    function readAscii(address, length) {
+      const bytes = readBytes(address, length);
+      if (bytes === null) {
+        return null;
+      }
+      let text = '';
+      for (let index = 0; index < bytes.length; index += 1) {
+        const byte = bytes[index];
+        if (byte < 0x20 || byte > 0x7e) {
+          return null;
+        }
+        text += String.fromCharCode(byte);
+      }
+      return text;
+    }
+
     /**
-     * Reads the C strings a UI view object points at, so the route name OreUI
-     * publishes can be matched without knowing the object's layout.
+     * Reads a libc++ `std::string` that lives inside `object` at `offset`.
+     *
+     * libc++ keeps short strings in the object itself: the first byte is `size << 1`
+     * with bit 0 clear and the characters start at byte 1, so a 24-byte field holding
+     * "oreui:play" contains no pointer at all. A longer one sets bit 0, keeps the
+     * capacity in the first eight bytes, the data pointer in the second and the size
+     * in the third. Reading every 8-byte slot as a `char *` — which is what this used
+     * to do — finds neither layout, so route detection silently saw nothing.
+     */
+    function readStdString(object, offset, limit) {
+      let first;
+      try {
+        first = object.add(offset).readU8();
+      } catch (error) {
+        return null;
+      }
+      if ((first & 1) === 1) {
+        let data;
+        let size;
+        try {
+          data = object.add(offset + 8).readPointer();
+          size = object.add(offset + 16).readU32();
+        } catch (error) {
+          return null;
+        }
+        if (size < 3 || size > limit) {
+          return null;
+        }
+        const text = readAscii(data, size);
+        return text !== null && /^[\x20-\x7e]+$/.test(text) ? text : null;
+      }
+      const size = first >> 1;
+      if (size < 3 || size > limit) {
+        return null;
+      }
+      return readAscii(object.add(offset + 1), size);
+    }
+
+    /**
+     * Reads the strings a UI view object holds, so the route name OreUI publishes can
+     * be matched without knowing the object's layout: every 8-byte-aligned field is
+     * tried both as a `char *` and as an inline `std::string`.
      */
     function stringsOn(pointer, maxSlots, maxLength) {
       const found = [];
-      if (pointer.isNull()) {
+      if (pointer === null || pointer === undefined || pointer.isNull()) {
         return found;
       }
       const slotCount = maxSlots || 48;
       const limit = maxLength || 96;
       for (let index = 0; index < slotCount; index += 1) {
-        let candidate;
+        const offset = index * 8;
+        let candidate = null;
         try {
-          candidate = pointer.add(index * 8).readPointer();
+          candidate = pointer.add(offset).readPointer();
         } catch (error) {
           break;
         }
-        if (candidate.isNull()) {
-          continue;
-        }
-        let range;
-        try {
-          range = Process.findRangeByAddress(candidate);
-        } catch (error) {
-          range = null;
-        }
-        if (range === null || !range.readable) {
-          continue;
-        }
-        let text;
-        try {
-          text = candidate.readUtf8String(limit);
-        } catch (error) {
-          continue;
-        }
-        if (text === null || text.length < 3) {
-          continue;
-        }
-        if (!/^[\x20-\x7e]+$/.test(text)) {
+        const direct = readCString(candidate, limit);
+        const text = direct !== null ? direct : readStdString(pointer, offset, limit);
+        if (text === null || text.length < 3 || found.indexOf(text) !== -1) {
           continue;
         }
         found.push(text);
@@ -1162,6 +1370,10 @@
           throw new Error('missing GL export: ' + name);
         }
         return new NativeFunction(address, ret, args);
+      };
+      const optional = (name, ret, args) => {
+        const address = findExport(library, name);
+        return address === null ? null : new NativeFunction(address, ret, args);
       };
       return {
         createShader: bind('glCreateShader', 'uint32', ['uint32']),
@@ -1196,6 +1408,10 @@
         blendFunc: bind('glBlendFunc', 'void', ['uint32', 'uint32']),
         viewport: bind('glViewport', 'void', ['int', 'int', 'int', 'int']),
         getIntegerv: bind('glGetIntegerv', 'void', ['uint32', 'pointer']),
+        getBooleanv: bind('glGetBooleanv', 'void', ['uint32', 'pointer']),
+        bindBuffer: bind('glBindBuffer', 'void', ['uint32', 'uint32']),
+        // ES3 only: absent on an ES2 driver, and the overlay then leaves VAO state alone.
+        bindVertexArray: optional('glBindVertexArray', 'void', ['uint32']),
       };
     }
 
@@ -1284,6 +1500,18 @@
             raw.getIntegerv(key, out);
             return [out.readInt(), out.add(4).readInt(), out.add(8).readInt(), out.add(12).readInt()];
           },
+          getInteger: (key) => {
+            const out = Memory.alloc(4);
+            raw.getIntegerv(key, out);
+            return out.readInt();
+          },
+          getBooleanv: (key) => {
+            const out = Memory.alloc(4);
+            raw.getBooleanv(key, out);
+            return out.readU8() !== 0;
+          },
+          bindBuffer: raw.bindBuffer,
+          bindVertexArray: raw.bindVertexArray,
         },
       };
     }
@@ -1294,26 +1522,34 @@
         fail('libminecraftpe.so is not loaded; start Minecraft first');
         return;
       }
-      log('game module', game.name, 'base', game.base, 'size', game.size);
+      log('game module', game.name, 'base', game.base, 'span', game.size);
+      log('note: game.size is the mapped span Frida reports, not the APK file size — ' +
+        'the profile is picked by byte signatures, never by size');
 
-      const profile = profilesOf.pickBySize(offsets.profiles, game.size);
+      // The bytes decide which profile applies: each candidate's own render address
+      // is checked against its recorded signature, and the first that matches wins.
+      // `game.size` cannot do this — it is the page-aligned mapped span, so comparing
+      // it with `game.librarySize` (the length of the file in the APK) matched no
+      // profile on a real device and the payload refused to run on every build.
+      const profile = profilesOf.pickBySignature(offsets.profiles, (candidate) => {
+        const candidateHooks = profilesOf.hooksOf(candidate);
+        const address = game.base.add(candidateHooks.render.address);
+        const matched = verify(address, candidateHooks.render.slot.signature,
+          'DefaultUIRendererCompositorStage::render', candidate.game.versionLabel, true);
+        log('profile ' + candidate.game.versionLabel + ': render signature ' +
+          (matched ? 'matches at ' : 'does not match at ') + address);
+        return matched;
+      });
+
       if (profile === null) {
-        fail('libminecraftpe.so is ' + game.size + ' bytes, which is not a supported build; this ' +
-          'script knows ' + profilesOf.describe(offsets.profiles));
-        return;
+        fail('libminecraftpe.so matches none of the supported builds (' +
+          profilesOf.describe(offsets.profiles) + '): every render signature mismatched, so ' +
+          'this is not a supported build; refusing to hook or draw');
       }
-      const targets = profilesOf.hooksOf(profile);
-      if (targets === null) {
-        fail('the ' + profile.game.versionLabel + ' offset profile does not hold the hooks this ' +
-          'script needs');
-        return;
+      const versionLabel = profile !== null ? profile.game.versionLabel : null;
+      if (profile !== null) {
+        log('using the', versionLabel, 'offset profile');
       }
-      const versionLabel = profile.game.versionLabel;
-      const renderSlot = targets.render.slot;
-      const bindingsSlot = targets.bindings.slot;
-
-      const renderAddress = game.base.add(targets.render.address);
-      const bindingsAddress = game.base.add(targets.bindings.address);
 
       const detector = detectOf.makeDetector(config);
       const hooks = [];
@@ -1402,39 +1638,72 @@
         return listener;
       }
 
-      if (verify(renderAddress, renderSlot.signature, 'DefaultUIRendererCompositorStage::render',
-        versionLabel)) {
-        attach(renderAddress, {
-          onEnter() {
-            detector.noteUiFrame();
-          },
-        });
-        log('hooked the UI compositor stage at', renderAddress);
-      }
+      if (profile !== null) {
+        const targets = profilesOf.hooksOf(profile);
+        const renderAddress = game.base.add(targets.render.address);
+        const bindingsAddress = game.base.add(targets.bindings.address);
 
-      if (verify(bindingsAddress, bindingsSlot.signature, 'OreUI::View::OnReadyForBindings',
-        versionLabel)) {
-        attach(bindingsAddress, {
-          onEnter(args) {
-            const strings = stringsOn(args[0], 48, 96);
-            if (strings.length > 0) {
-              const match = detector.noteRoute(strings);
-              if (match !== null) {
-                log('menu route:', match);
-              }
-            }
-          },
-        });
-        log('hooked the OreUI view bindings at', bindingsAddress);
-      }
-
-      const swapNames = ['eglSwapBuffers', 'eglSwapBuffersWithDamageKHR'];
-      for (const name of swapNames) {
-        const address = findExport(null, name);
-        if (address === null) {
-          continue;
+        // Logged while this is still being brought up on hardware: the profile was
+        // picked on `render`, so its result is the one already known to match, and
+        // `bindings` is the hook that decides whether the full skin ever appears.
+        const renderVerified = verify(renderAddress, targets.render.slot.signature,
+          'DefaultUIRendererCompositorStage::render', versionLabel);
+        log('verify render:', renderVerified ? 'ok' : 'failed', 'at', renderAddress,
+          'slot', targets.render.slot.slot);
+        if (renderVerified) {
+          attach(renderAddress, {
+            onEnter() {
+              detector.noteUiFrame();
+            },
+          });
+          log('hooked the UI compositor stage at', renderAddress);
         }
-        attach(address, {
+
+        const bindingsVerified = verify(bindingsAddress, targets.bindings.slot.signature,
+          'OreUI::View::OnReadyForBindings', versionLabel);
+        log('verify bindings:', bindingsVerified ? 'ok' : 'failed', 'at', bindingsAddress,
+          'slot', targets.bindings.slot.slot);
+        if (bindingsVerified) {
+          attach(bindingsAddress, {
+            onEnter(args) {
+              const strings = stringsOn(args[0], 48, 96);
+              if (strings.length > 0) {
+                const match = detector.noteRoute(strings);
+                if (match !== null) {
+                  log('menu route:', match);
+                }
+              }
+            },
+          });
+          log('hooked the OreUI view bindings at', bindingsAddress);
+        }
+      }
+
+      // Exactly one swap hook. `eglSwapBuffersWithDamageKHR` is the damage-aware
+      // superset of `eglSwapBuffers`, and a driver can export both: hooking both drew
+      // every frame twice (two fullscreen passes, doubled counters). Prefer the plain
+      // one, fall back to the KHR one.
+      const swapCandidates = ['eglSwapBuffers', 'eglSwapBuffersWithDamageKHR'];
+      let swapName = null;
+      let swapAddress = null;
+      for (const name of swapCandidates) {
+        const address = findExport(null, name);
+        if (address !== null) {
+          swapName = name;
+          swapAddress = address;
+          break;
+        }
+      }
+      if (profile === null) {
+        // Nothing is drawn for a build that was not recognised: its GL state, its
+        // frame layout and its UI are all unknown, so painting over it is the one
+        // thing that could turn "unsupported version" into a visual mess. The log
+        // above says why, and `caramel.state()` still answers.
+        log('not hooking the swap: no profile matched');
+      } else if (swapAddress === null) {
+        fail('no eglSwapBuffers or eglSwapBuffersWithDamageKHR export; the overlay cannot draw');
+      } else {
+        attach(swapAddress, {
           onEnter(args) {
             if (!config.enabled) {
               return;
@@ -1447,7 +1716,7 @@
             draw();
           },
         });
-        log('hooked', name);
+        log('hooked', swapName);
       }
 
       // --- surface size ---------------------------------------------------
@@ -1484,7 +1753,8 @@
         state() {
           return {
             game: versionLabel,
-            librarySize: profile.game.librarySize,
+            librarySize: profile !== null ? profile.game.librarySize : null,
+            librarySpan: game.size,
             gl: glLibrary,
             overlay: overlay !== null && overlay.ready,
             broken,
@@ -1517,7 +1787,11 @@
         },
       };
 
-      log('ready for Minecraft', profile.game.versionName, '(' + versionLabel + ')');
+      if (profile !== null) {
+        log('ready for Minecraft', profile.game.versionName, '(' + versionLabel + ')');
+      } else {
+        log('the game UI is not hooked; the badge overlay is all this run can show');
+      }
     }
 
     main();
@@ -1527,21 +1801,24 @@
 
     // Chooses which offset profile describes the libminecraftpe that is loaded.
     //
-    // The bundle carries one profile per supported build. `librarySize` is the
-    // cheap, exact discriminator: it comes from the APK's own file, the game cannot
-    // be running a different build than the one whose library has that size, and
-    // reading it costs nothing next to hashing 340 MB on the device. The size only
-    // picks a candidate; the byte signatures in `main.js` still have to match
-    // before anything is hooked, so a repacked library of the same length is
-    // refused rather than hooked.
+    // The bundle carries one profile per supported build, and which one applies is
+    // decided by the bytes themselves: every candidate's
+    // `DefaultUIRendererCompositorStage::render` address is checked against its
+    // recorded signature, and the first profile whose bytes are really there wins.
+    // Nothing else can decide it.
+    //
+    // In particular the module size cannot. `Process.enumerateModules()[n].size` is
+    // the span the loader mapped, page-aligned and rounded up, not the length of the
+    // file in the APK — so comparing it with `game.librarySize` matched nothing on a
+    // device and the payload refused to run on every build it claimed to support.
 
-    /** The profile whose library size equals `size`, or null. */
-    function pickBySize(profiles, size) {
-      if (!Array.isArray(profiles) || typeof size !== 'number' || !Number.isFinite(size)) {
+    /** The first profile `matches()` accepts, or null. */
+    function pickBySignature(profiles, matches) {
+      if (!Array.isArray(profiles) || typeof matches !== 'function') {
         return null;
       }
       for (const profile of profiles) {
-        if (profile && profile.game && profile.game.librarySize === size) {
+        if (profile && hooksOf(profile) !== null && matches(profile) === true) {
           return profile;
         }
       }
@@ -1578,17 +1855,19 @@
       };
     }
 
-    /** One line per supported build, for the "this is not a supported version" error. */
+    /**
+     * One line per supported build, for the "this build is not supported" error.
+     * The size is left out on purpose: it is not what the payload checks, and
+     * printing it invited the wrong comparison in the first place.
+     */
     function describe(profiles) {
       if (!Array.isArray(profiles) || profiles.length === 0) {
         return 'none';
       }
-      return profiles
-        .map((profile) => profile.game.versionLabel + ' (' + profile.game.librarySize + ' bytes)')
-        .join(', ');
+      return profiles.map((profile) => profile.game.versionLabel).join(', ');
     }
 
-    module.exports = { pickBySize, roleSlot, hooksOf, describe };
+    module.exports = { pickBySignature, roleSlot, hooksOf, describe };
   };
   modules["rgb"] = function (module, exports, require) {
     'use strict';

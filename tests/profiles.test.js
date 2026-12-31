@@ -22,18 +22,42 @@ const sample = {
   },
 };
 
-test('the profile is chosen by the exact library size', () => {
-  assert.strictEqual(profilesOf.pickBySize([sample], 1000), sample);
-  assert.strictEqual(profilesOf.pickBySize([sample], 999), null);
-  assert.strictEqual(profilesOf.pickBySize([sample], 1001), null);
+test('the profile is chosen by the bytes at its own render address', () => {
+  const other = JSON.parse(JSON.stringify(sample));
+  other.game.versionLabel = 'other';
+  other.classes.DefaultUIRendererCompositorStage.slots[0].address = '0x30';
+  const seen = [];
+  const picked = profilesOf.pickBySignature([other, sample], (profile) => {
+    seen.push(profile.game.versionLabel);
+    return profile.game.versionLabel === 'test';
+  });
+  assert.strictEqual(picked, sample);
+  assert.deepStrictEqual(seen, ['other', 'test'], 'every candidate is offered, in order');
 });
 
-test('a missing or junk size picks nothing instead of throwing', () => {
-  assert.strictEqual(profilesOf.pickBySize([sample], undefined), null);
-  assert.strictEqual(profilesOf.pickBySize([sample], NaN), null);
-  assert.strictEqual(profilesOf.pickBySize(null, 1000), null);
-  assert.strictEqual(profilesOf.pickBySize([], 1000), null);
-  assert.strictEqual(profilesOf.pickBySize([{ game: null }], 1000), null);
+test('nothing matching picks nothing instead of guessing', () => {
+  assert.strictEqual(profilesOf.pickBySignature([sample], () => false), null);
+  assert.strictEqual(profilesOf.pickBySignature(null, () => true), null);
+  assert.strictEqual(profilesOf.pickBySignature([], () => true), null);
+  assert.strictEqual(profilesOf.pickBySignature([sample], null), null);
+  // a profile with no hook slots cannot be a candidate at all
+  const noHooks = JSON.parse(JSON.stringify(sample));
+  delete noHooks.classes['OreUI::View'];
+  let asked = 0;
+  assert.strictEqual(profilesOf.pickBySignature([noHooks], () => {
+    asked += 1;
+    return true;
+  }), null);
+  assert.strictEqual(asked, 0, 'a profile without both hooks is skipped, not tested');
+});
+
+test('the size is not consulted, because a module span is not a file length', () => {
+  const device = { size: 1000 + 4096 };
+  assert.strictEqual(
+    profilesOf.pickBySignature([sample], () => device.size === sample.game.librarySize),
+    null,
+    'a mapped span never equals the APK file size'
+  );
 });
 
 test('the hooks are the two role-named slots, as addresses', () => {
@@ -55,7 +79,7 @@ test('a profile without both roles has no hooks', () => {
 
 test('the supported builds are listed for the refusal message', () => {
   assert.strictEqual(profilesOf.describe([]), 'none');
-  assert.strictEqual(profilesOf.describe([sample]), 'test (1000 bytes)');
+  assert.strictEqual(profilesOf.describe([sample]), 'test');
   assert.match(profilesOf.describe(PROFILES), /26\.33/);
   assert.match(profilesOf.describe(PROFILES), /26\.60\.4/);
 });

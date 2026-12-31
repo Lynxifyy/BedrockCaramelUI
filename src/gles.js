@@ -35,6 +35,14 @@ const GL = {
   COMPILE_STATUS: 0x8b81,
   LINK_STATUS: 0x8b82,
   SAMPLER_2D: 0x8b5e,
+  // state the overlay changes and puts back afterwards
+  VIEWPORT: 0x0ba2,
+  CURRENT_PROGRAM: 0x8b8d,
+  ACTIVE_TEXTURE: 0x84e0,
+  TEXTURE_BINDING_2D: 0x8069,
+  ARRAY_BUFFER: 0x8892,
+  ARRAY_BUFFER_BINDING: 0x8894,
+  VERTEX_ARRAY_BINDING: 0x85b5,
 };
 
 const VERTEX_SHADER = [
@@ -237,6 +245,95 @@ class Overlay {
     return true;
   }
 
+  /** One scalar GL integer, or null when the injected bindings cannot read it. */
+  integerState(key) {
+    const fn = this.gl.fn;
+    if (typeof fn.getInteger === 'function') {
+      const value = fn.getInteger(key);
+      return Number.isFinite(value) ? value : null;
+    }
+    if (typeof fn.getIntegerv === 'function') {
+      const values = fn.getIntegerv(key);
+      return Array.isArray(values) && Number.isFinite(values[0]) ? values[0] : null;
+    }
+    return null;
+  }
+
+  /** One GL boolean (an enable flag), or null when it cannot be read. */
+  booleanState(key) {
+    const fn = this.gl.fn;
+    if (typeof fn.getBooleanv !== 'function') {
+      return null;
+    }
+    const value = fn.getBooleanv(key);
+    return typeof value === 'boolean' ? value : null;
+  }
+
+  /**
+   * Everything the overlay is about to change, so it can be put back.
+   *
+   * Drawing into someone else's context without restoring it is what makes an
+   * overlay work in isolation and break the game it is drawn over: the next
+   * frame the game draws arrives with our program bound, our texture on unit 0,
+   * a viewport we set and blending on. Every value is read defensively — a
+   * driver, or the injected bindings, may simply not answer.
+   */
+  captureState() {
+    const fn = this.gl.fn;
+    const viewport = typeof fn.getIntegerv === 'function' ? fn.getIntegerv(GL.VIEWPORT) : null;
+    return {
+      program: this.integerState(GL.CURRENT_PROGRAM),
+      arrayBuffer: this.integerState(GL.ARRAY_BUFFER_BINDING),
+      texture: this.integerState(GL.TEXTURE_BINDING_2D),
+      activeTexture: this.integerState(GL.ACTIVE_TEXTURE),
+      viewport: Array.isArray(viewport) && viewport.length === 4 ? viewport.slice(0, 4) : null,
+      blend: this.booleanState(GL.BLEND),
+      depthTest: this.booleanState(GL.DEPTH_TEST),
+      cullFace: this.booleanState(GL.CULL_FACE),
+      scissor: this.booleanState(GL.SCISSOR_TEST),
+      vertexArray: typeof fn.bindVertexArray === 'function'
+        ? this.integerState(GL.VERTEX_ARRAY_BINDING)
+        : null,
+    };
+  }
+
+  /** Puts back what `captureState()` recorded; whatever could not be read is left alone. */
+  restoreState(state) {
+    if (state === null || state === undefined) {
+      return;
+    }
+    const fn = this.gl.fn;
+    const setFlag = (key, wanted) => {
+      if (wanted === true) {
+        fn.enable(key);
+      } else if (wanted === false) {
+        fn.disable(key);
+      }
+    };
+    if (state.viewport !== null) {
+      fn.viewport(state.viewport[0], state.viewport[1], state.viewport[2], state.viewport[3]);
+    }
+    setFlag(GL.BLEND, state.blend);
+    setFlag(GL.DEPTH_TEST, state.depthTest);
+    setFlag(GL.CULL_FACE, state.cullFace);
+    setFlag(GL.SCISSOR_TEST, state.scissor);
+    if (state.program !== null) {
+      fn.useProgram(state.program);
+    }
+    if (state.activeTexture !== null) {
+      fn.activeTexture(state.activeTexture);
+    }
+    if (state.texture !== null) {
+      fn.bindTexture(GL.TEXTURE_2D, state.texture);
+    }
+    if (state.arrayBuffer !== null) {
+      fn.bindBuffer(GL.ARRAY_BUFFER, state.arrayBuffer);
+    }
+    if (state.vertexArray !== null) {
+      fn.bindVertexArray(state.vertexArray);
+    }
+  }
+
   begin(width, height) {
     const fn = this.gl.fn;
     fn.viewport(0, 0, width, height);
@@ -263,6 +360,12 @@ class Overlay {
     fn.uniform1f(this.locations.textured, textured ? 1 : 0);
     const pointer = this.gl.scratch(batch.asFloat32());
     const stride = FLOATS_PER_VERTEX * 4;
+    // A client-side vertex array is only legal with no buffer bound: with a VBO
+    // still bound from the game, `vertexAttribPointer` reads our CPU pointer as a
+    // buffer offset and the draw either reads garbage or faults.
+    if (typeof fn.bindBuffer === 'function') {
+      fn.bindBuffer(GL.ARRAY_BUFFER, 0);
+    }
     fn.vertexAttribPointer(this.locations.pos, 2, GL.FLOAT, false, stride, pointer.add(0));
     fn.vertexAttribPointer(this.locations.color, 4, GL.FLOAT, false, stride, pointer.add(8));
     fn.vertexAttribPointer(this.locations.uv, 2, GL.FLOAT, false, stride, pointer.add(24));
@@ -270,14 +373,19 @@ class Overlay {
     return 1;
   }
 
-  end() {
+  /**
+   * Ends the frame and puts the caller's state back.
+   *
+   * `0`, never `null`: Frida's `uint32` marshalling throws on `null`, so
+   * `bindTexture(GL.TEXTURE_2D, null)` and `useProgram(null)` failed the whole
+   * frame on a device, which is why a frame drew once and then stopped.
+   */
+  end(state) {
     const fn = this.gl.fn;
     for (const attribute of [this.locations.pos, this.locations.color, this.locations.uv]) {
       fn.disableVertexAttribArray(attribute);
     }
-    fn.bindTexture(GL.TEXTURE_2D, null);
-    fn.useProgram(null);
-    fn.disable(GL.BLEND);
+    this.restoreState(state);
   }
 
   /**
@@ -292,14 +400,24 @@ class Overlay {
     if ((!layout || !layout.viewport) && !badgeEnabled) {
       return { drawCalls: 0, solidVertices: 0, textVertices: 0 };
     }
+    // Captured before `ensure()`: building the program and uploading the atlas
+    // also bind and enable things, and they are the game's to get back.
+    const saved = this.captureState();
     if (!this.ensure()) {
+      this.restoreState(saved);
       return { drawCalls: 0, solidVertices: 0, textVertices: 0 };
     }
     const batches = buildFrame(frame);
+    let solidCalls = 0;
+    let textCalls = 0;
     this.begin(frame.width, frame.height);
-    const solidCalls = this.submit(batches.solid, false);
-    const textCalls = this.submit(batches.glyphs, true);
-    this.end();
+    try {
+      solidCalls = this.submit(batches.solid, false);
+      textCalls = this.submit(batches.glyphs, true);
+    } finally {
+      // Even a driver error on one call must not leave the game's GL state ours.
+      this.end(saved);
+    }
 
     this.stats.frames += 1;
     this.stats.solidVertices = batches.solid.vertices;

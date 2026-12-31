@@ -309,6 +309,15 @@ static int copy_file(const char *from, const char *to) {
  * link that resolves to a directory the process cannot dlopen from (external storage)
  * stages successfully and then fails at load time, which is a worse failure than the
  * copy this fallback exists to avoid.
+ *
+ * The staged file ends up 0444. Android 14+ refuses dlopen() of a writable file in
+ * app data (the dynamic code loading rules), and the launcher's own copy of a package
+ * is writable, so a staged mode inherited from it would fail the load with a permission
+ * error that says nothing about the real problem.
+ *
+ * That is also why a hard link is only taken from an already read-only source: a link
+ * shares the inode's mode, so chmod() on it would rewrite the mode of the package's own
+ * gadget.bin. A writable source is copied instead, and the copy is what gets chmod'd.
  */
 static int stage_file(const char *from, const char *to) {
   struct stat source;
@@ -318,13 +327,20 @@ static int stage_file(const char *from, const char *to) {
   }
   if (stat(to, &staged) == 0 && staged.st_size == source.st_size &&
       staged.st_mtime == source.st_mtime) {
+    /* Staged by an older build, which left it writable. */
+    if ((staged.st_mode & 0222) != 0 && chmod(to, 0444) != 0) {
+      return -1;
+    }
     return 0;
   }
   unlink(to);
-  if (link(from, to) == 0) {
-    return 0;
+  if ((source.st_mode & 0222) == 0 && link(from, to) == 0) {
+    return 0; /* the link shares the source's read-only mode */
   }
-  return copy_file(from, to);
+  if (copy_file(from, to) != 0) {
+    return -1;
+  }
+  return chmod(to, 0444);
 }
 
 /* The gadget's config, in the form Frida 17 reads: JSON, path relative to itself or

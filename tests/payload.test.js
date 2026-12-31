@@ -73,7 +73,7 @@ function swapOnce(device) {
   swap(device).callbacks.onEnter([new device.Pointer(device, 1), new device.Pointer(device, 2)]);
 }
 
-test('every shipped profile is picked by its own library size', () => {
+test('every shipped profile is picked by its own signature, not by a size', () => {
   assert.ok(PROFILES.length >= 2, 'more than one build is supported');
   const sizes = PROFILES.map((profile) => profile.game.librarySize);
   assert.strictEqual(new Set(sizes).size, sizes.length, 'no two profiles share a size');
@@ -82,7 +82,34 @@ test('every shipped profile is picked by its own library size', () => {
     const state = device.frida.rpc.exports.state();
     assert.strictEqual(state.game, profile.game.versionLabel);
     assert.strictEqual(state.librarySize, profile.game.librarySize);
+    // Frida reports the mapped span, which is not the APK file's length: the
+    // payload has to pick the profile without ever comparing the two.
+    assert.notStrictEqual(device.moduleSize, profile.game.librarySize,
+      'the fake device reports a span that differs from the file size');
+    assert.strictEqual(state.librarySpan, device.moduleSize);
   }
+});
+
+test('a module span that matches no library size still selects the right profile', () => {
+  for (const profile of PROFILES) {
+    const device = new Device({
+      gameSize: profile.game.librarySize,
+      moduleSize: profile.game.librarySize + 12345,
+    });
+    plantSignatures(device, profile);
+    run(device);
+    assert.strictEqual(device.frida.rpc.exports.state().game, profile.game.versionLabel,
+      'the bytes decided, not the span');
+    assert.deepStrictEqual(device.errors, []);
+  }
+});
+
+test('the payload reads its bytes through the pointer, as Frida 17 requires', () => {
+  const device = boot(PROFILES[0]);
+  assert.strictEqual(device.frida.Memory.readByteArray, undefined,
+    'the old Memory.readByteArray(pointer, length) is not available');
+  assert.strictEqual(device.frida.rpc.exports.state().game, PROFILES[0].game.versionLabel,
+    'and the signatures were still verified');
 });
 
 for (const profile of PROFILES) {
@@ -95,7 +122,34 @@ for (const profile of PROFILES) {
     assert.strictEqual(device.hookAt(device.gameBase + renderRva).length, 1, 'compositor stage hooked');
     assert.strictEqual(device.hookAt(device.gameBase + bindingsRva).length, 1, 'OreUI view hooked');
     assert.ok(device.hookAt(device.eglSwapBuffers.value).length === 1, 'eglSwapBuffers hooked');
+    assert.strictEqual(device.hookAt(device.eglSwapBuffersWithDamageKHR.value).length, 0,
+      'and only that one: a second swap hook would draw every frame twice');
+    assert.strictEqual(device.hooks.length, 3, 'two game hooks and one swap hook');
     assert.deepStrictEqual(device.errors, []);
+  });
+
+  test('on ' + label + ': without eglSwapBuffers the damage-aware one is used instead', () => {
+    const device = new Device({ gameSize: profile.game.librarySize });
+    plantSignatures(device, profile);
+    device.exports.delete('eglSwapBuffers');
+    run(device);
+    assert.strictEqual(device.hookAt(device.eglSwapBuffersWithDamageKHR.value).length, 1);
+    const hook = device.hookAt(device.eglSwapBuffersWithDamageKHR.value)[0];
+    hook.callbacks.onEnter([new device.Pointer(device, 1), new device.Pointer(device, 2)]);
+    assert.strictEqual(device.glCount('glDrawArrays'), 2, 'one frame: solids + glyphs, not four');
+  });
+
+  test('on ' + label + ': a route held in a libc++ std::string is still read', () => {
+    const device = boot(profile);
+    const hook = device.hookAt(device.gameBase + bindingsRva)[0];
+    // Short strings live inside the object (size << 1, then the characters), so
+    // there is no pointer to follow; the heap layout is the other case.
+    hook.callbacks.onEnter([device.makeViewWithStdStrings(['oreui:play'])]);
+    assert.strictEqual(device.frida.rpc.exports.state().detection.route, 'oreui:play');
+    const second = boot(profile);
+    second.hookAt(second.gameBase + bindingsRva)[0]
+      .callbacks.onEnter([second.makeViewWithStdStrings(['oreui:play', 'a-string-far-too-long-for-sso'])]);
+    assert.strictEqual(second.frida.rpc.exports.state().detection.route, 'oreui:play');
   });
 
   test('on ' + label + ': the payload runs on the Frida 17 module API too', () => {
@@ -112,7 +166,9 @@ for (const profile of PROFILES) {
     assert.strictEqual(device.hookAt(device.gameBase + renderRva).length, 0, 'no hook on the mismatched target');
     assert.ok(device.errors.some((line) => /mismatch/.test(line)),
       'the refusal is reported: ' + device.errors.join(' | '));
-    assert.ok(device.hookAt(device.eglSwapBuffers.value).length === 1, 'the rest still runs');
+    assert.deepStrictEqual(device.hooks, [],
+      'and nothing is hooked at all: an unrecognised build is not ours to draw over');
+    assert.strictEqual(device.glCount('glDrawArrays'), 0, 'nothing is drawn either');
   });
 
   test('on ' + label + ': the badge draws before any route is known', () => {
@@ -204,6 +260,7 @@ test('a library no profile knows is reported instead of guessed at', () => {
   const device = new Device({ gameSize: 0x0ac40000 + 0x1000 });
   run(device);
   assert.deepStrictEqual(device.hooks, [], 'nothing is hooked');
+  assert.strictEqual(device.frida.rpc.exports.state().game, null, 'and state() says so');
   assert.ok(device.errors.some((line) => /not a supported build/.test(line)),
     'the refusal lists the supported builds: ' + device.errors.join(' | '));
   for (const profile of PROFILES) {
