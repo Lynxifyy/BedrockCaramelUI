@@ -128,11 +128,10 @@ bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, voi
   // the rectangle arrives by value, and the call would draw somewhere wrong
   // rather than crash - the pointers it is handed are all mapped. Say so, since
   // the difference is invisible in a screenshot of a working build.
-  if (fill.gp < 2) {
+  if (fill.gp < 1) {
     logf(Level::kWarn,
-         "ui_draw: the fill slot spills %d argument register(s); the rectangle call assumes two "
-         "pointers and may do nothing",
-         fill.gp);
+         "ui_draw: the fill slot keeps no argument register; the rectangle call assumes a pointer "
+         "and may do nothing");
   }
   if (fill.fp > 0) {
     logf(Level::kWarn,

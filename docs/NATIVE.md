@@ -152,11 +152,19 @@ What is called, and why that shape:
 | `flushText` | 17 / 18 | the hook point for the label |
 | `drawText` | 16 / 17 | `(ctx, Font*, string*, Vec3*, Color*, alpha, scale, shadow)` |
 
-The rectangle signature has evidence behind it: the 26.60.4 candidate's prologue
-is `ldp s8, s0, [x21]` / `ldp s9, s1, [x21, #8]`, i.e. four contiguous floats
-read through the pointer that arrived in x1, and the offsets tool measures both
-builds' fill slot as three integer arguments and no float spills (`iii`) — a
-pointer in, no geometry by value. `mod/core/argshape.cpp` re-measures this at
+The rectangle signature has evidence behind it, from both libraries:
+
+* 1.26.33.1, slot 21: `stp x29, x30, [sp, #-64]!` … `mov x20, x0` (this),
+  `mov x21, x1` (the one argument it keeps), then `ldp x23, x19, [x22, #0x98]` —
+  a pointer in, nothing in float registers;
+* 1.26.60.04, slot 22: same shape, and the geometry is read with
+  `ldp s8, s0, [x21]` / `ldp s9, s1, [x21, #8]` — four contiguous floats through
+  that one pointer;
+* the offsets tool measures both fill slots as `iii`: this plus two integer
+  registers, no float spill.
+
+So the call is a rectangle pointer, a colour pointer and an alpha — the geometry
+arrives through memory, not in s0..s3. `mod/core/argshape.cpp` re-measures this at
 startup and logs it (`fill slot 21 -> 0x… (2 gp, 0 fp)`), and warns if the
 measurement contradicts the call (no argument register, or float registers
 spilled) — a contradiction draws a wrong rectangle rather than crashing, because
