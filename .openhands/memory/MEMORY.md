@@ -53,8 +53,14 @@
   *both* recorded slots (`render` + `bindings`).
 - NDK extraction needs symlink reconstruction (python zipfile flattens them);
   ShadowHook compiles as C only, and `sh_jni.c` must be excluded.
-- Drawing via `MinecraftUIRenderContext` is off by default: no slot is verified as
-  `fillRectangle`. See `docs/NATIVE.md`.
+- Drawing via `MinecraftUIRenderContext`: the flush slot is a ShadowHook
+  *replacement* (`shadowhook_hook_sym_addr`), never a read-only interceptor, and
+  the context is the live `this` of each flush, not the first one seen.
+  `ui_gate_evaluate` and `ui_gate_resolve` both read `-1` as "use the map".
+- No liblog import: `-llog` is gone and `log_android.cpp` defines a hidden
+  `__android_log_print` so ShadowHook's `SH_LOG_*` calls bind locally.
+- CI `native` job builds `mod/` per ABI and asserts the readelf conditions;
+  `release` needs it. See `docs/NATIVE.md` and 2026-12-31.md.
 
 ## BedrockCaramelUI: offsets verified against real APKs (2026-12-31)
 
