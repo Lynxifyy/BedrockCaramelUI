@@ -9,7 +9,8 @@
     "check": "node tools/build.js --check",
     "test": "node --test tests/*.test.js",
     "preview": "node tools/preview.js && node tools/preview.js --route in_game --out docs/preview-badge.png",
-    "verify": "node tools/build.js --check && node --check dist/caramelui.js && node --test tests/*.test.js"
+    "verify": "node tools/build.js --check && node --check dist/caramelui.js && node --test tests/*.test.js && python3 -m py_compile tools/verify_offsets.py tools/make_profile.py",
+    "profile": "python3 tools/make_profile.py"
   },
   "engines": {
     "node": ">=20"

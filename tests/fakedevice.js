@@ -11,6 +11,82 @@ const GL_HEAP_BASE = 0x10000000;
 const GAME_BASE = 0x20000000;
 const EXPORT_BASE = 0x30000000;
 
+const PAGE = 4096;
+const SPARSE_THRESHOLD = 64 * 1024 * 1024;
+
+/**
+ * A byte region that allocates only the pages written to.
+ *
+ * A real libminecraftpe is ~340 MB while the tests touch a few hundred bytes of
+ * it, and the payload only reads the module's `size` from it. The proxy gives
+ * the index access the rest of this file uses; everything else is the slice/set
+ * pair `Device` relies on.
+ */
+class PagedBytes {
+  constructor(size) {
+    this.length = size;
+    this.pages = new Map();
+    return new Proxy(this, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) {
+          return target.readByte(Number(key));
+        }
+        return Reflect.get(target, key, receiver);
+      },
+      set(target, key, value, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) {
+          target.writeByte(Number(key), value);
+          return true;
+        }
+        return Reflect.set(target, key, value, receiver);
+      },
+    });
+  }
+
+  pageOf(address, create) {
+    const index = Math.floor(address / PAGE);
+    let page = this.pages.get(index);
+    if (page === undefined && create) {
+      page = new Uint8Array(PAGE);
+      this.pages.set(index, page);
+    }
+    return page;
+  }
+
+  readByte(address) {
+    if (address < 0 || address >= this.length) {
+      return undefined;
+    }
+    const page = this.pageOf(address, false);
+    return page === undefined ? 0 : page[address % PAGE];
+  }
+
+  writeByte(address, value) {
+    if (address < 0 || address >= this.length) {
+      throw new RangeError('write at 0x' + address.toString(16) + ' is past the region end');
+    }
+    this.pageOf(address, true)[address % PAGE] = value & 0xff;
+  }
+
+  slice(start, end) {
+    const from = Math.max(0, start);
+    const to = Math.min(end === undefined ? this.length : end, this.length);
+    const out = new Uint8Array(Math.max(0, to - from));
+    for (let index = from; index < to; index += 1) {
+      out[index - from] = this.readByte(index);
+    }
+    return out;
+  }
+
+  set(bytes, offset) {
+    const base = offset || 0;
+    for (let index = 0; index < bytes.length; index += 1) {
+      this.writeByte(base + index, bytes[index]);
+    }
+    return this;
+  }
+}
+
 class Pointer {
   constructor(device, address) {
     this.device = device;
@@ -99,7 +175,8 @@ class Device {
     this.impls = new Map();
     this.exportNext = 0;
 
-    this.gameBytes = new Uint8Array(settings.gameSize || 0x14000000);
+    const gameSize = settings.gameSize || 0x14000000;
+    this.gameBytes = gameSize > SPARSE_THRESHOLD ? new PagedBytes(gameSize) : new Uint8Array(gameSize);
     this.gameBase = GAME_BASE;
     this.regions.push({ base: this.gameBase, data: this.gameBytes });
 

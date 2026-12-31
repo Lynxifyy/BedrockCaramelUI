@@ -1,8 +1,9 @@
 # CaramelUI
 
-An RGB skin for the Minecraft Bedrock main menu, built from the 26.60 offsets in
+An RGB skin for the Minecraft Bedrock main menu, built from the UI offsets in
 [Lynxifyy/Bedrock-Offsets](https://github.com/Lynxifyy/Bedrock-Offsets) and drawn
-into the game's own GL context with Frida.
+into the game's own GL context with Frida. Two builds are supported —
+**1.26.60.04** (`26.60.4`) and **1.26.33.1** (`26.33`) — from one bundle.
 
 The target is the title screen: the logo band and the four vanilla buttons
 (**Play / Settings / Realms / Marketplace**). CaramelUI paints a rainbow banner
@@ -17,8 +18,8 @@ GL — no device needed. `docs/preview-badge.png` is the corner badge.*
 
 | | |
 | --- | --- |
-| Offsets | verified against the real `libminecraftpe.so` (390/394 slot signatures match, 4 slots have none) |
-| Payload | 70 automated tests, including the whole bundle running against a simulated Frida runtime and a GL recorder |
+| Offsets | two profiles, each verified against its own `libminecraftpe.so` (26.60.4: 390/394 slot signatures, 26.33: 366/368) |
+| Payload | 90 automated tests; the whole bundle runs against a simulated Frida runtime and a GL recorder once per profile |
 | Builds | `build.yml` compiles `libcaramelui.so` (NDK) and packages the Frida gadget into one zip per ABI |
 | On device | **not yet run on hardware** — everything above is off-device evidence; see [Known limits](#known-limits) |
 
@@ -30,9 +31,11 @@ GL — no device needed. `docs/preview-badge.png` is the corner badge.*
   never consumes input, so a tap on the CaramelUI "Play" panel is a tap on the
   real Play button underneath.
 * Nothing in `libminecraftpe.so` is patched. Three functions are hooked, and each
-  one is checked against the byte signature recorded in the offset pack before the
-  hook is attached. A different Minecraft build is refused with a log line
-  instead of being hooked and crashing.
+  one is checked against the byte signature recorded in the offset profile for the
+  build that is running before the hook is attached. A different Minecraft build
+  is refused with a log line instead of being hooked and crashing.
+* The profile is chosen from the loaded library's exact size, so one bundle works
+  on every supported build; a library of an unknown size is named and refused.
 
 What it does **not** do (yet): invent new widgets, replace OreUI routes, or change
 how the menus work. That is [the roadmap](docs/ROADMAP.md).
@@ -57,11 +60,14 @@ libminecraftpe  DefaultUIRendererCompositorStage::render ──> "the UI drew th
 * **`eglSwapBuffers`** is the safest place to draw: the calling thread owns the
   game's EGL context and it runs once per presented frame, so no knowledge of the
   game's renderer is needed.
-* **`DefaultUIRendererCompositorStage::render`** (slot 6, `0xac18738`) tells the
-  detector that the interface was rendered this frame.
-* **`OreUI::View::OnReadyForBindings`** (slot 26, `0x9f3d224`) — the view object is
-  scanned for readable ASCII strings; one containing `play`, `main_menu`, `menu`,
-  `title` or `start` marks the main menu and is shown in the badge.
+* **`RenderStage::render`** (slot 6; `0xac18738` on 26.60.4, `0xb1e55a8` on 26.33)
+  tells the detector that the interface was rendered this frame.
+* **`OreUI::View::OnReadyForBindings`** (slot 26 on 26.60.4 at `0x9f3d224`, slot
+  **25** on 26.33 at `0xa2a8198`) — the view object is scanned for readable ASCII
+  strings; one containing `play`, `main_menu`, `menu`, `title` or `start` marks the
+  main menu and is shown in the badge. Both roles are read from the demangled
+  vtable name of the build's own library, never guessed from an index: the index
+  moved between these two builds and the profile followed it.
 
 ## Install
 
@@ -145,31 +151,40 @@ capture of 26.60:
 
 ## Offsets
 
-`offsets/mcpe-26.60.4.json` holds the RTTI-verified entries the payload uses, cut
-from the 2,005-class UI pack: vtables, `type_info`, bases and every virtual slot
-with its address, ABI shape and byte signature.
+One profile per supported build, each holding the RTTI-verified entries the
+payload uses, cut from that build's UI pack: vtables, `type_info`, bases and every
+virtual slot with its address, ABI shape and byte signature.
 
-Verify them against your own copy of the library — this is the same check the
-payload runs at hook time:
+| profile | build | library | classes | slots |
+| --- | --- | --- | ---: | ---: |
+| `offsets/mcpe-26.60.4.json` | 1.26.60.04 | 342,231,392 B, `86311ef1…` | 10 | 394 |
+| `offsets/mcpe-26.33.json` | 1.26.33.1 | 349,243,744 B, `d659c56e…` | 9 | 368 |
+
+Verify a profile against your own copy of the library — the script picks the
+profile by the library's size, exactly like the payload does, and runs the same
+signature check the payload runs at hook time:
 
 ```sh
 python3 tools/verify_offsets.py --library lib/arm64-v8a/libminecraftpe.so
+# pack    : …/offsets/mcpe-26.60.4.json (com.mojang.minecraftpe 1.26.60.04)
 # sha256  : 86311ef1…  (matches the pack)
 # slots   : 394 checked, 390 signatures matched
 # result  : pack verified against this library
 ```
 
-Provenance, the RTTI/RELA method and how to re-derive everything for a new version:
-[docs/OFFSETS.md](docs/OFFSETS.md).
+Provenance, the RTTI/RELA method, the 26.33 numbers and how to re-derive
+everything for a new version: [docs/OFFSETS.md](docs/OFFSETS.md).
 
 ## Development
 
 ```sh
-node tools/build.js            # bundle src/ -> dist/caramelui.js
+node tools/build.js            # bundle src/ + every profile -> dist/caramelui.js
 node tools/build.js --check    # fail when dist/ is stale (CI gate)
-npm test                       # 70 tests, no dependencies
+npm test                       # 90 tests, no dependencies
 node tools/preview.js          # render docs/preview-1280x720.png without a device
 python3 tools/verify_offsets.py --library libminecraftpe.so
+python3 tools/make_profile.py --pack caramel/offsets_26.33-ui.json --library libminecraftpe.so \
+    --version-name 1.26.33.1 --version-label 26.33 --source '…' --out offsets/mcpe-26.33.json
 ```
 
 | path | what |
@@ -180,10 +195,11 @@ python3 tools/verify_offsets.py --library libminecraftpe.so
 | `src/rgb.js` | hue wheel, gradients, panel sheen |
 | `src/font.js` | embedded 8x8 bitmap font (public domain) and its atlas |
 | `src/detect.js` | "is the menu on screen" state machine |
+| `src/profiles.js` | which offset profile describes the loaded library |
 | `src/sig.js` | byte-signature parsing and matching |
 | `tests/` | unit tests plus `fakedevice.js`, a Frida runtime simulation that runs the real bundle |
 | `native/` | `libcaramelui.so`: a two-function gadget loader, its NDK build script and a host test |
-| `tools/` | bundler, CPU preview renderer, offset verifier, gadget packager |
+| `tools/` | bundler, CPU preview renderer, offset verifier, profile generator, gadget packager |
 | `.github/workflows/` | `ci.yml` (tests), `build.yml` (the `.so` build and release) |
 
 ## Console
@@ -211,8 +227,9 @@ The script exposes `rpc.exports`, which `frida`'s REPL wraps as `caramel`:
 * **GL state.** The overlay sets viewport/blend/attrib state and restores program,
   texture and blend afterwards; bgfx rebinds its own state per draw call, but a
   driver that caches state aggressively could show artefacts.
-* **One build.** `1.26.60.04` (arm64-v8a) only. Another version needs a new pack;
-  the payload refuses to hook rather than guess.
+* **Two builds.** `1.26.60.04` and `1.26.33.1`, arm64-v8a only. Another version
+  needs a new profile from that build's library; the payload refuses to hook
+  rather than guess.
 * **Use it on your own copy of the game.** Nothing here ships Mojang code.
 
 ## Licence

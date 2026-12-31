@@ -10,6 +10,7 @@
     "librarySize": 342231392
   },
   "source": "Lynxifyy/Bedrock-Offsets caramel/offsets_26.60.4-ui.json (RTTI + RELA ground truth)",
+  "note": "every documented class resolves in this build.",
   "classes": {
     "MinecraftUIRenderContext": {
       "vtable": "0x13a52f38",
@@ -1725,9 +1726,9 @@
           "slot": 2,
           "offset": "0x10",
           "address": "0x0",
-          "args": null,
+          "args": "",
           "role": null,
-          "signature": null
+          "signature": ""
         },
         {
           "slot": 3,
@@ -1821,9 +1822,9 @@
           "slot": 14,
           "offset": "0x70",
           "address": "0x0",
-          "args": null,
+          "args": "",
           "role": null,
-          "signature": null
+          "signature": ""
         },
         {
           "slot": 15,
@@ -2918,17 +2919,17 @@
           "slot": 73,
           "offset": "0x248",
           "address": "0x0",
-          "args": null,
+          "args": "",
           "role": null,
-          "signature": null
+          "signature": ""
         },
         {
           "slot": 74,
           "offset": "0x250",
           "address": "0x0",
-          "args": null,
+          "args": "",
           "role": null,
-          "signature": null
+          "signature": ""
         },
         {
           "slot": 75,

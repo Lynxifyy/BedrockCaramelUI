@@ -14,7 +14,8 @@ widget is the one you want.
 
 ```js
 // frida -U -f com.mojang.minecraftpe -l probe.js
-const offsets = <paste offsets/mcpe-26.60.4.json here or require nothing and inline the array>;
+// any profile works; use the one whose game.versionLabel matches your build
+const offsets = <paste offsets/mcpe-26.60.4.json or offsets/mcpe-26.33.json here>;
 const base = Process.findModuleByName('libminecraftpe.so').base;
 const ctx = offsets.classes.MinecraftUIRenderContext;
 const counts = {};

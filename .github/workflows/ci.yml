@@ -19,5 +19,5 @@ jobs:
         run: node --check dist/caramelui.js
       - name: Tests
         run: node --test tests/*.test.js
-      - name: Verifier compiles
-        run: python3 -m py_compile tools/verify_offsets.py
+      - name: Offset tools compile
+        run: python3 -m py_compile tools/verify_offsets.py tools/make_profile.py

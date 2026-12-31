@@ -8,7 +8,7 @@
 // exactly over the vanilla main-menu widgets, and taps keep landing on the real
 // buttons underneath.
 //
-// The three hooks come from the 26.60.4 offset pack:
+// The three hooks come from the offset profile that matches the loaded library:
 //   DefaultUIRendererCompositorStage::render  -> "the interface is on screen"
 //   OreUI::View::OnReadyForBindings           -> which route is active
 //   eglSwapBuffers                            -> our drawing, with a live context
@@ -21,6 +21,7 @@ const sig = require('./sig');
 const layoutOf = require('./layout');
 const detectOf = require('./detect');
 const glModule = require('./gles');
+const profilesOf = require('./profiles');
 
 const TAG = '[caramel]';
 const EGL_WIDTH = 0x3057;
@@ -109,7 +110,7 @@ function readBytes(address, length) {
 }
 
 /** Checks a target against its recorded signature. */
-function verify(address, signature, label) {
+function verify(address, signature, label, versionLabel) {
   const pattern = sig.parseSignature(signature);
   if (pattern === null) {
     fail(label + ': no usable signature in the offset pack, refusing to hook');
@@ -122,7 +123,7 @@ function verify(address, signature, label) {
   }
   if (!sig.matchesSignature(bytes, pattern, config.minFixedBytes)) {
     fail(label + ': signature mismatch at ' + address + ' — this is not Minecraft ' +
-      offsets.game.versionLabel + ', refusing to hook');
+      versionLabel + ', refusing to hook');
     return false;
   }
   return true;
@@ -320,18 +321,24 @@ function main() {
   }
   log('game module', game.name, 'base', game.base, 'size', game.size);
 
-  const classes = offsets.classes;
-  const renderStage = classes.DefaultUIRendererCompositorStage;
-  const view = classes['OreUI::View'];
-  const renderSlot = renderStage.slots.filter((slot) => slot.role === 'render')[0];
-  const bindingsSlot = view.slots.filter((slot) => slot.role === 'OnReadyForBindings')[0];
-  if (!renderSlot || !bindingsSlot) {
-    fail('the offset pack does not hold the hooks this script needs');
+  const profile = profilesOf.pickBySize(offsets.profiles, game.size);
+  if (profile === null) {
+    fail('libminecraftpe.so is ' + game.size + ' bytes, which is not a supported build; this ' +
+      'script knows ' + profilesOf.describe(offsets.profiles));
     return;
   }
+  const targets = profilesOf.hooksOf(profile);
+  if (targets === null) {
+    fail('the ' + profile.game.versionLabel + ' offset profile does not hold the hooks this ' +
+      'script needs');
+    return;
+  }
+  const versionLabel = profile.game.versionLabel;
+  const renderSlot = targets.render.slot;
+  const bindingsSlot = targets.bindings.slot;
 
-  const renderAddress = game.base.add(parseInt(renderSlot.address, 16));
-  const bindingsAddress = game.base.add(parseInt(bindingsSlot.address, 16));
+  const renderAddress = game.base.add(targets.render.address);
+  const bindingsAddress = game.base.add(targets.bindings.address);
 
   const detector = detectOf.makeDetector(config);
   const hooks = [];
@@ -420,7 +427,8 @@ function main() {
     return listener;
   }
 
-  if (verify(renderAddress, renderSlot.signature, 'DefaultUIRendererCompositorStage::render')) {
+  if (verify(renderAddress, renderSlot.signature, 'DefaultUIRendererCompositorStage::render',
+    versionLabel)) {
     attach(renderAddress, {
       onEnter() {
         detector.noteUiFrame();
@@ -429,7 +437,8 @@ function main() {
     log('hooked the UI compositor stage at', renderAddress);
   }
 
-  if (verify(bindingsAddress, bindingsSlot.signature, 'OreUI::View::OnReadyForBindings')) {
+  if (verify(bindingsAddress, bindingsSlot.signature, 'OreUI::View::OnReadyForBindings',
+    versionLabel)) {
     attach(bindingsAddress, {
       onEnter(args) {
         const strings = stringsOn(args[0], 48, 96);
@@ -499,7 +508,8 @@ function main() {
   rpc.exports = {
     state() {
       return {
-        game: offsets.game.versionLabel,
+        game: versionLabel,
+        librarySize: profile.game.librarySize,
         gl: glLibrary,
         overlay: overlay !== null && overlay.ready,
         broken,
@@ -532,7 +542,7 @@ function main() {
     },
   };
 
-  log('ready for Minecraft', offsets.game.versionName, '(' + offsets.game.versionLabel + ')');
+  log('ready for Minecraft', profile.game.versionName, '(' + versionLabel + ')');
 }
 
 main();

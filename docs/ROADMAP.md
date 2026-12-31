@@ -54,7 +54,8 @@ widgets.
 
 ## How to contribute a step
 
-1. extend `offsets/mcpe-<version>.json` (and `tools/verify_offsets.py` checks),
+1. add `offsets/mcpe-<version>.json` with `tools/make_profile.py` (the bundle picks
+   it up by library size; `tools/verify_offsets.py` then checks it),
 2. implement it behind a config flag in `payload/config.json`,
 3. add tests, including a signature test for every new hook,
 4. `npm test && node tools/build.js --check`,

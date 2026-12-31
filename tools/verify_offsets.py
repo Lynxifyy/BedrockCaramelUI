@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check the offset pack in this repository against a real libminecraftpe.so.
+"""Check the offset profiles in this repository against a real libminecraftpe.so.
 
-Every entry in offsets/mcpe-26.60.4.json is checked twice:
+Every entry of the profile that matches the library is checked twice:
 
   * the vtable address must land in a readable, non-executable segment (the
     vtables live in .data.rel.ro), and
@@ -11,8 +11,13 @@ Every entry in offsets/mcpe-26.60.4.json is checked twice:
 That second check is what the payload relies on at run time: if it fails, the
 library is a different build and hooking it would crash the game.
 
+Without `--pack` every `offsets/mcpe-*.json` is considered and the one whose
+`librarySize` equals the library's is verified, which is exactly how the payload
+picks a profile at run time.
+
     python3 tools/verify_offsets.py --library libminecraftpe.so
     python3 tools/verify_offsets.py --library lib/arm64-v8a/libminecraftpe.so --quiet
+    python3 tools/verify_offsets.py --library libminecraftpe.so --pack offsets/mcpe-26.33.json
 """
 
 import argparse
@@ -27,6 +32,7 @@ PF_X = 1
 PF_W = 2
 PF_R = 4
 ELF_MAGIC = b"\x7fELF"
+PROFILE_DIR = pathlib.Path(__file__).resolve().parent.parent / "offsets"
 
 
 class Elf:
@@ -89,10 +95,26 @@ def check_signature(data, offset, pattern):
     return True
 
 
+def load_profile(library_path, data, explicit):
+    """The profile to verify: the named one, or the one this library's size picks."""
+    if explicit:
+        return pathlib.Path(explicit)
+    candidates = sorted(PROFILE_DIR.glob("mcpe-*.json"))
+    if not candidates:
+        raise SystemExit("no offsets/mcpe-*.json profiles in %s" % PROFILE_DIR)
+    for path in candidates:
+        profile = json.loads(path.read_text())
+        if profile["game"].get("librarySize") == len(data):
+            return path
+    listing = ", ".join("%s (%d bytes)" % (path.name, json.loads(path.read_text())["game"].get("librarySize", 0))
+                        for path in candidates)
+    raise SystemExit("no profile matches a %d-byte library; have: %s" % (len(data), listing))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--library", required=True, help="path to libminecraftpe.so")
-    parser.add_argument("--pack", default=str(pathlib.Path(__file__).resolve().parent.parent / "offsets" / "mcpe-26.60.4.json"))
+    parser.add_argument("--pack", help="profile to check (default: the one whose librarySize matches)")
     parser.add_argument("--expect-sha256", help="fail unless the library hashes to this value")
     parser.add_argument("--quiet", action="store_true")
     arguments = parser.parse_args()
@@ -100,7 +122,8 @@ def main():
     library_path = pathlib.Path(arguments.library)
     data = library_path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    pack = json.loads(pathlib.Path(arguments.pack).read_text())
+    pack_path = load_profile(library_path, data, arguments.pack)
+    pack = json.loads(pack_path.read_text())
 
     failures = 0
 
@@ -114,7 +137,7 @@ def main():
     print("library : %s" % library_path)
     print("size    : %d bytes" % len(data))
     print("sha256  : %s" % digest)
-    print("pack    : %s (%s %s)" % (arguments.pack, pack["game"]["package"], pack["game"]["versionName"]))
+    print("pack    : %s (%s %s)" % (pack_path, pack["game"]["package"], pack["game"]["versionName"]))
 
     expected = arguments.expect_sha256 or pack["game"].get("librarySha256")
     if expected:

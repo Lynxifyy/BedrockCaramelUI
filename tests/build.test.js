@@ -19,7 +19,7 @@ test('the committed bundle matches the sources', () => {
 
 test('the bundle is a single self-contained script', () => {
   const source = fs.readFileSync(DIST, 'utf8');
-  assert.match(source, /^\/\/ CaramelUI 26\.60\.4/);
+  assert.match(source, /^\/\/ CaramelUI 26\.33, 26\.60\.4/);
   assert.ok(source.includes("raw.indexOf('./') === 0"), 'the require shim resolves relative ids');
   const sources = fs.readdirSync(path.join(ROOT, 'src'))
     .filter((name) => name.endsWith('.js'))
