@@ -74,7 +74,7 @@ That is the list of offsets that touch Minecraft's interface — see
 
 The skin is currently drawn as a GL overlay on top of the vanilla menu. Minecraft
 itself draws with `MinecraftUIRenderContext` (the class the offsets file calls
-`MinecraftUIRenderContext`, 41 slots), and that is the API that would let the mod
+`MinecraftUIRenderContext`, 42 slots in 26.60.04, 41 in 26.33), and that is the API that would let the mod
 *paint* the real menu: recolour the buttons it already draws, or add widgets that
 the game lays out and hits.
 
