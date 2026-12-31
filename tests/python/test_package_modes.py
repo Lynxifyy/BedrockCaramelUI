@@ -16,7 +16,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from package_mods import check_modes, entry_mode, write_zip  # noqa: E402
+from package_mods import check_modes, entry_mode, sha256_file, write_sidecar, write_zip  # noqa: E402
 
 
 class EntryMode(unittest.TestCase):
@@ -55,3 +55,21 @@ class WrittenArchives(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Sidecars(unittest.TestCase):
+    """Every archive ships a checksum a user can verify with `sha256sum -c`."""
+
+    def test_sidecar_names_and_hashes_the_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "CaramelUI-native-2.0.1-arm64-v8a.levipack")
+            with open(path, "wb") as handle:
+                handle.write(b"PK\x03\x04 not really a zip")
+            sidecar = write_sidecar(path)
+            self.assertEqual(sidecar, path + ".sha256")
+            with open(sidecar, encoding="utf-8") as handle:
+                line = handle.read()
+            digest, name = line.split("  ")
+            self.assertEqual(digest, sha256_file(path))
+            self.assertEqual(name, os.path.basename(path) + "\n")
+            self.assertEqual(len(digest), 64)

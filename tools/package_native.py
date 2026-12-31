@@ -30,6 +30,7 @@ from package_mods import (  # noqa: E402
     check_modes,
     entry_mode,
     validate_preload_native,
+    write_sidecar,
 )
 
 # Deterministic, and the same timestamp the other packagers use.
@@ -69,8 +70,9 @@ def build(abi: str, manifest: dict) -> list[str]:
     if problems:
         raise PackageError("; ".join(problems))
     # LeviLauncher accepts `.levipack` as the same zip with another name.
-    os.replace(archive, os.path.join(OUT, f"{name}.levipack"))
-    return [os.path.join(OUT, f"{name}.levipack")]
+    package = os.path.join(OUT, f"{name}.levipack")
+    os.replace(archive, package)
+    return [package, write_sidecar(package)]
 
 
 def main() -> int:

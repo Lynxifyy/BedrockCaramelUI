@@ -110,6 +110,19 @@ def sha256_file(path: str) -> str:
     return digest.hexdigest()
 
 
+def write_sidecar(path: str) -> str:
+    """Writes `<path>.sha256` in the format `sha256sum -c` reads, and returns it.
+
+    One sidecar per archive rather than a SHA256SUMS per directory: the release job
+    merges every ABI's artifacts into one folder, and the ABIs would overwrite each
+    other's file.
+    """
+    sidecar = path + ".sha256"
+    with open(sidecar, "w", encoding="utf-8") as handle:
+        handle.write(f"{sha256_file(path)}  {os.path.basename(path)}\n")
+    return sidecar
+
+
 def validate_preload_native(manifest: dict) -> None:
     """The `preload-native` rules, from LeviLauncher's ModManifest + FileHandler.
 
@@ -442,14 +455,8 @@ def main() -> int:
         return 1
 
     if not args.check:
-        # One sidecar per archive, named after it: the release job merges every ABI's
-        # artifacts into one directory, and a single SHA256SUMS per directory would
-        # have each ABI overwrite the last.
         for path in list(written):
-            sidecar = path + ".sha256"
-            with open(sidecar, "w", encoding="utf-8") as handle:
-                handle.write(f"{sha256_file(path)}  {os.path.basename(path)}\n")
-            written.append(sidecar)
+            written.append(write_sidecar(path))
 
     for path in written:
         size = os.path.getsize(path)
