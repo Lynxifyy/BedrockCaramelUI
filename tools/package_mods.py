@@ -15,8 +15,10 @@ archives:
         and `.zip` (FileHandler.isZipModPackageFile).
 
   dist/packaged/<abi>/CaramelUI-<version>-LeviLauncher-<abi>.zip
-        The .levipack plus the loose files, so one download serves both the import
-        route and a manual copy into a mod folder.
+        The `.levipack` beside the loose `libcaramelui.so` and `manifest.json`, for
+        someone who wants the single-file pack and the plain mod in one download.
+        Nothing else goes in: the archive is a carrier for the two routes, not a
+        third layout.
 
   dist/packaged/<abi>/CaramelUI-<version>-<abi>.universe
         The `.universe` package for CaramelClient's engine mods — the format
@@ -278,7 +280,7 @@ def build(abi: str, check_only: bool) -> list[str]:
         if engines:
             expected += [
                 (levipack, payload),
-                (launcher_zip, [*payload, "CaramelUI.levipack"]),
+                (launcher_zip, [LOADER, "manifest.json", "CaramelUI.levipack"]),
                 (universe, universe_manifest["native_libs"]),
             ]
         for path, names in expected:
@@ -306,14 +308,17 @@ def build(abi: str, check_only: bool) -> list[str]:
     )
     check_archive(levipack, [preload["entry"], GADGET, SCRIPT])
 
-    # 3. One download with both routes in it: the pack to import, and the loose
-    #    files to copy by hand.
+    # 3. One download with both routes in it: the pack to import, and the entry with
+    #    its manifest to copy into a mod folder by hand. The gadget and the script
+    #    stay inside the .levipack — unpacked beside a loader that never reads them
+    #    they would only be two files the user is told to look after.
     write_zip(
         launcher_zip,
-        [("manifest.json", os.path.join(ROOT, "manifest.json")), *common,
-         ("CaramelUI.levipack", levipack), ("INSTALL.txt", install)],
+        [("manifest.json", os.path.join(ROOT, "manifest.json")),
+         (LOADER, os.path.join(source, LOADER)),
+         ("CaramelUI.levipack", levipack)],
     )
-    check_archive(launcher_zip, [preload["entry"], GADGET, SCRIPT, "CaramelUI.levipack"])
+    check_archive(launcher_zip, [LOADER, "manifest.json", "CaramelUI.levipack"])
 
     # 4. The `.universe` package: manifest at the root, native libraries under lib/.
     #    The gadget is not in native_libs — the loader dlopens only what is listed,

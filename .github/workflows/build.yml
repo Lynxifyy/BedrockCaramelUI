@@ -235,8 +235,8 @@ jobs:
               `libcaramelui.so`, `gadget.bin`, `payload.js`, `icon.png`). Import it as
               a preload-native mod, or copy it into a mod folder by hand.
             * `CaramelUI.levipack` — the same folder in one file, for LeviLauncher.
-            * `CaramelUI-<version>-LeviLauncher-<abi>.zip` — the `.levipack` plus the
-              loose files, so one download covers both routes.
+            * `CaramelUI-<version>-LeviLauncher-<abi>.zip` — `CaramelUI.levipack` +
+              `libcaramelui.so` + `manifest.json`, so one download covers both routes.
             * `CaramelUI-<version>-<abi>.universe` — the engine-mod package for
               CaramelClient (SweetLoader / RustyLoader).
             * `CaramelUI-<abi>-apk-libs.zip` — `libcaramelui.so`, `libgadget.so` and

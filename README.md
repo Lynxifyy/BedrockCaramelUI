@@ -94,7 +94,7 @@ CI builds the release packages from `build.yml` → Artifacts, or attaches them 
 | --- | --- |
 | `CaramelUI-<version>-<abi>.zip` | the mod folder: `manifest.json`, `libcaramelui.so`, `gadget.bin`, `payload.js`, `icon.png` |
 | `CaramelUI.levipack` | the same folder in one file, for LeviLauncher's import button |
-| `CaramelUI-<version>-LeviLauncher-<abi>.zip` | the `.levipack` plus the loose files, so one download covers both routes |
+| `CaramelUI-<version>-LeviLauncher-<abi>.zip` | `CaramelUI.levipack` + `libcaramelui.so` + `manifest.json`, both routes in one download |
 | `CaramelUI-<version>-<abi>.universe` | the engine-mod package for CaramelClient (SweetLoader / RustyLoader) |
 
 The mod folder holds exactly one `.so` — the loader. The gadget and the payload travel
