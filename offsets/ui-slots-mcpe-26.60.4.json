@@ -1,0 +1,4147 @@
+{
+ "profile": "mcpe-26.60.4.json",
+ "game": {
+  "package": "com.mojang.minecraftpe",
+  "versionName": "1.26.60.04",
+  "versionLabel": "26.60.4",
+  "abi": "arm64-v8a",
+  "library": "lib/arm64-v8a/libminecraftpe.so",
+  "librarySha256": "86311ef13fac65cfaa71d04d9d0cccaf45ac9a838879d3e5c362515727666d6e",
+  "librarySize": 342231392
+ },
+ "library": {
+  "size": 342231392,
+  "materials": [
+   "ui_async_loading_and_screen_animations",
+   "ui_banner",
+   "ui_conduit",
+   "ui_crosshair",
+   "ui_cubemap",
+   "ui_debug",
+   "ui_defs",
+   "ui_dragon_head",
+   "ui_fill_color",
+   "ui_fill_gradient",
+   "ui_fill_stencil",
+   "ui_grayscale",
+   "ui_grayscale_bilinear",
+   "ui_inventory_item_glint",
+   "ui_invert_overlay",
+   "ui_item",
+   "ui_item_glint",
+   "ui_item_glint_stencil",
+   "ui_item_multicolor_tint",
+   "ui_item_unglint_stencil",
+   "ui_mob_head",
+   "ui_profile_dropdown",
+   "ui_shield",
+   "ui_text",
+   "ui_text_msdf",
+   "ui_text_smooth",
+   "ui_text_to_speech",
+   "ui_texture_and_color",
+   "ui_texture_and_color_blur",
+   "ui_texture_and_color_blur_additive",
+   "ui_texture_and_color_tint",
+   "ui_textured",
+   "ui_textured_and_glcolor",
+   "ui_textured_and_glcolor_bilinear_sprite",
+   "ui_textured_and_glcolor_sprite",
+   "ui_textured_premultiplied_alpha"
+  ]
+ },
+ "classes": {
+  "MinecraftUIRenderContext": {
+   "vtable": "0x13a52f38",
+   "slotCount": 42,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0xb723ac0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 00 AA 00 ?? ?? 91 A8 ?? ?? F9 E8 ?? ?? F9 ?? ?? ?? ?? 76 ?? ?? F9"
+    },
+    {
+     "slot": 1,
+     "rva": "0xb723d9c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0xb723dc0",
+     "args": "this,pointer,pointer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "48 ?? ?? 39 4A ?? ?? A9 E0 03 01 AA 0B FD 41 D3"
+    },
+    {
+     "slot": 3,
+     "rva": "0xb723de8",
+     "args": "this+1i",
+     "role": "shape:getter@0x38",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? BD C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0xb723df0",
+     "args": "this+1i+1f",
+     "role": "shape:setter@0x38",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? BD C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0xb723df8",
+     "args": "this,integer,integer,integer,integer,integer,integer+7i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5A D0 3B D5 F3 03 00 AA 00 ?? ?? 91 48 ?? ?? F9 F6 03 06 AA"
+    },
+    {
+     "slot": 6,
+     "rva": "0xb723f44",
+     "args": "this,unknown,unknown,unknown,unknown,integer+6i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? A9 A0 ?? ?? BC"
+    },
+    {
+     "slot": 7,
+     "rva": "0xb724040",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 E9 03 00 AA"
+    },
+    {
+     "slot": 8,
+     "rva": "0xb72430c",
+     "args": "this,integer+2i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EF ?? ?? 6D ED ?? ?? 6D EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 08 40 20 1E"
+    },
+    {
+     "slot": 9,
+     "rva": "0xb72519c",
+     "args": "this,integer,integer,integer,integer,integer,integer+7i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 48 D0 3B D5 F9 03 06 2A"
+    },
+    {
+     "slot": 10,
+     "rva": "0xb725554",
+     "args": "this,integer,pointer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 40 ?? ?? 2D"
+    },
+    {
+     "slot": 11,
+     "rva": "0xb725b10",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FC ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 08 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? A9"
+    },
+    {
+     "slot": 12,
+     "rva": "0xb726cdc",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F4 03 01 AA F3 03 00 AA 28 ?? ?? F9 ?? ?? ?? 12"
+    },
+    {
+     "slot": 13,
+     "rva": "0xb726f74",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? B9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 14,
+     "rva": "0xb727790",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 15,
+     "rva": "0xb72779c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 00 ?? ?? F9"
+    },
+    {
+     "slot": 16,
+     "rva": "0xb7277f0",
+     "args": "this,integer,integer,integer+4i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F3 03 03 2A"
+    },
+    {
+     "slot": 17,
+     "rva": "0xb72789c",
+     "args": "this,integer,integer+3i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 08 40 20 1E F3 03 02 AA C8 ?? ?? F9 F4 03 01 AA"
+    },
+    {
+     "slot": 18,
+     "rva": "0xb727924",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? F9 29 ?? ?? 11"
+    },
+    {
+     "slot": 19,
+     "rva": "0xb727958",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? F9 29 ?? ?? 51"
+    },
+    {
+     "slot": 20,
+     "rva": "0xb72798c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 1F ?? ?? 39 08 ?? ?? F9 09 ?? ?? F9 2A ?? ?? 39"
+    },
+    {
+     "slot": 21,
+     "rva": "0xb7279b4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 01 AA F4 03 00 AA ?? ?? ?? ?? 60 ?? ?? 2D"
+    },
+    {
+     "slot": 22,
+     "rva": "0xb7279e4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F5 03 01 AA"
+    },
+    {
+     "slot": 23,
+     "rva": "0xb727b84",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? F9 00 ?? ?? F9 20 ?? ?? 2D"
+    },
+    {
+     "slot": 24,
+     "rva": "0xb728164",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EC ?? ?? FC EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9"
+    },
+    {
+     "slot": 25,
+     "rva": "0xb7282cc",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 ?? ?? ?? 34 1F ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 26,
+     "rva": "0xb7282e0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 0A ?? ?? 39 3F 01 0A 6B"
+    },
+    {
+     "slot": 27,
+     "rva": "0xb728354",
+     "args": "this+1i",
+     "role": "shape:getter@0x134",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 0A ?? ?? 39 09 ?? ?? 39 3F 01 0A 6B"
+    },
+    {
+     "slot": 28,
+     "rva": "0xb7283c8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4"
+    },
+    {
+     "slot": 29,
+     "rva": "0xb728134",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 02 ?? ?? F9 E0 03 01 AA E1 03 08 AA"
+    },
+    {
+     "slot": 30,
+     "rva": "0xb728148",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "09 ?? ?? F9 E8 03 00 AA E3 03 02 2A E0 03 01 AA"
+    },
+    {
+     "slot": 31,
+     "rva": "0xb727bac",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 00 10 2E 1E"
+    },
+    {
+     "slot": 32,
+     "rva": "0xb727dd8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 16 ?? ?? A9 DF 02 17 EB ?? ?? ?? 54 F3 03 00 AA"
+    },
+    {
+     "slot": 33,
+     "rva": "0xb725f60",
+     "args": "this,integer,integer+3i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 08 AA F6 03 00 AA 08 ?? ?? F9 E0 03 01 AA"
+    },
+    {
+     "slot": 34,
+     "rva": "0xb726180",
+     "args": "this,pointer+2i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 5A D0 3B D5 F3 03 08 AA 49 ?? ?? F9 A9 ?? ?? F8 29 ?? ?? 39 2A ?? ?? F9 2B FD 41 D3 3F 01 00 72 69 01 8A 9A ?? ?? ?? B4 F6 03 00 AA E0 03 02 AA"
+    },
+    {
+     "slot": 35,
+     "rva": "0xb7267d4",
+     "args": "this,integer+2i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor_sprite",
+      "ui_textured_and_glcolor_bilinear_sprite",
+      "ui_grayscale",
+      "ui_grayscale_bilinear",
+      "ui_inventory_item_glint",
+      "ui_item_glint_stencil",
+      "ui_item_unglint_stencil",
+      "ui_banner",
+      "ui_shield",
+      "ui_dragon_head",
+      "ui_mob_head",
+      "ui_conduit",
+      "ui_item",
+      "ui_item_multicolor_tint"
+     ],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F5 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 16 ?? ?? A9"
+    },
+    {
+     "slot": 36,
+     "rva": "0xb726910",
+     "args": "this,integer,integer+3i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor_sprite",
+      "ui_textured_and_glcolor_bilinear_sprite",
+      "ui_grayscale",
+      "ui_grayscale_bilinear",
+      "ui_inventory_item_glint",
+      "ui_item_glint_stencil",
+      "ui_item_unglint_stencil",
+      "ui_banner",
+      "ui_shield",
+      "ui_dragon_head",
+      "ui_mob_head",
+      "ui_conduit",
+      "ui_item",
+      "ui_item_multicolor_tint"
+     ],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F6 03 00 AA E0 03 01 AA F5 03 02 2A"
+    },
+    {
+     "slot": 37,
+     "rva": "0xb726a04",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor_sprite",
+      "ui_textured_and_glcolor_bilinear_sprite",
+      "ui_grayscale",
+      "ui_grayscale_bilinear",
+      "ui_inventory_item_glint",
+      "ui_item_glint_stencil",
+      "ui_item_unglint_stencil",
+      "ui_banner",
+      "ui_shield",
+      "ui_dragon_head",
+      "ui_mob_head",
+      "ui_conduit",
+      "ui_item",
+      "ui_item_multicolor_tint"
+     ],
+     "signature": "28 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? B4"
+    },
+    {
+     "slot": 38,
+     "rva": "0xb727fcc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? 91 C0 03 5F D6"
+    },
+    {
+     "slot": 39,
+     "rva": "0xb727fd4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? 52 F3 03 01 AA F4 03 00 AA ?? ?? ?? 72 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD 88 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ?? EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 40,
+     "rva": "0xb728084",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? 52 F3 03 01 AA F4 03 00 AA ?? ?? ?? 72 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD 88 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 29 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 60 ?? ?? BD ?? ?? ?? ?? 60 ?? ?? BD F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ?? EA 03 1F AA 55 ?? ?? B9 29 ?? ?? 39 ?? ?? ?? ?? E9 03 1F AA 35 ?? ?? B9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 41,
+     "rva": "0xb728470",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? A9 E8 F3 01 B2"
+    }
+   ]
+  },
+  "DefaultUIRendererCompositorStage": {
+   "vtable": "0x13a58df0",
+   "slotCount": 10,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0xb7fdc18",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 08 ?? ?? 91 F3 03 00 AA 08 ?? ?? F9 00 ?? ?? 91 ?? ?? ?? ?? 74 ?? ?? F9 ?? ?? ?? B4 81 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 88 ?? ?? F9 E0 03 14 AA 08 ?? ?? F9 00 01 3F D6 E0 03 14 AA ?? ?? ?? ?? 60 ?? ?? 91"
+    },
+    {
+     "slot": 1,
+     "rva": "0xb7fdcf0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0xb7fdd14",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 56 D0 3B D5"
+    },
+    {
+     "slot": 3,
+     "rva": "0xac18688",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 81 ?? ?? 39 E0 03 13 AA ?? ?? ?? ?? 80 ?? ?? F8 E1 03 13 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 9F 02 15 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0xb7fe1e4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0xac186e0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 81 ?? ?? 39 E0 03 13 AA ?? ?? ?? ?? 80 ?? ?? F8 E1 03 13 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 9F 02 15 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0xac18738",
+     "args": "this,integer,integer+3i",
+     "role": "render",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 02 AA F4 03 01 AA 28 ?? ?? F9 F5 03 00 AA A8 ?? ?? F8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 7,
+     "rva": "0xb7fe1e8",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 48 D0 3B D5 ?? ?? ?? 52"
+    },
+    {
+     "slot": 8,
+     "rva": "0xac189f0",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0xac189f8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? F9 F3 03 00 AA 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 1F 2A F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 68 ?? ?? 39"
+    }
+   ]
+  },
+  "OreUI::View": {
+   "vtable": "0x138d4dc0",
+   "slotCount": 42,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9f3c188",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? B4 ?? ?? ?? ?? 68 ?? ?? F9 ?? ?? ?? B4"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9f3c3a8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9f3c3f4",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 19 ?? ?? A9 F3 03 02 2A"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9f3c504",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? A9 1F 01 09 EB E0 07 9F 1A C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9f3c514",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? A9 F3 03 00 AA 1F 01 09 EB ?? ?? ?? 54"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9f3c628",
+     "args": "this+1i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E9 ?? ?? 6D FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 40 60 1E"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9f3c7f8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EC ?? ?? FD EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 00 AA ?? ?? ?? 52"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9f3cc68",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 F4 03 01 AA E0 03 13 AA ?? ?? ?? ?? E0 03 13 AA"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9f3cc98",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? F9 F3 03 02 2A F5 03 01 2A 08 ?? ?? F9"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9f3cce0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 08 ?? ?? F9"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9f3c60c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? FD ?? ?? ?? 52"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9f3cd44",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? 39 F3 03 00 AA 1F ?? ?? 39"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9f3ceb0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 ?? ?? ?? 52"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9f3e784",
+     "args": "this,unknown,pointer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 48 ?? ?? 39"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9f48b80",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 0A ?? ?? A9 0C ?? ?? 91 0B FD 41 D3 1F 01 00 72 80 01 89 9A 61 01 8A 9A C0 03 5F D6"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9f48ba0",
+     "args": "this+1i",
+     "role": "shape:getter@0x234",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? B9 C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9f3c074",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 17,
+     "rva": "0x9f3c084",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9f48ba8",
+     "args": "this+1i",
+     "role": "shape:getter@0x230",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 19,
+     "rva": "0x9f3cfcc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8 F4 03 01 AA"
+    },
+    {
+     "slot": 20,
+     "rva": "0x9f3d020",
+     "args": "this+1i",
+     "role": "shape:getter@0x20",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8"
+    },
+    {
+     "slot": 21,
+     "rva": "0x9f3d0a0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 22,
+     "rva": "0x9f3d0a8",
+     "args": "this,pointer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 36 ?? ?? 39"
+    },
+    {
+     "slot": 23,
+     "rva": "0x9f3ec2c",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 08 AA 09 ?? ?? F9 A9 ?? ?? F8 0A ?? ?? A9"
+    },
+    {
+     "slot": 24,
+     "rva": "0x9f3eda8",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F AA C0 03 5F D6"
+    },
+    {
+     "slot": 25,
+     "rva": "0x9f3d144",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F5 03 00 AA 00 ?? ?? F9 F3 03 02 AA BF ?? ?? 39 F4 03 01 AA 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 A9 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 00 ?? ?? F8 E1 03 14 AA 08 ?? ?? F9 03 ?? ?? F9 E2 03 13 AA F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 60 00 1F D6 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 26,
+     "rva": "0x9f3d224",
+     "args": "this+1i",
+     "role": "OnReadyForBindings",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? 74 ?? ?? F9"
+    },
+    {
+     "slot": 27,
+     "rva": "0x9f3d3f4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 28,
+     "rva": "0x9f3d404",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 F4 03 08 AA 09 ?? ?? F9 29 ?? ?? F9 20 01 3F D6 68 ?? ?? F9 F3 03 00 2A 09 ?? ?? F9 E0 03 08 AA 29 ?? ?? F9 20 01 3F D6 00 07 00 0F 93 ?? ?? 29 93 ?? ?? 29 80 ?? ?? FD F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 29,
+     "rva": "0x9f3d4b4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 30,
+     "rva": "0x9f3d4c4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 31,
+     "rva": "0x9f3d4d4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? A9 3F 01 08 EB ?? ?? ?? 54 F3 03 00 AA 00 ?? ?? F8 F4 03 01 2A"
+    },
+    {
+     "slot": 32,
+     "rva": "0x9f3d5a0",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F AA C0 03 5F D6"
+    },
+    {
+     "slot": 33,
+     "rva": "0x9f3d5b0",
+     "args": "this,integer,integer,integer+4i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
+    },
+    {
+     "slot": 34,
+     "rva": "0x9f3d7d0",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA F4 03 01 2A"
+    },
+    {
+     "slot": 35,
+     "rva": "0x9f3db80",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
+    },
+    {
+     "slot": 36,
+     "rva": "0x9f3ddd4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
+    },
+    {
+     "slot": 37,
+     "rva": "0x9f3e028",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9"
+    },
+    {
+     "slot": 38,
+     "rva": "0x9f3e2b4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 08 ?? ?? F9 0A 01 09 EB ?? ?? ?? 54 4E FD 42 93 EB 03 08 AA EA 03 09 AA ?? ?? ?? ?? EC 03 2C AA AA ?? ?? 91 CC 01 0C 8B EE 03 0C AA ?? ?? ?? B4 CC FD 41 D3 4D 09 0C 8B AF ?? ?? B9 FF 01 01 6B ?? ?? ?? 54 ?? ?? ?? 54 EB 03 0D AA EE 03 0C AA ?? ?? ?? B5 EC 03 0A AA ?? ?? ?? ?? EA 03 08 AA EC 03 08 AA ?? ?? ?? ?? DF ?? ?? F1 ?? ?? ?? 54 8E FD 41 D3 4F 09 0E 8B F1 03 2E AA 8C 01 11 8B F0 ?? ?? B8 1F 02 01 6B 8C B1 8E 9A EA B1 8A 9A ?? ?? ?? B5 AC ?? ?? 91 6B 01 0C EB ?? ?? ?? 54 6B FD 42 93 6D FD 41 D3 8E 09 0D 8B F0 03 2D AA 6B 01 10 8B CF ?? ?? B8 FF 01 01 6B AB C1 8B 9A 8C C1 8E 9A ?? ?? ?? B5 0B ?? ?? F9 49 01 09 CB 5F 01 0C EB 0A 01 8A 9A 6B 05 09 8B 09 ?? ?? F9 33 01 8B 9A 1F 01 0A EB ?? ?? ?? 54 7F 02 09 EB ?? ?? ?? 54 08 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 72 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? 00 ?? ?? F9 08 ?? ?? F9 09 ?? ?? F9 E8 ?? ?? 91 20 01 3F D6 E8 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 61 ?? ?? F9 ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? A9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? F3 ?? ?? F9 FF ?? ?? F9 ?? ?? ?? B4 61 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B5 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F5 ?? ?? F9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E9 03 1F AA 35 ?? ?? B9 08 ?? ?? 39 ?? ?? ?? ?? E8 03 1F AA"
+    },
+    {
+     "slot": 39,
+     "rva": "0x9f3e508",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9"
+    },
+    {
+     "slot": 40,
+     "rva": "0x9f3e774",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 41,
+     "rva": "0x9f3e77c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    }
+   ]
+  },
+  "UIScene": {
+   "vtable": "0x138cb900",
+   "slotCount": 94,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9ebd4e0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 F3 03 00 AA ?? ?? ?? B4 81 ?? ?? 91 ?? ?? ?? 92 ?? ?? ?? ?? ?? ?? ?? B4 60 ?? ?? F9 69 ?? ?? 91 1F 00 09 EB ?? ?? ?? 54 ?? ?? ?? B4 ?? ?? ?? 52 ?? ?? ?? ?? 88 ?? ?? F9 E0 03 14 AA 08 ?? ?? F9 00 01 3F D6 E0 03 14 AA ?? ?? ?? ?? 60 ?? ?? F9 69 ?? ?? 91 1F 00 09 EB ?? ?? ?? 54 ?? ?? ?? 52 E0 03 09 AA 09 ?? ?? F9 28 69 68 F8 00 01 3F D6 74 ?? ?? F9 7F ?? ?? F9"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9ebd618",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9ebd70c",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 20 ?? ?? 2D"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9ebdc10",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 20 ?? ?? 2D 09 ?? ?? 39 00 ?? ?? 2D"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9ebdab4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9ebdbbc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 E1 03 1F 2A ?? ?? ?? ??"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9ec2918",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 08 AA 08 ?? ?? F9 7F ?? ?? A9 14 ?? ?? F9"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9ebdf20",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 ?? ?? ?? 52"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9ebdabc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9 A8 ?? ?? F8 14 ?? ?? F9 80 ?? ?? F9 9F ?? ?? 39"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9ebdf0c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9e6be0c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 13 ?? ?? F9 ?? ?? ?? ?? 68 ?? ?? 39 ?? ?? ?? ??"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9ec27b4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 ?? ?? ?? 52 E2 03 1F 2A"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9ebe3b4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F4 03 01 2A A8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9ebe9ac",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 ?? ?? ?? ?? 21 ?? ?? 91 88 ?? ?? F9 E2 03 1F AA A8 ?? ?? F8 08 ?? ?? F9"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9ebea58",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9f42fe0",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9ebecec",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 A8 ?? ?? F9"
+    },
+    {
+     "slot": 17,
+     "rva": "0x9ebea6c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 14 ?? ?? A9 9F 02 15 EB ?? ?? ?? 54 F3 03 01 AA 80 ?? ?? F8"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9f42fec",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 19,
+     "rva": "0x9f42ff0",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 20,
+     "rva": "0x9ebeab4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 01 AA F4 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 21,
+     "rva": "0x9f42ff4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 22,
+     "rva": "0x9ebefd8",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 00 E4 00 6F F4 03 01 2A"
+    },
+    {
+     "slot": 23,
+     "rva": "0x9ebdc50",
+     "args": "this,unknown,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 E3 03 02 2A ?? ?? ?? 52 ?? ?? ?? ??"
+    },
+    {
+     "slot": 24,
+     "rva": "0x9ebdc60",
+     "args": "this,unknown,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 E3 03 02 2A E2 03 1F 2A ?? ?? ?? ??"
+    },
+    {
+     "slot": 25,
+     "rva": "0x9ebf464",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 68 ?? ?? 39"
+    },
+    {
+     "slot": 26,
+     "rva": "0x9ebdc70",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
+    },
+    {
+     "slot": 27,
+     "rva": "0x9ebdef4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 28,
+     "rva": "0x9ebf5f4",
+     "args": "this,integer,integer+3i+2f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 5C D0 3B D5 28 40 20 1E"
+    },
+    {
+     "slot": 29,
+     "rva": "0x9ec042c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 68 ?? ?? 39 69 ?? ?? 39"
+    },
+    {
+     "slot": 30,
+     "rva": "0x9ec05c4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9"
+    },
+    {
+     "slot": 31,
+     "rva": "0x9ec09c0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 08 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 FF ?? ?? A9"
+    },
+    {
+     "slot": 32,
+     "rva": "0x9ec0d84",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 E1 03 1F 2A E2 03 1F 2A ?? ?? ?? ??"
+    },
+    {
+     "slot": 33,
+     "rva": "0x9ebdef8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 34,
+     "rva": "0x9ebdbc8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 35,
+     "rva": "0x9ec0d94",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 08 ?? ?? 39 ?? ?? ?? ?? E0 03 1F 2A"
+    },
+    {
+     "slot": 36,
+     "rva": "0x9ebdbe0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 37,
+     "rva": "0x9ebdbf8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 38,
+     "rva": "0x9ec0e04",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 39,
+     "rva": "0x9ec29c0",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 40,
+     "rva": "0x9ec0dec",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 41,
+     "rva": "0x9ec0e1c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 42,
+     "rva": "0x9ec0dbc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 43,
+     "rva": "0x9ec0dd4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 44,
+     "rva": "0x9ec0e34",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 45,
+     "rva": "0x9ec29c8",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 46,
+     "rva": "0x9ec0e84",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 47,
+     "rva": "0x9ec0e9c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 48,
+     "rva": "0x9ec0eb4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 49,
+     "rva": "0x9ec0e4c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 50,
+     "rva": "0x9ec0e64",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? BD 00 00 38 1E C0 03 5F D6"
+    },
+    {
+     "slot": 51,
+     "rva": "0x9ec0e74",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? BD 00 00 38 1E C0 03 5F D6"
+    },
+    {
+     "slot": 52,
+     "rva": "0x9ebe550",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 ?? ?? ?? B4"
+    },
+    {
+     "slot": 53,
+     "rva": "0x9ec19e8",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F4 03 01 AA A8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 A0 ?? ?? D1"
+    },
+    {
+     "slot": 54,
+     "rva": "0x9f43044",
+     "args": "this+1i",
+     "role": "shape:getter@0x18",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6 C0 03 5F D6"
+    },
+    {
+     "slot": 55,
+     "rva": "0x9ec0ecc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 56,
+     "rva": "0x9ec0fd0",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "01 ?? ?? F9 E0 03 08 AA ?? ?? ?? ??"
+    },
+    {
+     "slot": 57,
+     "rva": "0x9ec0fdc",
+     "args": "this,integer,integer+3i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F4 03 02 AA F3 03 01 AA C8 ?? ?? F9 A8 ?? ?? F8 17 ?? ?? F9"
+    },
+    {
+     "slot": 58,
+     "rva": "0x9ec11a4",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 02 AA F4 03 01 AA 08 ?? ?? F9 A8 ?? ?? F8"
+    },
+    {
+     "slot": 59,
+     "rva": "0x9ec0ee0",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 08 AA A9 ?? ?? F9 A9 ?? ?? F8 09 ?? ?? F9 20 ?? ?? F9"
+    },
+    {
+     "slot": 60,
+     "rva": "0x9ec13f0",
+     "args": "this,unknown,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F9 ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 F3 03 02 AA 28 ?? ?? F9"
+    },
+    {
+     "slot": 61,
+     "rva": "0x9ec14fc",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "01 ?? ?? F9 E0 03 08 AA ?? ?? ?? ??"
+    },
+    {
+     "slot": 62,
+     "rva": "0x9ec1508",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 08 AA E8 ?? ?? 91 A9 ?? ?? F9 A9 ?? ?? F8 14 ?? ?? F9"
+    },
+    {
+     "slot": 63,
+     "rva": "0x9ec17c0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
+    },
+    {
+     "slot": 64,
+     "rva": "0x9ec17d4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 65,
+     "rva": "0x9f43154",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 66,
+     "rva": "0x9ec1678",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 67,
+     "rva": "0x9ec1690",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 01 2A C8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 00 ?? ?? F9"
+    },
+    {
+     "slot": 68,
+     "rva": "0x9f43168",
+     "args": "this+1i",
+     "role": "shape:getter@0x15",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 69,
+     "rva": "0x9f43170",
+     "args": "this,integer+2i",
+     "role": "shape:setter@0x15",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "01 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 70,
+     "rva": "0x9ec17e8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 60 ?? ?? F9 ?? ?? ?? B4"
+    },
+    {
+     "slot": 71,
+     "rva": "0x9ebd648",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 13 ?? ?? F9 68 ?? ?? B9 69 ?? ?? 39"
+    },
+    {
+     "slot": 72,
+     "rva": "0x9ebd6e0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 73,
+     "rva": "0x9ebd6e8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? 91 C0 03 5F D6"
+    },
+    {
+     "slot": 74,
+     "rva": "0x9ebd700",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? A9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 75,
+     "rva": "0x9ec19ac",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "0A ?? ?? A9 0A ?? ?? A9 ?? ?? ?? B4 FD ?? ?? A9 FD ?? ?? 91 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ?? FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 76,
+     "rva": "0x9ec2758",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 ?? ?? ?? 34 00 ?? ?? F9 ?? ?? ?? ?? E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 77,
+     "rva": "0x9ec2774",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 78,
+     "rva": "0x9ec1ad4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? 39 08 ?? ?? 39 28 01 08 2A"
+    },
+    {
+     "slot": 79,
+     "rva": "0x9ec1e00",
+     "args": "this,integer,integer,pointer+4i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 59 D0 3B D5 F4 03 01 2A F5 03 02 2A"
+    },
+    {
+     "slot": 80,
+     "rva": "0x9ec1af0",
+     "args": "this,integer,integer+3i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 01 2A F5 03 02 2A"
+    },
+    {
+     "slot": 81,
+     "rva": "0x9ec2780",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 82,
+     "rva": "0x9ec278c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 83,
+     "rva": "0x9ec2798",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 ?? ?? ?? 52 09 ?? ?? 39 ?? ?? ?? ??"
+    },
+    {
+     "slot": 84,
+     "rva": "0x9ec27a8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 85,
+     "rva": "0x9e6bc6c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 00 ?? ?? F9 ?? ?? ?? ?? F3 03 00 AA ?? ?? ?? B4 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
+    },
+    {
+     "slot": 86,
+     "rva": "0x9f431e0",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 87,
+     "rva": "0x9f431e8",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 88,
+     "rva": "0x9f431f0",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 89,
+     "rva": "0x9ec19d4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
+    },
+    {
+     "slot": 90,
+     "rva": "0x9f431f8",
+     "args": "this+1i+sret",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
+    },
+    {
+     "slot": 91,
+     "rva": "0x9f42cf0",
+     "args": "this+1i",
+     "role": "shape:getter@0x18",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6 C0 03 5F D6"
+    },
+    {
+     "slot": 92,
+     "rva": "0x9f42d08",
+     "args": "this+1i",
+     "role": "shape:getter@0x18",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6 C0 03 5F D6"
+    },
+    {
+     "slot": 93,
+     "rva": "0x9f42d20",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "29 ?? ?? F9 3F ?? ?? F9 E8 03 00 AA 00 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? B4 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6 C0 03 5F D6"
+    }
+   ]
+  },
+  "VisualTree": {
+   "vtable": "0x13884b30",
+   "slotCount": 16,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9a993bc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 F3 03 00 AA ?? ?? ?? ?? 08 ?? ?? 91 1F ?? ?? F9 08 ?? ?? F9 ?? ?? ?? B4 80 ?? ?? F9"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9a996d0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9a9a48c",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 ?? ?? ?? 34 ?? ?? ?? 52 C0 03 5F D6 08 ?? ?? A9"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9a9a54c",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 1F 01 01 6A E0 07 9F 1A C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9a9a55c",
+     "args": "this+1i",
+     "role": "shape:getter@0x40",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? B9 C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9a9a578",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 08 01 01 2A 08 ?? ?? B9 C0 03 5F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9a9a5b8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 09 ?? ?? F9 ?? ?? ?? B4 ?? ?? ?? ??"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9a9a710",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 16 ?? ?? A9 F3 03 00 AA"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9a9ab28",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9a9acb4",
+     "args": "this+1i",
+     "role": "shape:setter@0xc8",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9a9acd0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9a9ade0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 E9 03 00 AA 2A ?? ?? A9 5F 01 08 EB ?? ?? ?? 54 2B ?? ?? F9 4C ?? ?? F9 9F 01 0B EB ?? ?? ?? 54 4A ?? ?? 91 5F 01 08 EB ?? ?? ?? 54 ?? ?? ?? ?? 5F 01 08 EB ?? ?? ?? 54 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 0A ?? ?? F9 1F 01 0A EB ?? ?? ?? 54 20 ?? ?? 3D 00 ?? ?? 3C 3F ?? ?? A9 08 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 F3 03 00 AA E0 03 09 AA ?? ?? ?? ?? E8 03 00 AA 68 ?? ?? F9 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9a9ae80",
+     "args": "this+1i",
+     "role": "shape:setter@0xc9",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9a9b4c8",
+     "args": "this+1i",
+     "role": "shape:setter@0xca",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor"
+     ],
+     "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9a9b4e4",
+     "args": "this+1i",
+     "role": "shape:setter@0xcb",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor"
+     ],
+     "signature": "?? ?? ?? 52 08 ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9a9a1a8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E2 03 1F 2A ?? ?? ?? ??"
+    }
+   ]
+  },
+  "UIComponent": {
+   "vtable": "0x13884a98",
+   "slotCount": 17,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9a601cc",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9a7a320",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "20 00 20 D4"
+    },
+    {
+     "slot": 2,
+     "rva": "0x0",
+     "args": "",
+     "role": null,
+     "verified": false,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": ""
+    },
+    {
+     "slot": 3,
+     "rva": "0x9a7a330",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9a7a338",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9a9f718",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9a9f71c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9a9f720",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9a9f724",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9a9f808",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9a9f80c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9a7a340",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9a7a348",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9a7a350",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 14,
+     "rva": "0x0",
+     "args": "",
+     "role": null,
+     "verified": false,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": ""
+    },
+    {
+     "slot": 15,
+     "rva": "0x9a7a358",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9a9f728",
+     "args": "this+1i",
+     "role": "shape:constant@0x377d2e0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ?? 00 ?? ?? 91 C0 03 5F D6"
+    }
+   ]
+  },
+  "BitmapFont": {
+   "vtable": "0x1387db58",
+   "slotCount": 38,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x99f0518",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 14 ?? ?? F9"
+    },
+    {
+     "slot": 1,
+     "rva": "0x99f06b0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0x99f1d7c",
+     "args": "this,pointer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 28 ?? ?? 39 2A ?? ?? A9 F3 03 02 AA F4 03 00 AA 00 ?? ?? 91 09 FD 41 D3 1F 01 00 72 61 15 81 9A 22 01 8A 9A ?? ?? ?? ?? 68 ?? ?? 39"
+    },
+    {
+     "slot": 3,
+     "rva": "0x99f1de4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "E8 03 00 AA 00 ?? ?? 91 01 ?? ?? 91 C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0x99ffa8c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9a0451c",
+     "args": "this+1i+5f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 88 40 20 1E"
+    },
+    {
+     "slot": 6,
+     "rva": "0x99f22f4",
+     "args": "this,pointer+2i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 0A ?? ?? F9"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9a01d00",
+     "args": "this,unknown,unknown,integer+4i+1f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EC ?? ?? FD EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 59 D0 3B D5 08 40 20 1E"
+    },
+    {
+     "slot": 8,
+     "rva": "0x99f2d7c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E8 ?? ?? FC FD ?? ?? A9 FD ?? ?? 91 ?? ?? ?? 52 08 01 22 1E 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 00 09 20 1E"
+    },
+    {
+     "slot": 9,
+     "rva": "0x99f2d24",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "01 ?? ?? BD 00 10 2E 1E 38 20 20 1E 20 CC 20 1E"
+    },
+    {
+     "slot": 10,
+     "rva": "0x99f2d38",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 09 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9a01cf4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 22 1E 01 40 20 1E C0 03 5F D6"
+    },
+    {
+     "slot": 12,
+     "rva": "0x99f2dac",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 13,
+     "rva": "0x99f2db4",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 14,
+     "rva": "0x99f1e34",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? 39 09 ?? ?? F9"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9a0b9b8",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9a0b9bc",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 17,
+     "rva": "0x9a0b9c4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ??"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9a05de4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 01 ?? ?? F9 F3 03 00 AA 14 ?? ?? 91 00 ?? ?? 91 ?? ?? ?? ?? 00 E4 00 6F 74 ?? ?? F9 60 ?? ?? 3D F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 19,
+     "rva": "0x9a05e1c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 01 ?? ?? F9 F3 03 00 AA 14 ?? ?? 91 00 ?? ?? 91 ?? ?? ?? ?? 00 E4 00 6F 74 ?? ?? F9 60 ?? ?? 3D F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 20,
+     "rva": "0x9a0b784",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F5 03 00 AA C8 ?? ?? F9 A8 ?? ?? F8 14 ?? ?? F9 13 ?? ?? F9"
+    },
+    {
+     "slot": 21,
+     "rva": "0x9a0b8dc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 C8 ?? ?? F9 A8 ?? ?? F8 13 ?? ?? F9 14 ?? ?? F9"
+    },
+    {
+     "slot": 22,
+     "rva": "0x9a02834",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 23,
+     "rva": "0x9a0b9b4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 24,
+     "rva": "0x99f3604",
+     "args": "this+1i+2f",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 EF ?? ?? 6D ED ?? ?? 6D EB ?? ?? 6D E9 ?? ?? 6D FD ?? ?? A9 FB ?? ?? F9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5A D0 3B D5 2A 40 20 1E"
+    },
+    {
+     "slot": 25,
+     "rva": "0x99f182c",
+     "args": "this,unknown,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 02 2A A8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ??"
+    },
+    {
+     "slot": 26,
+     "rva": "0x99f19fc",
+     "args": "this,unknown,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 08 ?? ?? F9"
+    },
+    {
+     "slot": 27,
+     "rva": "0x99f06d4",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 48 D0 3B D5 F6 03 01 2A"
+    },
+    {
+     "slot": 28,
+     "rva": "0x9a0c298",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 ?? ?? ?? ?? 21 ?? ?? 91 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? 52 1F 00 00 72 ?? ?? ?? 52 20 11 88 1A FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 29,
+     "rva": "0x99f1824",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 30,
+     "rva": "0x99f29a8",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? 52"
+    },
+    {
+     "slot": 31,
+     "rva": "0x99f2dbc",
+     "args": "this,integer,integer,integer+4i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F5 03 03 2A"
+    },
+    {
+     "slot": 32,
+     "rva": "0x99f3c64",
+     "args": "this,integer,integer+3i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F6 03 02 2A F5 03 01 2A"
+    },
+    {
+     "slot": 33,
+     "rva": "0x9a0c5a8",
+     "args": "this,integer,integer+3i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E3 03 02 AA E0 03 08 AA 22 00 02 8B ?? ?? ?? ??"
+    },
+    {
+     "slot": 34,
+     "rva": "0x99f1df4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "08 ?? ?? 39 09 ?? ?? 39 1F ?? ?? 71 EA 07 9F 1A"
+    },
+    {
+     "slot": 35,
+     "rva": "0x99f1e10",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "08 ?? ?? 39 ?? ?? ?? 52 28 09 C8 1A 00 6D 1C 53"
+    },
+    {
+     "slot": 36,
+     "rva": "0x99f1e24",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "08 ?? ?? 39 1F ?? ?? 71 E0 17 9F 1A C0 03 5F D6"
+    },
+    {
+     "slot": 37,
+     "rva": "0x99f1a5c",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_text_smooth",
+      "ui_text"
+     ],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 ?? ?? ?? ?? ?? ?? ?? ?? F3 03 08 AA E8 ?? ?? F9 5A ?? ?? F9 39 ?? ?? F9 F8 ?? ?? 91 F5 03 02 2A A8 ?? ?? F8 5B ?? ?? 91 F4 03 01 AA 28 ?? ?? A9 FF ?? ?? F9 FB ?? ?? F9 E8 ?? ?? F9 08 ?? ?? F8 09 6B 28 F8 E8 ?? ?? F9 08 ?? ?? F8 16 03 08 8B 01 ?? ?? 91 E0 03 16 AA ?? ?? ?? ?? ?? ?? ?? 12 49 ?? ?? 91 DF ?? ?? F9 C8 ?? ?? B9 E9 ?? ?? F9 FB ?? ?? F9 00 ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? ?? 00 E4 00 6F ?? ?? ?? 52 5A ?? ?? F9 E9 ?? ?? B9 FB ?? ?? 91 48 ?? ?? 91 E8 ?? ?? F9 E8 ?? ?? F9 E0 ?? ?? 3C E0 ?? ?? 3C 09 ?? ?? F8 69 03 09 8B 2A ?? ?? B9 4A 01 12 32 2A ?? ?? B9 09 ?? ?? F8 76 03 09 8B C9 ?? ?? B9 3F ?? ?? 31 ?? ?? ?? 54 E8 ?? ?? 91 E0 03 16 AA ?? ?? ?? ?? ?? ?? ?? ?? E0 ?? ?? 91 21 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 08 ?? ?? F9 ?? ?? ?? 52 00 01 3F D6 E0 ?? ?? 91 ?? ?? ?? ?? E8 ?? ?? F9 ?? ?? ?? 52 ?? ?? ?? 52 C9 ?? ?? B9 09 ?? ?? F8 69 03 09 8B 2A ?? ?? F9 ?? ?? ?? 12 08 ?? ?? F8 68 03 08 8B 09 ?? ?? B9 29 01 0A 0A 29 01 1D 32 09 ?? ?? B9 E0 ?? ?? 91 A1 1E 00 12 ?? ?? ?? ?? 89 ?? ?? 39"
+    }
+   ]
+  },
+  "HudHeartRenderer": {
+   "vtable": "0x13883240",
+   "slotCount": 19,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9a5ac90",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor"
+     ],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? 60 ?? ?? 91 F3 ?? ?? F9"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9a5adc0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor"
+     ],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? B4 60 ?? ?? F9 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? 60 ?? ?? 91 ?? ?? ?? ?? E0 03 13 AA"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9a2850c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 02 ?? ?? F9 40 00 1F D6"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9a5ae0c",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [
+      "ui_textured_and_glcolor"
+     ],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? 52 F4 03 08 AA ?? ?? ?? ?? ?? ?? ?? ?? 08 ?? ?? 91 15 ?? ?? 91 F3 03 00 AA 1F ?? ?? A9 08 ?? ?? F9 E0 03 15 AA ?? ?? ?? ?? ?? ?? ?? ?? 08 ?? ?? 91 7F ?? ?? 79"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9a5b434",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "EA ?? ?? FC E9 ?? ?? 6D FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 FF ?? ?? D1 59 D0 3B D5 F4 03 01 AA"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9a284f4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 03 ?? ?? F9 60 00 1F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9a28500",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? F9 05 ?? ?? F9 A0 00 1F D6"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9a3765c",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9a10618",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9a10620",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9a37664",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 08 AA ?? ?? ?? ??"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9a3766c",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9a10628",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9a37688",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9a37674",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9a37680",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9a284f0",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 17,
+     "rva": "0x9a5af18",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 5C D0 3B D5 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? 39 ?? ?? ?? 34"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9a28518",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    }
+   ]
+  },
+  "ContainerScreenController": {
+   "vtable": "0x138b5700",
+   "slotCount": 78,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9dcfd0c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 F3 03 00 AA C8 ?? ?? F9 E8 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? 91 08 ?? ?? F9 00 ?? ?? F9 08 ?? ?? 91 68 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9dd0074",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "20 00 20 D4"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9e967b4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9dd007c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9e9586c",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 16 ?? ?? F9 F3 03 00 AA"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9e96730",
+     "args": "this+1i+sret",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "1F ?? ?? 39 1F ?? ?? 39 C0 03 5F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9e9673c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9dd0d88",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 60 ?? ?? F9 E1 03 1F 2A ?? ?? ?? ??"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9e95214",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 14 ?? ?? F9 7F 02 14 EB ?? ?? ?? 54 60 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 7F 02 14 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9e95254",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 13 ?? ?? F9 14 ?? ?? F9 7F 02 14 EB ?? ?? ?? 54 60 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 7F 02 14 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0xa88d20c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? D2 ?? ?? ?? F2 00 ?? ?? F9 ?? ?? ?? F2 ?? ?? ?? F2 E8 ?? ?? F9 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 E2 ?? ?? 91 ?? ?? ?? 52 00 1C 40 92 ?? ?? ?? ?? E1 03 00 2A E0 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ?? E0 ?? ?? 91 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 88 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 ?? ?? ?? ??"
+    },
+    {
+     "slot": 11,
+     "rva": "0xa88d2a4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 53 D0 3B D5 68 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? D2"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9e9529c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 13 ?? ?? F9 1F 01 13 EB"
+    },
+    {
+     "slot": 13,
+     "rva": "0xa88cfb0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 F3 03 00 AA 88 ?? ?? F9 A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? 68 ?? ?? B9"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9e95300",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 14 ?? ?? F9 15 ?? ?? F9 F3 03 00 AA 9F 02 15 EB ?? ?? ?? 54 80 ?? ?? F8"
+    },
+    {
+     "slot": 15,
+     "rva": "0x8957e84",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9dd0dd4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 08 ?? ?? F9 01 ?? ?? F9 20 00 1F D6"
+    },
+    {
+     "slot": 17,
+     "rva": "0xa88d1e0",
+     "args": "this+1i",
+     "role": "shape:setter@0x960",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? 52 68 ?? ?? 39 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9dd0dc0",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "3F ?? ?? 71 ?? ?? ?? 54 ?? ?? ?? 52 08 ?? ?? 39"
+    },
+    {
+     "slot": 19,
+     "rva": "0xa8990d4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ??"
+    },
+    {
+     "slot": 20,
+     "rva": "0xa8990d8",
+     "args": "this,unknown,integer,unknown,integer+5i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 56 D0 3B D5 ?? ?? ?? 52 AA ?? ?? D1"
+    },
+    {
+     "slot": 21,
+     "rva": "0x8957e88",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 22,
+     "rva": "0x9dd0de4",
+     "args": "this,pointer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "29 ?? ?? B9 2A ?? ?? F9 ?? ?? ?? 52 08 ?? ?? B9"
+    },
+    {
+     "slot": 23,
+     "rva": "0x9dd0e00",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 01 ?? ?? F9 08 ?? ?? B9 C0 03 5F D6"
+    },
+    {
+     "slot": 24,
+     "rva": "0xa88d1d0",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 25,
+     "rva": "0xa88d1d8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 26,
+     "rva": "0x9e972b8",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 01 AA ?? ?? ?? ?? 95 ?? ?? F9 94 ?? ?? F9"
+    },
+    {
+     "slot": 27,
+     "rva": "0x9dd0e10",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 01 AA F4 03 00 AA A8 ?? ?? F9 A0 ?? ?? D1 E1 03 1F 2A A8 ?? ?? F8 ?? ?? ?? ?? E0 ?? ?? 91 ?? ?? ?? 52"
+    },
+    {
+     "slot": 28,
+     "rva": "0x8957e8c",
+     "args": "this+1i+sret",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
+    },
+    {
+     "slot": 29,
+     "rva": "0x8957e98",
+     "args": "this+1i+sret",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
+    },
+    {
+     "slot": 30,
+     "rva": "0x8957ea4",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 31,
+     "rva": "0x9e98210",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 32,
+     "rva": "0x8957ea8",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 33,
+     "rva": "0xa88d1c8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 34,
+     "rva": "0x9ea40d0",
+     "args": "this+1i",
+     "role": "shape:getter@0xd0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 C0 03 5F D6"
+    },
+    {
+     "slot": 35,
+     "rva": "0x9ea40d8",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 36,
+     "rva": "0x9ea40e0",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 37,
+     "rva": "0x9ea40dc",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 38,
+     "rva": "0xa89c9ac",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 1F ?? ?? 71 E0 07 9F 1A C0 03 5F D6"
+    },
+    {
+     "slot": 39,
+     "rva": "0x9dd6b20",
+     "args": "this+1i",
+     "role": "shape:constant@0x1",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? 52 C0 03 5F D6"
+    },
+    {
+     "slot": 40,
+     "rva": "0x9dd1054",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? F9 ?? ?? ?? ?? ?? ?? ?? ?? 60 ?? ?? F9 ?? ?? ?? ?? ?? ?? ?? ??"
+    },
+    {
+     "slot": 41,
+     "rva": "0xa894c68",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 1F ?? ?? 71 ?? ?? ?? 54 08 ?? ?? F9"
+    },
+    {
+     "slot": 42,
+     "rva": "0xa894cdc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 08 ?? ?? F9 F3 03 00 AA 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? ?? ?? ?? 52 F3 ?? ?? F9 FD ?? ?? A8 C0 03 5F D6 68 ?? ?? F9 01 ?? ?? F9 E0 03 13 AA F3 ?? ?? F9 FD ?? ?? A8 20 00 1F D6"
+    },
+    {
+     "slot": 43,
+     "rva": "0xa894d24",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 1F ?? ?? 71 ?? ?? ?? 54 FD ?? ?? A9 FD ?? ?? 91"
+    },
+    {
+     "slot": 44,
+     "rva": "0x9dd706c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 1F ?? ?? 71 ?? ?? ?? 54 60 ?? ?? 91"
+    },
+    {
+     "slot": 45,
+     "rva": "0xa894d70",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 08 AA ?? ?? ?? ?? 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ??"
+    },
+    {
+     "slot": 46,
+     "rva": "0x9dd37e8",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ??"
+    },
+    {
+     "slot": 47,
+     "rva": "0xa894d98",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 08 AA ?? ?? ?? ?? 21 ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? ??"
+    },
+    {
+     "slot": 48,
+     "rva": "0x9dd3914",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 08 AA"
+    },
+    {
+     "slot": 49,
+     "rva": "0x9dd3ad8",
+     "args": "this+1i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 09 ?? ?? F9 F3 03 00 AA F4 03 08 AA 29 ?? ?? F9 20 01 3F D6 02 ?? ?? B9"
+    },
+    {
+     "slot": 50,
+     "rva": "0xa894db8",
+     "args": "this+1i+sret",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "1F ?? ?? A9 1F ?? ?? F9 C0 03 5F D6"
+    },
+    {
+     "slot": 51,
+     "rva": "0xa89d0bc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 52,
+     "rva": "0xa895f18",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 FC ?? ?? F9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA F6 03 02 AA"
+    },
+    {
+     "slot": 53,
+     "rva": "0x9dd7274",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F3 ?? ?? F9 FD ?? ?? 91 F3 03 00 AA ?? ?? ?? ?? 1F ?? ?? 71 7F ?? ?? 39"
+    },
+    {
+     "slot": 54,
+     "rva": "0x9dd1730",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 02 2A F3 03 00 AA 08 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 F6 03 00 AA 77 ?? ?? F9 A0 ?? ?? A9 E0 ?? ?? 91 E1 03 15 AA E2 03 14 2A ?? ?? ?? ?? E8 ?? ?? F9 08 ?? ?? F9 E2 ?? ?? 91 E0 03 17 AA E1 03 16 AA 00 01 3F D6 E8 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? A1 ?? ?? D1 E0 03 13 AA ?? ?? ?? 52 ?? ?? ?? 52 E4 03 1F 2A ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F6 ?? ?? A9 F8 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E8 ?? ?? 39 F3 03 00 AA ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
+    },
+    {
+     "slot": 55,
+     "rva": "0x9dd183c",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 02 2A F3 03 00 AA E8 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9"
+    },
+    {
+     "slot": 56,
+     "rva": "0x9dd19b4",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F4 03 02 2A F3 03 00 AA 08 ?? ?? F9 F5 03 01 AA A8 ?? ?? F8 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 ?? ?? ?? ?? E0 03 13 AA ?? ?? ?? ?? 68 ?? ?? F9 E0 03 13 AA 08 ?? ?? F9 00 01 3F D6 F6 03 00 AA 77 ?? ?? F9 A0 ?? ?? A9 E0 ?? ?? 91 E1 03 15 AA E2 03 14 2A ?? ?? ?? ?? E8 ?? ?? F9 08 ?? ?? F9 E2 ?? ?? 91 E0 03 17 AA E1 03 16 AA 00 01 3F D6 E8 ?? ?? 39 ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? A1 ?? ?? D1 E0 03 13 AA ?? ?? ?? 52 ?? ?? ?? 52 E4 03 1F 2A ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 F4 ?? ?? A9 F6 ?? ?? A9 F8 ?? ?? A9 FD ?? ?? A9 FF ?? ?? 91 C0 03 5F D6 E8 ?? ?? 39 F3 03 00 AA ?? ?? ?? ?? E0 ?? ?? F9 ?? ?? ?? ?? 08 ?? ?? F9 A9 ?? ?? F8 1F 01 09 EB ?? ?? ?? 54 E0 03 13 AA ?? ?? ?? ?? ?? ?? ?? ??"
+    },
+    {
+     "slot": 57,
+     "rva": "0x9dd1ac0",
+     "args": "this,integer,integer,integer+4i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 58 D0 3B D5 F3 03 00 AA F5 03 01 AA 08 ?? ?? F9 00 ?? ?? 91"
+    },
+    {
+     "slot": 58,
+     "rva": "0x9dd2f64",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F3 03 00 AA 00 ?? ?? 91 F5 03 02 2A F6 03 01 AA"
+    },
+    {
+     "slot": 59,
+     "rva": "0x9dd32fc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? 21 ?? ?? 91 F4 03 00 AA"
+    },
+    {
+     "slot": 60,
+     "rva": "0x9dd3578",
+     "args": "this,pointer+2i+sret",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 08 AA E9 ?? ?? F9 A9 ?? ?? F8 29 ?? ?? 39"
+    },
+    {
+     "slot": 61,
+     "rva": "0x9dd3b48",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F5 ?? ?? F9 F4 ?? ?? A9 FD ?? ?? 91 08 ?? ?? 39 F3 03 02 2A F4 03 00 AA F5 03 01 AA ?? ?? ?? 34 9F ?? ?? 39"
+    },
+    {
+     "slot": 62,
+     "rva": "0x9dd3c9c",
+     "args": "this,integer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F5 03 00 AA E0 ?? ?? 91 E8 ?? ?? F9 F3 03 02 2A"
+    },
+    {
+     "slot": 63,
+     "rva": "0x9dd3d88",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 08 ?? ?? F9 08 ?? ?? F9 00 01 3F D6 E0 03 1F 2A FD ?? ?? A8 C0 03 5F D6"
+    },
+    {
+     "slot": 64,
+     "rva": "0x9dd3da8",
+     "args": "this,pointer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 E8 ?? ?? F9 A8 ?? ?? F8 28 ?? ?? 39 29 ?? ?? F9 0A FD 41 D3 1F 01 00 72 48 01 89 9A 5F ?? ?? 31"
+    },
+    {
+     "slot": 65,
+     "rva": "0x9dd3f64",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F7 ?? ?? F9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 57 D0 3B D5 F4 03 01 AA F3 03 00 AA E8 ?? ?? F9 A8 ?? ?? F8 ?? ?? ?? ?? 08 78 1F 12"
+    },
+    {
+     "slot": 66,
+     "rva": "0x9dd3f5c",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 67,
+     "rva": "0x9dd4858",
+     "args": "this,pointer,integer+3i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "29 ?? ?? 39 2A ?? ?? F9 E8 03 1F 2A 2B FD 41 D3"
+    },
+    {
+     "slot": 68,
+     "rva": "0x9dd4924",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 FD ?? ?? 91 ?? ?? ?? ?? ?? ?? ?? ?? 21 ?? ?? 91 FD ?? ?? A8"
+    },
+    {
+     "slot": 69,
+     "rva": "0x9dd4940",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 89 ?? ?? F9 A9 ?? ?? F8 FF ?? ?? A9 FF ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 70,
+     "rva": "0x9dd4a80",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA 00 ?? ?? 91 F3 03 01 AA ?? ?? ?? ?? ?? ?? ?? ?? E0 03 00 12"
+    },
+    {
+     "slot": 71,
+     "rva": "0x9dd4cc8",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 E8 ?? ?? FD FD ?? ?? A9 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 88 ?? ?? F9"
+    },
+    {
+     "slot": 72,
+     "rva": "0x9dd377c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ??"
+    },
+    {
+     "slot": 73,
+     "rva": "0x0",
+     "args": "",
+     "role": null,
+     "verified": false,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": ""
+    },
+    {
+     "slot": 74,
+     "rva": "0x0",
+     "args": "",
+     "role": null,
+     "verified": false,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": ""
+    },
+    {
+     "slot": 75,
+     "rva": "0x9dd6d18",
+     "args": "this,integer+2i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 54 D0 3B D5 28 ?? ?? 51"
+    },
+    {
+     "slot": 76,
+     "rva": "0x9dd6ee4",
+     "args": "this,integer,integer+3i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FF ?? ?? D1 FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 55 D0 3B D5 F3 03 02 2A F4 03 01 AA A8 ?? ?? F9 ?? ?? ?? ??"
+    },
+    {
+     "slot": 77,
+     "rva": "0x9dd7300",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    }
+   ]
+  },
+  "ScreenSettings": {
+   "vtable": "0x13888bd0",
+   "slotCount": 38,
+   "slots": [
+    {
+     "slot": 0,
+     "rva": "0x9acbc9c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 1,
+     "rva": "0x9acbca4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ??"
+    },
+    {
+     "slot": 2,
+     "rva": "0x9acbcb0",
+     "args": "this,integer+2i+sret",
+     "role": "shape:getter@0x1c",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "FD ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? 91 F4 03 00 AA ?? ?? ?? 52 F3 03 01 AA F5 03 08 AA ?? ?? ?? ?? E1 03 13 AA F6 03 00 AA ?? ?? ?? ?? 89 ?? ?? B9"
+    },
+    {
+     "slot": 3,
+     "rva": "0x9a7a330",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 4,
+     "rva": "0x9a7a338",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 5,
+     "rva": "0x9a9f718",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 6,
+     "rva": "0x9a9f71c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 7,
+     "rva": "0x9a9f720",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 8,
+     "rva": "0x9a9f724",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 9,
+     "rva": "0x9a9f808",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 10,
+     "rva": "0x9a9f80c",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 11,
+     "rva": "0x9a7a340",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 12,
+     "rva": "0x9a7a348",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 13,
+     "rva": "0x9a7a350",
+     "args": "this+1i",
+     "role": "shape:constant@0x0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "E0 03 1F 2A C0 03 5F D6"
+    },
+    {
+     "slot": 14,
+     "rva": "0x9acbd30",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 15,
+     "rva": "0x9a7a358",
+     "args": "this+1i",
+     "role": "shape:builder",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "C0 03 5F D6"
+    },
+    {
+     "slot": 16,
+     "rva": "0x9a9f728",
+     "args": "this+1i",
+     "role": "shape:constant@0x377d2e0",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "?? ?? ?? ?? 00 ?? ?? 91 C0 03 5F D6"
+    },
+    {
+     "slot": 17,
+     "rva": "0x9acbd44",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? B9 00 01 00 12 C0 03 5F D6"
+    },
+    {
+     "slot": 18,
+     "rva": "0x9acbd7c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
+    },
+    {
+     "slot": 19,
+     "rva": "0x9acbdb4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
+    },
+    {
+     "slot": 20,
+     "rva": "0x9acbdec",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 0D 03 53 C0 03 5F D6"
+    },
+    {
+     "slot": 21,
+     "rva": "0x9acbe24",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 11 04 53 C0 03 5F D6"
+    },
+    {
+     "slot": 22,
+     "rva": "0x9acbe5c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 15 05 53 C0 03 5F D6"
+    },
+    {
+     "slot": 23,
+     "rva": "0x9acbe94",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 19 06 53 C0 03 5F D6"
+    },
+    {
+     "slot": 24,
+     "rva": "0x9acbecc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
+    },
+    {
+     "slot": 25,
+     "rva": "0x9acbf04",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 7D 07 53 C0 03 5F D6"
+    },
+    {
+     "slot": 26,
+     "rva": "0x9acbf1c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 01 00 12 C0 03 5F D6"
+    },
+    {
+     "slot": 27,
+     "rva": "0x9acbf54",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
+    },
+    {
+     "slot": 28,
+     "rva": "0x9acbf8c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 0D 03 53 C0 03 5F D6"
+    },
+    {
+     "slot": 29,
+     "rva": "0x9acbfa4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 11 04 53 C0 03 5F D6"
+    },
+    {
+     "slot": 30,
+     "rva": "0x9acbffc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 15 05 53 C0 03 5F D6"
+    },
+    {
+     "slot": 31,
+     "rva": "0x9acc034",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 19 06 53 C0 03 5F D6"
+    },
+    {
+     "slot": 32,
+     "rva": "0x9acc06c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 7D 07 53 C0 03 5F D6"
+    },
+    {
+     "slot": 33,
+     "rva": "0x9acc0a4",
+     "args": "this+1i",
+     "role": "shape:getter@0x1c",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? BD C0 03 5F D6"
+    },
+    {
+     "slot": 34,
+     "rva": "0x9acc0bc",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 01 00 12 C0 03 5F D6"
+    },
+    {
+     "slot": 35,
+     "rva": "0x9acc0f4",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 05 01 53 C0 03 5F D6"
+    },
+    {
+     "slot": 36,
+     "rva": "0x9acc12c",
+     "args": "this+1i",
+     "role": "shape:getter@0x20",
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "00 ?? ?? B9 C0 03 5F D6"
+    },
+    {
+     "slot": 37,
+     "rva": "0x9acc13c",
+     "args": "this+1i",
+     "role": null,
+     "verified": true,
+     "materials": [],
+     "materials_via_call": [],
+     "signature": "08 ?? ?? 39 00 09 02 53 C0 03 5F D6"
+    }
+   ]
+  }
+ },
+ "summary": {
+  "slots": 394,
+  "verified": 390
+ }
+}

@@ -24,9 +24,32 @@ mod/tests     host tests for everything in core (fake memory, fake hook engine)
 | Route detection, TTLs, override | same |
 | libc++ `std::string` reading (SSO, heap, `char *`) | same |
 | The library builds for arm64-v8a and armeabi-v7a | `native/build_mod.sh`, ~170 KB each, no `libc++_shared.so` |
+| The profiles match the shipped game | `tools/verify_offsets.py` against the APKs, below |
 | ShadowHook's trampolines work on a real device | **not verified here** — needs a phone |
 
 Run the host tests with `sh mod/run-host-tests.sh`.
+
+### Verified against the real game libraries
+
+Downloaded from the 1.26 branch of mcpedl.org (`/minecraft-pe-26-60-apk/` and
+`/minecraft-pe-26-33-apk/`), arm64-v8a `lib/arm64-v8a/libminecraftpe.so` out of each
+APK, then `python3 tools/verify_offsets.py --library <lib>`:
+
+| build | library size | sha256 (first 16) | slots | signatures matched |
+| --- | ---: | --- | ---: | ---: |
+| 1.26.60.04 | 342 231 392 | `86311ef13fac65cf` | 394 | 390 |
+| 1.26.33 | 349 243 744 | — | 368 | 366 |
+
+The four unmatched slots in each build are the ones the pack records without a
+signature (replacements, thunks); everything the mod actually hooks is in the
+matched set. The 26.60.04 sha256 is the pack's own `librarySize`/`sha256`, so the
+profile was made from exactly this file.
+
+`tools/dump_ui_slots.py --library <lib> --markdown docs/UI_OFFSETS.md` turns a pack
+into an inventory of every UI vtable slot: index, RVA, argument shape, whether the
+signature still matches, and which `ui_*` rendering materials the function mentions.
+That is the list of offsets that touch Minecraft's interface — see
+[`UI_OFFSETS.md`](UI_OFFSETS.md) (26.60.04) and [`UI_OFFSETS-26.33.md`](UI_OFFSETS-26.33.md).
 
 ## How it decides to draw
 
