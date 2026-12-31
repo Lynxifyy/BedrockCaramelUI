@@ -367,6 +367,10 @@ void start_draw_probes() {
     g_ui_draw.color[index] = g_state.theme.ui_api.color[index];
   }
   snprintf(g_ui_draw.label, sizeof(g_ui_draw.label), "%s", g_state.theme.ui_api.label);
+  const char* root = mod_root();
+  if (root != nullptr) {
+    snprintf(g_ui_draw.guard_path, sizeof(g_ui_draw.guard_path), "%s/ui_draw.guard", root);
+  }
 
   const uintptr_t base = reinterpret_cast<uintptr_t>(caramel::address_of(g_state.module.base));
   caramel::ProbeTarget targets[2];

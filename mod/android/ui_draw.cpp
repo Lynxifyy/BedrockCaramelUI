@@ -1,5 +1,6 @@
 #include "ui_draw.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "argshape.h"
@@ -65,6 +66,36 @@ void make_string(ShortString* out, const char* text) {
   memcpy(out->text, text, length);
 }
 
+bool guard_exists(const char* path) {
+  if (path == nullptr || path[0] == '\0') {
+    return false;
+  }
+  FILE* file = fopen(path, "rb");
+  if (file == nullptr) {
+    return false;
+  }
+  fclose(file);
+  return true;
+}
+
+void guard_write(const char* path) {
+  if (path == nullptr || path[0] == '\0') {
+    return;
+  }
+  FILE* file = fopen(path, "wb");
+  if (file != nullptr) {
+    fputs("the label's call was in flight\n", file);
+    fclose(file);
+  }
+}
+
+void guard_clear(const char* path) {
+  if (path == nullptr || path[0] == '\0') {
+    return;
+  }
+  remove(path);
+}
+
 }  // namespace
 
 bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, void* context) {
@@ -96,6 +127,13 @@ bool ui_draw_prepare(UiDraw* draw, const Theme& theme, const Reader& reader, voi
     logf(Level::kWarn,
          "ui_draw: the fill slot does not read an argument register; the rectangle call is a "
          "guess and may do nothing");
+  }
+  if (guard_exists(draw->guard_path)) {
+    draw->text_blocked = true;
+    logf(Level::kWarn,
+         "ui_draw: %s is still here, so the label's call did not survive the last run: drawing "
+         "the rectangle only. Delete that file to try the label again.",
+         draw->guard_path);
   }
   draw->prepared = true;
   (void)theme;
@@ -134,13 +172,21 @@ void ui_draw_on_hit(UiDraw* draw, int slot, const Reader& reader, void* x0, void
   }
   reinterpret_cast<FillFn>(draw->fill_fn)(draw->context, draw->rect, draw->color, alpha);
   draw->drew_fill = true;
-  if (draw->have_font && draw->text_fn != nullptr && draw->label[0] != '\0' && !draw->drew_text) {
+  // Three frames are enough to see the label and to prove the call: if its
+  // signature is wrong it dies on the first, and repeating it every frame would
+  // only make the log unreadable.
+  if (draw->have_font && draw->text_fn != nullptr && draw->label[0] != '\0' &&
+      draw->text_draws < 3 && !draw->text_blocked) {
     ShortString text;
     make_string(&text, draw->label);
     const float position[3] = {draw->rect[0] + 8.0f, draw->rect[1] + 8.0f, 0.0f};
-    logf(Level::kInfo, "ui_draw: text %p \"%s\"", draw->text_fn, draw->label);
+    logf(Level::kInfo, "ui_draw: text %p \"%s\" (font %p)", draw->text_fn, draw->label,
+         draw->font);
+    draw->text_draws += 1;
+    guard_write(draw->guard_path);
     reinterpret_cast<TextFn>(draw->text_fn)(draw->context, draw->font, &text, position,
                                            draw->color, 1.0f, 1.0f, false);
+    guard_clear(draw->guard_path);
     draw->drew_text = true;
   }
 }

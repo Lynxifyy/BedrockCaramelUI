@@ -179,6 +179,14 @@ ui_draw: drew a rectangle and a label
 If the game crashes, the last line names the call that was being made, which is
 the whole point of logging before the call rather than after it.
 
+The label is the one call whose signature is least certain (eight arguments, a
+`std::string` and a `Font&`), so it is drawn on the first three frames and
+guarded: a marker file `ui_draw.guard` is written just before the call and
+removed just after, and if it is still there on the next launch the label is
+skipped for that run and the log says so. A wrong guess therefore costs one
+crash, not a crash loop that makes the game unplayable until the ini is edited.
+Delete the marker to try the label again.
+
 ### The gate
 
 `draw.ui_api = on` is refused unless both of these hold, and the log says which

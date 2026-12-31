@@ -518,6 +518,29 @@ void test_ui_gate() {
     CHECK(!caramel::ui_draw_prepare(&other, theme, reader, reinterpret_cast<void*>(0x1000)));
     CHECK(other.failed);
     CHECK(strcmp(caramel::ui_draw_status(&other), "refused (see the line above)") == 0);
+
+    // The label's marker file: present at prepare time means the label's call
+    // killed the last run, so this run draws the rectangle only.
+    const char* guard = "/tmp/caramel-ui-draw-guard-test";
+    remove(guard);
+    caramel::UiDraw guarded{};
+    guarded.fill_slot = 21;
+    guarded.text_slot = 16;
+    guarded.flush_slot = 20;
+    snprintf(guarded.guard_path, sizeof(guarded.guard_path), "%s", guard);
+    CHECK(caramel::ui_draw_prepare(&guarded, theme, reader, &context));
+    CHECK(!guarded.text_blocked);
+    FILE* marker = fopen(guard, "wb");
+    CHECK(marker != nullptr);
+    fclose(marker);
+    caramel::UiDraw after_crash{};
+    after_crash.fill_slot = 21;
+    after_crash.text_slot = 16;
+    after_crash.flush_slot = 20;
+    snprintf(after_crash.guard_path, sizeof(after_crash.guard_path), "%s", guard);
+    CHECK(caramel::ui_draw_prepare(&after_crash, theme, reader, &context));
+    CHECK(after_crash.text_blocked);
+    remove(guard);
   }
 
   // Both shipped builds are in the map, and each has the three draw functions as

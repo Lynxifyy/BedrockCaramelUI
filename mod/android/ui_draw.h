@@ -32,13 +32,20 @@ struct UiDraw {
   void* text_fn;
   void* font;
   void* context;
+  bool text_blocked;
   int fill_hits;
   int text_hits;
   int draw_calls;
-  int draw_failures;
+  int text_draws;
   float rect[4];   // x1, y1, x2, y2 in UI units
   float color[4];  // r, g, b, a
   char label[kMaxLabelChars];
+  // A marker file written just before the label's call and removed just after.
+  // Its existence on the next launch is the only evidence available that the
+  // label's call signature is wrong: the process dies inside the game, where no
+  // log line can be written afterwards. With it, a wrong guess costs one crash
+  // instead of one per launch.
+  char guard_path[256];
 };
 
 /**
