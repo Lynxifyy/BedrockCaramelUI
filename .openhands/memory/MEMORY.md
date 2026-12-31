@@ -39,3 +39,19 @@
   program/buffer/texture/active-texture/viewport/enable-flags/VAO. Staged gadget is
   `chmod 0444` (Android 14+ dynamic code loading). Test doubles must throw on `null`
   uint32 and report a span ≠ librarySize. Details in `2026-12-27.md`.
+
+## BedrockCaramelUI native mod (2026-12-31)
+
+- `mod/core` portable C++17 (host tests `sh mod/run-host-tests.sh`, 161 checks under
+  ASan+UBSan) + `mod/android` (ShadowHook, GLES2 overlay, PLMod/JNI/.universe entry).
+- Build `sh native/build_mod.sh /workspace/tools/android-ndk-r27c` (arm64-v8a,
+  armeabi-v7a); package `python3 tools/package_native.py`.
+- Signature patterns carry an explicit mask — never encode wildcards as negative
+  int8 bytes (0xFF became "any byte"). Header tables must be `inline constexpr` or
+  each TU gets its own copy.
+- 26.33 and 26.60.4 have byte-identical `render` prologues: identify a build by
+  *both* recorded slots (`render` + `bindings`).
+- NDK extraction needs symlink reconstruction (python zipfile flattens them);
+  ShadowHook compiles as C only, and `sh_jni.c` must be excluded.
+- Drawing via `MinecraftUIRenderContext` is off by default: no slot is verified as
+  `fillRectangle`. See `docs/NATIVE.md`.
