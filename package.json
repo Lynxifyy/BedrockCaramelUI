@@ -1,6 +1,6 @@
 {
   "name": "caramelui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "RGB main-menu skin for Minecraft Bedrock, delivered as a Frida payload",
   "license": "MIT",
@@ -9,8 +9,10 @@
     "check": "node tools/build.js --check",
     "test": "node --test tests/*.test.js",
     "preview": "node tools/preview.js && node tools/preview.js --route in_game --out docs/preview-badge.png",
-    "verify": "node tools/build.js --check && node --check dist/caramelui.js && node --test tests/*.test.js && python3 -m py_compile tools/verify_offsets.py tools/make_profile.py",
-    "profile": "python3 tools/make_profile.py"
+    "verify": "node tools/build.js --check && node --check dist/caramelui.js && node --test tests/*.test.js && python3 -m py_compile tools/verify_offsets.py tools/make_profile.py tools/package_mods.py tools/make_icon.py",
+    "profile": "python3 tools/make_profile.py",
+    "package": "python3 tools/package_mods.py",
+    "icon": "python3 tools/make_icon.py"
   },
   "engines": {
     "node": ">=20"

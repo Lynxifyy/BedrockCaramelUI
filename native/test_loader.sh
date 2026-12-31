@@ -40,6 +40,10 @@ C
 "$CC" -std=c11 -Wall -Wextra -Werror -fPIC -shared \
   -o "$WORK/libgadget.so" "$WORK/gadget.c"
 
+# 2b. the script the gadget would run. Its content does not matter here: the shim
+#     stages it and points the config at it, which is what the assertions check.
+printf 'console.log("stand-in payload");\n' > "$WORK/payload.js"
+
 # 3. the shim must not import anything a native mod loader cannot resolve.
 #    A lazy __android_log_print import is what made a real mod loader fail with
 #    "cannot locate symbol __android_log_print", so guard it here.
@@ -66,10 +70,61 @@ if [ ! -f "$MARKER" ]; then
   exit 1
 fi
 
-# 5. and an explicit CARAMELUI_GADGET wins over the directory search
+# 4b. the gadget was handed a config under the name Frida 17 actually reads — the
+#     gadget path with its extension replaced by .config, beside the gadget — pointing
+#     at the staged script by absolute path. Without it the gadget listens on a port
+#     and never runs the payload, which is the failure this staging exists to avoid.
+RUNTIME="$WORK/.caramelui"
+for staged in libgadget.so libgadget.config payload.js; do
+  if [ ! -f "$RUNTIME/$staged" ]; then
+    echo "FAIL: the shim did not stage $staged" >&2
+    exit 1
+  fi
+done
+if ! grep -q "$RUNTIME/payload.js" "$RUNTIME/libgadget.config"; then
+  echo "FAIL: the staged config does not point at the staged script:" >&2
+  cat "$RUNTIME/libgadget.config" >&2
+  exit 1
+fi
+if ! grep -q '"type": "script"' "$RUNTIME/libgadget.config"; then
+  echo "FAIL: the staged config is not a script interaction" >&2
+  exit 1
+fi
+for wrong in libgadget.config.so libgadget.so.config; do
+  if [ -e "$RUNTIME/$wrong" ]; then
+    echo "FAIL: staged $wrong, a name the gadget does not read" >&2
+    exit 1
+  fi
+done
+
+# 4c. the launcher layout: a package may carry exactly one .so, so the gadget and the
+#     script arrive as gadget.bin and payload.js.
+mkdir -p "$WORK/launcher"
+cp "$WORK/libcaramelui.so" "$WORK/payload.js" "$WORK/launcher/"
+cp "$WORK/libgadget.so" "$WORK/launcher/gadget.bin"
 rm -f "$MARKER"
-cp "$WORK/libgadget.so" "$WORK/other-gadget.so"
-CARAMELUI_TEST_MARKER="$MARKER" CARAMELUI_GADGET="$WORK/other-gadget.so" python3 - "$WORK" <<'PY'
+CARAMELUI_TEST_MARKER="$MARKER" python3 - "$WORK/launcher" <<'PY'
+import ctypes
+import sys
+
+ctypes.CDLL(sys.argv[1] + "/libcaramelui.so", mode=ctypes.RTLD_GLOBAL)
+PY
+if [ ! -f "$MARKER" ]; then
+  echo "FAIL: the launcher names (gadget.bin + payload.js) were not picked up" >&2
+  exit 1
+fi
+if [ ! -f "$WORK/launcher/.caramelui/libgadget.config" ]; then
+  echo "FAIL: the launcher layout was not staged" >&2
+  exit 1
+fi
+
+# 5. and an explicit CARAMELUI_GADGET wins over the directory search, bringing its
+#    script from its own directory
+rm -f "$MARKER"
+mkdir -p "$WORK/elsewhere"
+cp "$WORK/libgadget.so" "$WORK/elsewhere/other-gadget.so"
+cp "$WORK/payload.js" "$WORK/elsewhere/payload.js"
+CARAMELUI_TEST_MARKER="$MARKER" CARAMELUI_GADGET="$WORK/elsewhere/other-gadget.so" python3 - "$WORK" <<'PY'
 import ctypes
 import sys
 
@@ -118,4 +173,118 @@ case "$output" in
   *) echo "FAIL: the shim did not survive a missing gadget" >&2; exit 1 ;;
 esac
 
-echo "ok: the shim loads the gadget next to it, honours CARAMELUI_GADGET, and survives a missing gadget"
+# 8. the mod-loader entry points are exported with the shapes their loaders dlsym.
+#    LeviLauncher's preloader resolves bool PLMod_Load(JavaVM*, const PLModInfo*) and
+#    bool PLMod_Enable/Disable(void), plus void PLMod_Unload(void); the .universe
+#    engines resolve int32_t universe_init(const universe_host_t*),
+#    void universe_tick(uint64_t, float) and void universe_shutdown(void). A wrong
+#    arity would not fail to link, it would bind and then corrupt the call, so the
+#    return types and the table handshake are checked here.
+for symbol in PLMod_Load PLMod_Enable PLMod_Disable PLMod_Unload universe_init universe_tick universe_shutdown; do
+  if ! nm -D --defined-only "$WORK/libcaramelui.so" | awk '{print $3}' | grep -qx "$symbol"; then
+    echo "FAIL: $symbol is not exported" >&2
+    exit 1
+  fi
+done
+
+rm -f "$MARKER"
+CARAMELUI_TEST_MARKER="$MARKER" python3 - "$WORK" <<'PY'
+import ctypes
+import sys
+
+lib = ctypes.CDLL(sys.argv[1] + "/libcaramelui.so")
+
+# The host table the .universe engines build: two u32s then eight pointers, with
+# log last. The shim reads size and abi_version, then the log slot.
+LOG_SLOT = 7
+TABLE_SIZE = 2 * 4 + 8 * 8
+
+log_fn = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
+logged = []
+sink = log_fn(lambda level, message: logged.append(message.decode() if message else ""))
+
+class Host(ctypes.Structure):
+    _fields_ = [("size", ctypes.c_uint32),
+                ("abi_version", ctypes.c_uint32),
+                ("fields", ctypes.c_void_p * 8)]
+
+host = Host(TABLE_SIZE, 1)
+host.fields[LOG_SLOT] = ctypes.cast(sink, ctypes.c_void_p)
+
+init = lib.universe_init
+init.restype = ctypes.c_int32
+init.argtypes = [ctypes.c_void_p]
+if init(ctypes.byref(host)) != 0:
+    raise SystemExit("FAIL: universe_init refused a well-formed host table")
+if not any("gadget is up" in line for line in logged):
+    raise SystemExit("FAIL: universe_init did not use the host log slot: %r" % (logged,))
+
+# A table from another ABI must be refused by number, not called through.
+stale = Host(TABLE_SIZE, 99)
+if init(ctypes.byref(stale)) == 0:
+    raise SystemExit("FAIL: universe_init accepted an ABI version it does not speak")
+
+short = Host(16, 1)
+if init(ctypes.byref(short)) == 0:
+    raise SystemExit("FAIL: universe_init accepted a table too small to hold its log slot")
+
+lib.universe_tick.argtypes = [ctypes.c_uint64, ctypes.c_float]
+lib.universe_tick(7, 0.016)
+lib.universe_shutdown()
+
+load = lib.PLMod_Load
+load.restype = ctypes.c_bool
+load.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+if not load(None, None):
+    raise SystemExit("FAIL: PLMod_Load returned false with a gadget present")
+for name in ("PLMod_Enable", "PLMod_Disable"):
+    function = getattr(lib, name)
+    function.restype = ctypes.c_bool
+    function.argtypes = []
+    if not function():
+        raise SystemExit("FAIL: %s returned false with a gadget present" % name)
+lib.PLMod_Unload()
+PY
+
+if [ ! -f "$MARKER" ]; then
+  echo "FAIL: the mod-loader entry points did not load the gadget" >&2
+  exit 1
+fi
+
+echo "ok: the shim loads the gadget next to it, honours CARAMELUI_GADGET, survives a missing gadget, and answers all three loaders' entry points"
+
+# 9. optional, and the only test that proves the config naming against a real gadget:
+#    point CARAMELUI_REAL_GADGET at a Frida gadget built for this host
+#    (frida-gadget-<version>-linux-x86_64.so, renamed or not) and the shim must make it
+#    run the payload. A gadget that cannot find its config still loads and listens on
+#    127.0.0.1:27042, so "the library loaded" proves nothing on its own — the payload
+#    writing a marker file is the assertion.
+if [ -n "${CARAMELUI_REAL_GADGET:-}" ]; then
+  REAL="$WORK/real"
+  mkdir -p "$REAL"
+  cp "$WORK/libcaramelui.so" "$REAL/"
+  cp "$CARAMELUI_REAL_GADGET" "$REAL/gadget.bin"
+  # The marker path is written into the script: the gadget's JS runtime has no
+  # Process.env to read it from.
+  printf 'const file = new File("%s", "w");\nfile.write("the real gadget ran the real payload\\n");\nfile.flush();\nfile.close();\n' \
+    "$WORK/real-marker.txt" > "$REAL/payload.js"
+  rm -f "$WORK/real-marker.txt"
+  python3 - "$REAL" <<'PY'
+import ctypes
+import os
+import sys
+import time
+
+ctypes.CDLL(sys.argv[1] + "/libcaramelui.so", mode=ctypes.RTLD_GLOBAL)
+marker = os.path.join(sys.argv[1], "..", "real-marker.txt")
+for _ in range(60):
+    time.sleep(0.5)
+    if os.path.exists(marker):
+        break
+PY
+  if [ ! -f "$WORK/real-marker.txt" ]; then
+    echo "FAIL: the real gadget never ran the payload (it probably listened instead)" >&2
+    exit 1
+  fi
+  echo "ok: a real Frida gadget loaded through the shim ran the staged payload"
+fi

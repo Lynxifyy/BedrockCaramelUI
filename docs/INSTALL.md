@@ -33,12 +33,16 @@ a `v*` release:
 
 | file | what it is |
 | --- | --- |
-| `libcaramelui.so` | native loader (`native/build.sh`, NDK): dlopens the gadget next to itself |
+| `libcaramelui.so` | native loader (`native/build.sh`, NDK): stages the gadget with a config and dlopens it |
 | `libgadget.so` | official `frida-gadget` for that ABI |
-| `libgadget.config.so` | JSON config: run `libgadget.script.so` on start |
 | `libgadget.script.so` | the built payload, `.so` name so it can live in `lib/` |
 | `caramelui.js` | the same payload, for `frida -l` |
-| `INSTALL.txt` | the same instructions, shipped inside the zip |
+
+There is no config file to place: Frida 17 reads a gadget's config from
+`<gadget path minus extension>.config` beside the gadget, so `libgadget.config.so` is
+never read, and a gadget without a config listens on a port instead of running the
+payload. The loader writes `libgadget.config` itself, into the app's cache directory
+when `lib/<abi>/` is read-only.
 
 The APK has to (a) contain those files in `lib/<abi>/` and (b) call
 `System.loadLibrary("caramelui")` early, before the engine starts. One line, no
@@ -49,8 +53,7 @@ paths, no gadget plumbing:
 apktool d -f -o work minecraft-26-60.apk
 
 # 2. drop the loader and the gadget in
-cp libcaramelui.so libgadget.so libgadget.config.so libgadget.script.so \
-   work/lib/arm64-v8a/
+cp libcaramelui.so libgadget.so libgadget.script.so work/lib/arm64-v8a/
 
 # 3. load it: one call in the application class
 #    (work/smali*/com/mojang/minecraftpe/MainActivity.smali, in <clinit> or as the
@@ -66,14 +69,14 @@ apksigner sign --ks my-release.jks --out minecraft-caramelui.apk aligned.apk
 adb install -r minecraft-caramelui.apk
 ```
 
-If `libgadget.config.so` is not picked up (older gadgets or unusual install paths),
-either put an absolute `"path"` in it, or set `CARAMELUI_GADGET` to the gadget's
-absolute path — the loader honours it and falls back to "next to me" otherwise.
+If the gadget is somewhere else, set `CARAMELUI_GADGET` to its absolute path — the
+loader honours it and falls back to "next to me" otherwise. `CARAMELUI_RUNTIME`
+chooses where the staged copy and its config go.
 
 Notes that save time:
 
 * Keep `android:extractNativeLibs="true"` in the manifest, otherwise the `lib/`
-  files stay compressed inside the APK and the gadget config cannot be read.
+  files stay compressed inside the APK and cannot be dlopened from `lib/<abi>/`.
 * A signature change means uninstalling the original app — which deletes worlds.
   Back up `Android/data/com.mojang.minecraftpe` first.
 * The loader and the gadget log to logcat:
@@ -87,9 +90,10 @@ Notes that save time:
 Launchers (CaramelClient and friends) dlopen native mods from their own cache
 directory instead of calling `System.loadLibrary`. Two things matter there:
 
-* keep all four files inside the mod folder, because the loader looks for
-  `libgadget.so` next to itself:
-  `mods/caramelui/{libcaramelui.so, libgadget.so, libgadget.config.so, libgadget.script.so}`
+* keep the gadget and the payload inside the mod folder, because the loader looks
+  for them next to itself: `mods/caramelui/{libcaramelui.so, gadget.bin, payload.js}`.
+  They are not named `.so` because a preload-native package may carry exactly one
+  `.so` — the entry — and LeviLauncher refuses the import otherwise.
 * the loader must not import anything outside libc/libdl. Older builds linked no
   liblog and left `__android_log_print` lazy, which fails the load with
   `cannot locate symbol "__android_log_print"` in a namespace without liblog.
@@ -97,9 +101,12 @@ directory instead of calling `System.loadLibrary`. Two things matter there:
   depends on `libc.so` + `libdl.so` only, and CI rejects any other import
   (`-Wl,--no-undefined` plus a `readelf` check, so it cannot come back).
 * the loader looks for the gadget in this order: `$CARAMELUI_GADGET`, then
-  `libgadget.so` next to itself, then the bare name through the dynamic linker
-  (which covers the patched-APK `lib/<abi>/` case). If none exists it logs
-  `E/CaramelUI: no gadget found` and the game keeps running unmodified.
+  `libgadget.so` or `gadget.bin` next to itself, then the bare name through the
+  dynamic linker (which covers the patched-APK `lib/<abi>/` case). It stages the
+  gadget and the script into `.caramelui/` beside itself — or into the app's cache
+  directory when that is read-only — writes the config there, and loads the copy.
+  If none exists it logs `E/CaramelUI: no gadget found` and the game keeps running
+  unmodified.
 
 ## 3. Emulator with `LD_PRELOAD` (development)
 
@@ -110,7 +117,9 @@ game under a shell with the gadget preloaded:
 adb shell "setprop wrap.com.mojang.minecraftpe 'LD_PRELOAD=/data/local/tmp/libgadget.so'"
 ```
 
-The gadget then behaves as in option 2, with the config next to it. This is handy
+The gadget then behaves as in option 2, but it needs a config beside it by hand
+(`libgadget.config` next to `libgadget.so`, not `.config.so`), because this route
+bypasses the loader that would write one. This is handy
 for iterating on the payload, but it only works where the property is honoured.
 
 ## Troubleshooting

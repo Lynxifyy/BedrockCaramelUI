@@ -85,30 +85,37 @@ frida -U -f com.mojang.minecraftpe -l /data/local/tmp/caramelui.js
 `frida -U -f` spawns Minecraft, loads the script before the engine starts, and
 drops you into a REPL where the [`caramel` RPC](#console) is available.
 
-### No root: patched APK
+### No root: patched APK or launcher
 
-CI builds one zip per ABI (`caramelui-arm64-v8a.zip`, `-armeabi-v7a`, `-x86_64`)
-from `build.yml` → Artifacts, or from a `v*` tag's release. Each zip holds:
+CI builds the release packages from `build.yml` → Artifacts, or attaches them to a
+`v*` tag's release:
 
 | file | what |
 | --- | --- |
-| `libcaramelui.so` | native loader built with the NDK — dlopens the gadget next to itself |
-| `libgadget.so` | the official Frida gadget |
-| `libgadget.config.so` | gadget config: run `libgadget.script.so` |
-| `libgadget.script.so` | the bundled payload |
-| `caramelui.js` | the same payload for `frida -l` |
+| `CaramelUI-<version>-<abi>.zip` | the mod folder: `manifest.json`, `libcaramelui.so`, `gadget.bin`, `payload.js`, `icon.png` |
+| `CaramelUI.levipack` | the same folder in one file, for LeviLauncher's import button |
+| `CaramelUI-<version>-LeviLauncher-<abi>.zip` | the `.levipack` plus the loose files, so one download covers both routes |
+| `CaramelUI-<version>-<abi>.universe` | the engine-mod package for CaramelClient (SweetLoader / RustyLoader) |
 
-Drop the four `.so` files into `lib/<abi>/` of a repacked APK and add a single line
-to `MainActivity` — `System.loadLibrary("caramelui")`. No absolute paths, no smali
-surgery around the gadget itself. Steps and the signing caveats are in
-[docs/INSTALL.md](docs/INSTALL.md#no-root-patched-apk).
+The mod folder holds exactly one `.so` — the loader. The gadget and the payload travel
+as `gadget.bin` and `payload.js` because a preload-native package with a second `.so` is
+refused, and the loader stages them with a config of its own making; see
+[docs/GADGET.txt](docs/GADGET.txt) for why the packaged names are not the names the
+gadget is given.
+
+For a repacked APK, take the files from `dist/<abi>/` instead: aapt keeps only `lib*.so`
+under `lib/`, so copy `libcaramelui.so`, `libgadget.so` and `libgadget.script.so` into
+`lib/<abi>/` and add a single line to `MainActivity` — `System.loadLibrary("caramelui")`.
+No absolute paths, no smali surgery around the gadget itself, no config file. Steps and
+the signing caveats are in [docs/INSTALL.md](docs/INSTALL.md#no-root-patched-apk).
 
 Build them yourself:
 
 ```sh
 sh native/build.sh "$ANDROID_NDK_HOME" dist   # libcaramelui.so per ABI
-sh tools/fetch_gadget.sh --abi arm64-v8a      # libgadget*.so into dist/arm64-v8a/
-sh native/test_loader.sh                     # host test: the shim really loads a gadget
+sh tools/fetch_gadget.sh --abi arm64-v8a      # libgadget.so + libgadget.script.so
+sh native/test_loader.sh                      # host test: the shim really loads a gadget
+python3 tools/package_mods.py                 # -> dist/packaged/<abi>/ (every package)
 ```
 
 ## Use

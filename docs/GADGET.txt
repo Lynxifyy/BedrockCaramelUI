@@ -7,21 +7,25 @@ lib/<abi>/ directory.
 Files
 -----
 
-  libcaramelui.so         native loader: dlopens the gadget next to itself.
-                          This is the only library you have to load from Java.
+  libcaramelui.so         native loader: finds the gadget beside itself, stages it
+                          with a config of its own making, and loads it. This is the
+                          only library you have to load from Java.
   libgadget.so            the official Frida gadget (frida-gadget), renamed.
-  libgadget.config.so     gadget config: run libgadget.script.so on start.
   libgadget.script.so     the CaramelUI payload (JavaScript, .so name so it can
                           live in lib/).
   caramelui.js            the same payload, for `frida -U -f ... -l caramelui.js`.
-  SHA256SUMS              hashes of the files above.
+
+There is no config file. The loader writes one, because Frida 17 reads a gadget's
+config from `<gadget path minus extension>.config` beside the gadget: for
+libgadget.so that is libgadget.config, and it ignores libgadget.config.so. A gadget
+that finds no config does not fail — it listens on 127.0.0.1:27042 and never runs
+the payload, which looks like a working install and then does nothing.
 
 Install (no root)
 -----------------
 
   apktool d -f -o work minecraft.apk
-  cp libcaramelui.so libgadget.so libgadget.config.so libgadget.script.so \
-     work/lib/<abi>/
+  cp libcaramelui.so libgadget.so libgadget.script.so work/lib/<abi>/
 
 Then add one call to the app so the loader runs. In
 work/smali*/com/mojang/minecraftpe/MainActivity.smali, inside onCreate (or in
@@ -38,37 +42,44 @@ Rebuild, align, sign, install:
   adb install -r minecraft-caramelui.apk
 
 Keep android:extractNativeLibs="true" in the manifest, otherwise the files stay
-compressed inside the APK and the gadget cannot read its config.
+compressed inside the APK and the gadget cannot be loaded from lib/<abi>/.
 
-Launcher-style install (native mod loaders such as CaramelClient)
----------------------------------------------------------------
+Launcher-style install (native mod loaders such as LeviLauncher, CaramelClient)
+------------------------------------------------------------------------------
 
-Some launchers load native mods with dlopen() from their own cache directory
-instead of System.loadLibrary(). Ship all four files in the mod's folder — the
-loader looks for libgadget.so next to itself, wherever that ends up:
+A preload-native package may carry exactly one .so — LeviLauncher counts them and
+refuses the import otherwise — so the mod folder uses names that are not .so:
 
   mods/caramelui/libcaramelui.so
-  mods/caramelui/libgadget.so
-  mods/caramelui/libgadget.config.so
-  mods/caramelui/libgadget.script.so
+  mods/caramelui/gadget.bin       (the Frida gadget)
+  mods/caramelui/payload.js       (the payload)
+  mods/caramelui/manifest.json
+
+The loader accepts the gadget as libgadget.so or gadget.bin and the payload as
+libgadget.script.so or payload.js, then stages both into .caramelui/ beside itself
+as libgadget.so, libgadget.config and the payload, and loads that copy. Hard links
+are used where the filesystem allows them, so the 40 MB gadget is not copied.
+
+When the mod folder is read-only — the patched-APK case, where it is lib/<abi>/
+inside the app — the staged copy goes to the app's own cache directory instead,
+found from /proc/self/cmdline. CARAMELUI_RUNTIME overrides the location.
 
 libcaramelui.so depends only on libc and libdl. Logging is resolved at run time
 with dlsym("__android_log_print"), so a namespace without liblog cannot make it
 fail with "cannot locate symbol \"__android_log_print\"". If the gadget cannot be
 loaded you get an "E/CaramelUI: dlopen(...) failed" line and the game still runs.
-
-If the config is not found, point the gadget at the script with an absolute path
-in libgadget.config.so ("path": "/data/app/.../lib/<abi>/libgadget.script.so"),
-or set CARAMELUI_GADGET to the gadget's absolute path when the loader cannot
-locate it next to itself.
+CARAMELUI_GADGET points the loader at a gadget somewhere else.
 
 Verifying it loaded
 -------------------
 
   adb logcat -s CaramelUI:* frida:*
 
-  I/CaramelUI: loaded /data/app/.../lib/arm64-v8a/libgadget.so
+  I/CaramelUI: loaded /data/user/0/com.mojang.minecraftpe/cache/.caramelui/libgadget.so
   ... frida: CaramelUI 26.60.4 hooks installed
+
+A line saying the gadget loaded but no frida line means the payload did not run:
+check that the script sits beside the gadget, or that logcat shows the staged path.
 
 In the game, the corner badge ("RGB - route") proves the overlay is drawing. If
 the badge is there but the menu is not skinned, the route did not match: run

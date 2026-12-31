@@ -2,10 +2,13 @@
 # Packages the payload as a Frida gadget, per ABI, ready to drop into an APK:
 #
 #   <out>/<abi>/libgadget.so          frida-gadget renamed for lib/ loading
-#   <out>/<abi>/libgadget.config.so   JSON config: run the script below
 #   <out>/<abi>/libgadget.script.so   the built payload (JS, .so name so it can
 #                                     live in lib/<abi>/ next to the gadget)
 #   <out>/<abi>/caramelui.js          the same payload for `frida -l`
+#
+# There is no config file: libcaramelui.so writes one when it stages the gadget. Frida
+# 17 reads the config from `<gadget path minus extension>.config` beside the gadget and
+# ignores `libgadget.config.so`, so a shipped config was a file the gadget never read.
 #
 # The native loader (native/build.sh -> libcaramelui.so) dlopens the gadget, so a
 # patched APK only needs System.loadLibrary("caramelui"). See docs/INSTALL.md.
@@ -100,16 +103,6 @@ for abi in $(echo "$ABIS" | tr ',' ' '); do
     python3 -c 'import lzma,sys; sys.stdout.buffer.write(lzma.open(sys.argv[1]).read())' \
       "$TMP/$archive" > "$dir/libgadget.so"
   fi
-
-  cat > "$dir/libgadget.config.so" <<'JSON'
-{
-  "interaction": {
-    "type": "script",
-    "path": "libgadget.script.so",
-    "on_change": "reload"
-  }
-}
-JSON
 
   cp "$OUT/caramelui.js" "$dir/libgadget.script.so"
   cp "$OUT/caramelui.js" "$dir/caramelui.js"

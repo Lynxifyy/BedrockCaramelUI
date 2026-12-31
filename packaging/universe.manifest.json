@@ -1,0 +1,18 @@
+{
+  "id": "caramelui",
+  "name": "CaramelUI",
+  "version": "1.0.0",
+  "author": "Lynxifyy",
+  "min_client_version": "1.0.0",
+  "abi": "arm64-v8a",
+  "native_libs": [
+    "lib/libcaramelui.so"
+  ],
+  "berry_api_dependencies": [],
+  "hooks": [],
+  "dependencies": [],
+  "permissions": [
+    "read_memory",
+    "ui"
+  ]
+}

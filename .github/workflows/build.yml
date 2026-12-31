@@ -4,10 +4,14 @@ name: build
 #
 #   libcaramelui.so       native loader, compiled per ABI with the NDK
 #   libgadget.so          official Frida gadget, per ABI
-#   libgadget.config.so   gadget config (JSON)
 #   libgadget.script.so   the bundled CaramelUI payload
 #
-# and uploads one zip per ABI. Push a v* tag to attach them to a release.
+# then packages them for the launchers (tools/package_mods.py): the mod folder zip,
+# the .levipack, the LeviLauncher zip with both routes, and the .universe for
+# CaramelClient. Push a v* tag to attach them to a release.
+#
+# No config file is built: Frida 17 reads <gadget minus extension>.config beside the
+# gadget, so libgadget.config.so was never read; the loader writes the config itself.
 
 on:
   push:
@@ -52,11 +56,25 @@ jobs:
       - name: Payload tests
         run: node --test tests/*.test.js
 
-      - name: Offset verifier compiles
-        run: python3 -m py_compile tools/verify_offsets.py
+      - name: Packaging tests
+        run: node --test tests/packaging.test.js
+
+      - name: Python tools compile
+        run: python3 -m py_compile tools/*.py
 
       - name: Native loader builds and loads a gadget (host)
         run: sh native/test_loader.sh
+
+      # The only test that proves the gadget config naming against a real gadget: a
+      # gadget that cannot find its config still loads and listens on a port, so the
+      # assertion is that the payload actually ran.
+      - name: Real Frida gadget runs the payload through the loader (host)
+        run: |
+          set -eu
+          curl -fsSL -o /tmp/frida-gadget.so.xz \
+            "https://github.com/frida/frida/releases/download/$FRIDA_VERSION/frida-gadget-$FRIDA_VERSION-linux-x86_64.so.xz"
+          xz -dc /tmp/frida-gadget.so.xz > /tmp/frida-gadget.so
+          CARAMELUI_REAL_GADGET=/tmp/frida-gadget.so sh native/test_loader.sh
 
       - name: Shell scripts parse
         run: |
@@ -105,13 +123,15 @@ jobs:
           set -eu
           dir="dist/${{ matrix.abi }}"
           ls -l "$dir"
-          # libgadget.config.so is JSON, not an object file.
           for so in "$dir/libcaramelui.so" "$dir/libgadget.so"; do
             file "$so"
             file "$so" | grep -q 'ELF'
           done
-          grep -q '"interaction"' "$dir/libgadget.config.so"
-          grep -q 'libgadget.script.so' "$dir/libgadget.config.so"
+          # A config file is a bug now: the gadget never reads it, and the loader
+          # writes its own into the app's cache directory.
+          if [ -e "$dir/libgadget.config.so" ]; then
+            echo "libgadget.config.so is shipped again; Frida 17 does not read it"; exit 1
+          fi
           grep -q 'function' "$dir/libgadget.script.so"
           # The loader must be a real shared object with a NEEDED entry and the
           # JNI entry point System.loadLibrary() looks for.
@@ -150,17 +170,27 @@ jobs:
           sha256sum ./* > SHA256SUMS
           cat SHA256SUMS
 
-      - name: Package
+      # The APK layout, unchanged from dist/: only lib*.so names survive aapt under
+      # lib/, so this zip is what goes into a repacked APK.
+      - name: Package the APK layout
         run: |
           set -eu
           cd dist
-          zip -qr "caramelui-${{ matrix.abi }}.zip" "${{ matrix.abi }}"
-          unzip -l "caramelui-${{ matrix.abi }}.zip"
+          zip -qr "CaramelUI-${{ matrix.abi }}-apk-libs.zip" "${{ matrix.abi }}"
+          unzip -l "CaramelUI-${{ matrix.abi }}-apk-libs.zip"
+
+      - name: Package for the launchers
+        run: |
+          set -eu
+          python3 tools/package_mods.py --abi "${{ matrix.abi }}"
+          python3 tools/package_mods.py --abi "${{ matrix.abi }}" --check
 
       - uses: actions/upload-artifact@v4
         with:
           name: caramelui-${{ matrix.abi }}
-          path: dist/caramelui-${{ matrix.abi }}.zip
+          path: |
+            dist/CaramelUI-${{ matrix.abi }}-apk-libs.zip
+            dist/packaged/${{ matrix.abi }}/*
           if-no-files-found: error
           retention-days: 30
 
@@ -191,15 +221,32 @@ jobs:
         with:
           files: |
             artifacts/*.zip
+            artifacts/*.levipack
+            artifacts/*.universe
+            artifacts/*.sha256
             dist/caramelui.js
           generate_release_notes: true
           body: |
             CaramelUI ${{ github.ref_name }} — Minecraft Bedrock 1.26.60.04 (arm64-v8a).
 
-            Pick the zip for your device's ABI. Each contains `libcaramelui.so`
-            (native loader), `libgadget.so` (Frida gadget ${{ env.FRIDA_VERSION }}),
-            `libgadget.config.so`, `libgadget.script.so`, `caramelui.js` and
-            `INSTALL.txt`. Rooted setups can use `caramelui.js` directly with
+            Install with your launcher's import button:
+
+            * `CaramelUI-<version>-<abi>.zip` — the mod folder (`manifest.json`,
+              `libcaramelui.so`, `gadget.bin`, `payload.js`, `icon.png`). Import it as
+              a preload-native mod, or copy it into a mod folder by hand.
+            * `CaramelUI.levipack` — the same folder in one file, for LeviLauncher.
+            * `CaramelUI-<version>-LeviLauncher-<abi>.zip` — the `.levipack` plus the
+              loose files, so one download covers both routes.
+            * `CaramelUI-<version>-<abi>.universe` — the engine-mod package for
+              CaramelClient (SweetLoader / RustyLoader).
+            * `CaramelUI-<abi>-apk-libs.zip` — `libcaramelui.so`, `libgadget.so` and
+              `libgadget.script.so` for `lib/<abi>/` of a repacked APK.
+
+            The mod folder carries exactly one `.so` (the loader) because a
+            preload-native package with a second one is refused; the Frida gadget
+            (${{ env.FRIDA_VERSION }}) and the payload travel as `gadget.bin` and
+            `payload.js` and the loader stages them with a config of its own making.
+            Rooted setups can use `caramelui.js` directly with
             `frida -U -f com.mojang.minecraftpe -l caramelui.js`.
 
             Offsets are signature-checked at run time; a different game build is
