@@ -103,6 +103,16 @@ refused, and the loader stages them with a config of its own making; see
 [docs/GADGET.txt](docs/GADGET.txt) for why the packaged names are not the names the
 gadget is given.
 
+Inside a preload-native package the loader waits for the host: LeviLauncher loads the
+entry twice — `System.load()` on its own copy of the package, then the preloader's
+`dlopen()` of the original and `PLMod_Load` — and two gadgets in one process fight over
+the same channel, which surfaces as `Failed to load mod CaramelUI: Failed to finish
+native initialization`. So the loader stages into `<mod folder>/data/caramelui`
+(`data` is the one folder LeviLauncher's copy step skips), loads exactly one gadget,
+and reuses it through `/proc/self/maps` when the second copy of the library asks. It
+writes `<mod folder>/loader.log` as it goes, with the linker's own reason for anything
+that fails.
+
 For a repacked APK, take the files from `dist/<abi>/` instead: aapt keeps only `lib*.so`
 under `lib/`, so copy `libcaramelui.so`, `libgadget.so` and `libgadget.script.so` into
 `lib/<abi>/` and add a single line to `MainActivity` — `System.loadLibrary("caramelui")`.
@@ -238,6 +248,9 @@ The script exposes `rpc.exports`, which `frida`'s REPL wraps as `caramel`:
   needs a new profile from that build's library; the payload refuses to hook
   rather than guess.
 * **Use it on your own copy of the game.** Nothing here ships Mojang code.
+* **The loader leaves files behind.** `data/caramelui/` in the mod folder holds the
+  staged gadget, its config and `loader.log`; the mod folder holds the log too. They are
+  a copy (or a hard link) of `gadget.bin`, not a second download.
 
 ## Licence
 

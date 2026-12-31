@@ -2,8 +2,11 @@
   "type": "preload-native",
   "name": "CaramelUI",
   "author": "Lynxifyy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "libcaramelui.so",
-  "minecraft_versions": ["1.26.60.04", "1.26.33.1"],
+  "minecraft_versions": [
+    "1.26.60.04",
+    "1.26.33.1"
+  ],
   "icon": "icon.png"
 }

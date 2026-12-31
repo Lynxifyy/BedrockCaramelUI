@@ -64,10 +64,47 @@
 #define JNI_VERSION_1_6 0x00010006
 #endif
 
+/*
+ * The preload-native host's PLModInfo, from preloader-android src/pl/legacy/LegacyMod.h
+ * (the struct PLMod_Load is handed). Only `size` and `mod_root_path` are read: a newer
+ * preloader may append fields, so nothing past what `size` covers is touched.
+ *
+ * `mod_root_path` is the point: LeviLauncher copies a package into its cache and loads
+ * the entry from there, but keeps the gadget and the script in the package, so the
+ * library's own directory is the wrong place to look for them.
+ */
+typedef struct {
+  uint32_t size;
+  const char *mod_id;
+  const char *display_name;
+  const char *author;
+  const char *version;
+  const char *entry_path;
+  const char *entry_file_name;
+  const char *library_path;
+  const char *icon_path;
+  const char *manifest_path;
+  const char *mod_root_path;
+} pl_mod_info;
+
+static char g_mod_root[PATH_MAX];
+
 typedef int (*log_print_fn)(int priority, const char *tag, const char *format, ...);
 typedef int (*log_write_fn)(int priority, const char *tag, const char *text);
 
 static void *g_gadget = NULL;
+
+/*
+ * The second half of the log: a file. LeviLauncher shows its own log inside the app
+ * and not logcat, so a user reporting "Failed to finish native initialization" has
+ * nothing to paste. Every line written to logcat is appended to `<dir>/loader.log` as
+ * well, and the file is created as soon as a writable directory is known — before
+ * anything can fail.
+ */
+static char g_log_path[PATH_MAX];
+
+static void log_set_dir(const char *dir);
+static void log_to_file(const char *line);
 
 static void log_line(int priority, const char *format, ...) {
   char message[512];
@@ -75,6 +112,7 @@ static void log_line(int priority, const char *format, ...) {
   va_start(args, format);
   vsnprintf(message, sizeof(message), format, args);
   va_end(args);
+  log_to_file(message);
 
   const char *prefix = priority == CARAMEL_LOG_ERROR ? "E/" CARAMEL_TAG ": " : "I/" CARAMEL_TAG ": ";
 
@@ -175,6 +213,36 @@ static int join_path(char *out, size_t size, const char *dir, const char *name) 
   return written > 0 && (size_t)written < size ? 0 : -1;
 }
 
+#define LOG_FILE "loader.log"
+
+static void log_set_dir(const char *dir) {
+  if (dir == NULL || dir[0] == '\0') {
+    return;
+  }
+  char path[PATH_MAX];
+  if (join_path(path, sizeof(path), dir, LOG_FILE) != 0) {
+    return;
+  }
+  FILE *probe = fopen(path, "a");
+  if (probe == NULL) {
+    return; /* a read-only directory (the APK's lib/<abi>/) is not a log target */
+  }
+  fclose(probe);
+  snprintf(g_log_path, sizeof(g_log_path), "%s", path);
+}
+
+static void log_to_file(const char *line) {
+  if (g_log_path[0] == '\0') {
+    return;
+  }
+  FILE *file = fopen(g_log_path, "a");
+  if (file == NULL) {
+    return;
+  }
+  fprintf(file, "%s\n", line);
+  fclose(file);
+}
+
 static int file_exists(const char *path) {
   struct stat info;
   return stat(path, &info) == 0 && S_ISREG(info.st_mode);
@@ -236,8 +304,11 @@ static int copy_file(const char *from, const char *to) {
 
 /*
  * Stage `from` at `to` without copying when the filesystem allows it: a hard link
- * first (the gadget is 40 MB), then a symlink, then a copy. An already staged file of
- * the same size is left alone, so a second launch costs one stat().
+ * first (the gadget is 40 MB), then a copy. An already staged file of the same size
+ * and mtime is left alone, so a second launch costs two stat() calls. No symlink: a
+ * link that resolves to a directory the process cannot dlopen from (external storage)
+ * stages successfully and then fails at load time, which is a worse failure than the
+ * copy this fallback exists to avoid.
  */
 static int stage_file(const char *from, const char *to) {
   struct stat source;
@@ -250,7 +321,7 @@ static int stage_file(const char *from, const char *to) {
     return 0;
   }
   unlink(to);
-  if (link(from, to) == 0 || symlink(from, to) == 0) {
+  if (link(from, to) == 0) {
     return 0;
   }
   return copy_file(from, to);
@@ -274,10 +345,28 @@ static int write_config(const char *path, const char *script) {
   return fclose(file) == 0 ? 0 : -1;
 }
 
-/* Create (or reuse) `<base>/.caramelui`, and prove it is writable before staging a
- * 40 MB file into it. */
-static int prepare_runtime_dir(char *out, size_t size, const char *base) {
-  if (base == NULL || base[0] == '\0' || join_path(out, size, base, RUNTIME_DIR) != 0) {
+/* Create (or reuse) the runtime directory under `base`, and prove it is writable
+ * before staging a 40 MB file into it.
+ *
+ * A preload-native host fingerprints and copies a mod package before loading it, and
+ * skips the package's top-level `data` and `config` folders while doing it —
+ * LeviLauncher does (isRuntimeDirectory in ModNativeLoader) because those are where
+ * the preloader puts per-mod data. Staging into `<mod root>/data/caramelui` therefore
+ * keeps a 40 MB staged gadget out of that copy, and keeps the path identical whether
+ * the host loads the library from the package or from its cache copy of it.
+ */
+static int prepare_runtime_dir(char *out, size_t size, const char *base, int mod_root) {
+  if (base == NULL || base[0] == '\0') {
+    return -1;
+  }
+  if (mod_root) {
+    char data[PATH_MAX];
+    if (join_path(data, sizeof(data), base, "data") != 0 ||
+        (mkdir(data, 0700) != 0 && errno != EEXIST) ||
+        join_path(out, size, data, "caramelui") != 0) {
+      return -1;
+    }
+  } else if (join_path(out, size, base, RUNTIME_DIR) != 0) {
     return -1;
   }
   if (mkdir(out, 0700) != 0 && errno != EEXIST) {
@@ -327,10 +416,37 @@ static int own_package(char *out, size_t size) {
 }
 
 /*
+ * dlopen with every flag combination worth trying, and log the reason for each
+ * failure. Frida 17's gadget is linked BIND_NOW, so RTLD_LAZY cannot rescue it, but
+ * other gadget builds exist and the four combinations cost nothing. The dlerror() text
+ * is the point: "the gadget did not load" with no reason is the message this log file
+ * exists to stop producing.
+ */
+static void *dlopen_any_flags(const char *path) {
+  static const int flags[] = {
+      RTLD_NOW | RTLD_GLOBAL, RTLD_NOW, RTLD_LAZY | RTLD_GLOBAL, RTLD_LAZY,
+  };
+  for (size_t index = 0; index < sizeof(flags) / sizeof(flags[0]); index++) {
+    void *handle = dlopen(path, flags[index]);
+    if (handle != NULL) {
+      return handle;
+    }
+    LOGE("dlopen(%s) flags=0x%x failed: %s", path, (unsigned)flags[index], dlerror());
+  }
+  return NULL;
+}
+
+typedef struct {
+  const char *dir;
+  int mod_root;
+} stage_base;
+
+/*
  * Stage the gadget and its script into a writable directory and load the staged copy.
  * Returns the handle, or NULL when the pair was not found or nowhere is writable.
  */
-static void *load_staged_gadget(const char *own, const char *gadget, const char *script) {
+static void *load_staged_gadget(const char *mod_root, const char *own, const char *gadget,
+                                const char *script) {
   char cache[PATH_MAX];
   int have_cache = 0;
   char package[128];
@@ -342,15 +458,20 @@ static void *load_staged_gadget(const char *own, const char *gadget, const char 
     }
   }
 
-  const char *bases[3];
+  stage_base bases[4];
   int base_count = 0;
   const char *override = getenv("CARAMELUI_RUNTIME");
   if (override != NULL && override[0] != '\0') {
-    bases[base_count++] = override;
+    bases[base_count++] = (stage_base){override, 0};
   }
-  bases[base_count++] = own;
+  if (mod_root != NULL && mod_root[0] != '\0') {
+    bases[base_count++] = (stage_base){mod_root, 1};
+  }
+  if (own != NULL && own[0] != '\0') {
+    bases[base_count++] = (stage_base){own, 0};
+  }
   if (have_cache) {
-    bases[base_count++] = cache;
+    bases[base_count++] = (stage_base){cache, 0};
   }
 
   const char *script_name = strrchr(script, '/');
@@ -358,7 +479,9 @@ static void *load_staged_gadget(const char *own, const char *gadget, const char 
 
   for (int index = 0; index < base_count; index++) {
     char runtime[PATH_MAX];
-    if (bases[index] == NULL || prepare_runtime_dir(runtime, sizeof(runtime), bases[index]) != 0) {
+    if (prepare_runtime_dir(runtime, sizeof(runtime), bases[index].dir,
+                            bases[index].mod_root) != 0) {
+      LOGE("no writable staging directory under %s", bases[index].dir);
       continue;
     }
     char staged_gadget[PATH_MAX];
@@ -369,33 +492,117 @@ static void *load_staged_gadget(const char *own, const char *gadget, const char 
         join_path(staged_config, sizeof(staged_config), runtime, STAGED_CONFIG) != 0) {
       continue;
     }
+    /* An earlier copy of this library in the same process — a preload-native host
+     * dlopens the entry a second time from the package after System.load() loaded it
+     * from its cache — already staged the pair here. The gadget's state is per
+     * process and dlopen() of the same path returns the same instance, so reuse it
+     * instead of staging another 40 MB and starting a second gadget. */
+    if (file_exists(staged_gadget) && file_exists(staged_config)) {
+      void *existing = dlopen(staged_gadget, RTLD_NOLOAD | RTLD_NOW);
+      if (existing != NULL) {
+        LOGI("the gadget was already loaded from %s", staged_gadget);
+        log_set_dir(runtime);
+        return existing;
+      }
+    }
     if (stage_file(gadget, staged_gadget) != 0 || stage_file(script, staged_script) != 0 ||
         write_config(staged_config, staged_script) != 0) {
       LOGE("could not stage the gadget in %s", runtime);
       continue;
     }
-    void *handle = dlopen(staged_gadget, RTLD_NOW | RTLD_GLOBAL);
+    void *handle = dlopen_any_flags(staged_gadget);
     if (handle != NULL) {
       LOGI("loaded %s (staged in %s)", staged_gadget, runtime);
+      log_set_dir(runtime);
       return handle;
     }
-    LOGE("dlopen(%s) failed: %s", staged_gadget, dlerror());
   }
   return NULL;
 }
 
 /*
- * Tried in order: $CARAMELUI_GADGET, the gadget beside this library (the usual case —
- * launchers copy the mod folder, a patched APK keeps it in lib/<abi>/), then the bare
- * name so the dynamic linker can find it in the app's own lib directory.
+ * Is a Frida gadget already mapped into this process?
+ *
+ * The gadget exports nothing at all (every entry in its .dynsym is UND), so dlsym()
+ * cannot see it, and a host that loads this library twice — LeviLauncher calls
+ * System.load() on its cache copy and then has the preloader dlopen the package copy —
+ * would otherwise stage and start a second gadget. Two gadgets in one process fight
+ * over the same channel and the second dlopen is where "Failed to finish native
+ * initialization" comes from. /proc/self/maps is readable for the app's own process and
+ * names every mapped file, staged name included.
  */
-static void *ensure_gadget(void) {
+static int gadget_already_mapped(char *out, size_t size) {
+  FILE *maps = fopen("/proc/self/maps", "r");
+  if (maps == NULL) {
+    return 0;
+  }
+  int found = 0;
+  char line[PATH_MAX + 160];
+  while (!found && fgets(line, sizeof(line), maps) != NULL) {
+    char *path = strchr(line, '/');
+    if (path == NULL) {
+      continue;
+    }
+    char *newline = strchr(path, '\n');
+    if (newline != NULL) {
+      *newline = '\0';
+    }
+    const char *base = strrchr(path, '/');
+    base = base != NULL ? base + 1 : path;
+    if (strcmp(base, STAGED_GADGET) != 0) {
+      continue;
+    }
+    if (snprintf(out, size, "%s", path) < (int)size) {
+      found = 1;
+    }
+  }
+  fclose(maps);
+  return found;
+}
+
+/*
+ * Tried in order: $CARAMELUI_GADGET, the mod's own folder when the host names it (a
+ * preload-native host loads the entry from a copy of the package and leaves the data
+ * behind), the folder beside this library (a patched APK, and every host that stages
+ * the whole package), then the bare names so the dynamic linker can find them in the
+ * app's own lib directory.
+ */
+static void *ensure_gadget(const char *mod_root) {
   if (g_gadget != NULL) {
     return g_gadget;
+  }
+  if (mod_root != NULL && mod_root[0] != '\0') {
+    snprintf(g_mod_root, sizeof(g_mod_root), "%s", mod_root);
+    log_set_dir(mod_root);
+  } else if (g_mod_root[0] != '\0') {
+    mod_root = g_mod_root;
+  }
+
+  char mapped[PATH_MAX];
+  if (gadget_already_mapped(mapped, sizeof(mapped))) {
+    g_gadget = dlopen(mapped, RTLD_NOLOAD | RTLD_NOW);
+    if (g_gadget != NULL) {
+      LOGI("the gadget is already loaded in this process from %s", mapped);
+      return g_gadget;
+    }
+    LOGE("%s is mapped but cannot be reopened; staging another copy", mapped);
   }
 
   char own[PATH_MAX];
   int have_own = own_directory(own, sizeof(own)) == 0;
+  if (!have_own) {
+    LOGE("cannot locate this library's own directory");
+  }
+
+  const char *search[2];
+  int search_count = 0;
+  if (mod_root != NULL && mod_root[0] != '\0') {
+    search[search_count++] = mod_root;
+  }
+  if (have_own) {
+    search[search_count++] = own;
+  }
+
   char gadget[PATH_MAX];
   char script[PATH_MAX];
   int have_gadget = 0;
@@ -404,8 +611,8 @@ static void *ensure_gadget(void) {
   const char *override = getenv("CARAMELUI_GADGET");
   if (override != NULL && override[0] != '\0' &&
       snprintf(gadget, sizeof(gadget), "%s", override) < (int)sizeof(gadget)) {
-    have_gadget = 1;
     /* A gadget given by path brings its script from its own directory. */
+    have_gadget = file_exists(gadget);
     char directory[PATH_MAX];
     if (snprintf(directory, sizeof(directory), "%s", override) < (int)sizeof(directory)) {
       char *slash = strrchr(directory, '/');
@@ -415,34 +622,43 @@ static void *ensure_gadget(void) {
                                   sizeof(script)) == 0;
       }
     }
-  } else if (have_own) {
-    have_gadget =
-        find_beside(own, GADGET_NAMES, GADGET_NAME_COUNT, gadget, sizeof(gadget)) == 0;
+    if (!have_gadget) {
+      LOGE("$CARAMELUI_GADGET names %s, which is not a file", override);
+    }
   }
-  if (!have_script && have_own) {
-    have_script =
-        find_beside(own, SCRIPT_NAMES, SCRIPT_NAME_COUNT, script, sizeof(script)) == 0;
+
+  for (int index = 0; index < search_count && !(have_gadget && have_script); index++) {
+    char found_gadget[PATH_MAX];
+    char found_script[PATH_MAX];
+    if (find_beside(search[index], GADGET_NAMES, GADGET_NAME_COUNT, found_gadget,
+                    sizeof(found_gadget)) == 0 &&
+        find_beside(search[index], SCRIPT_NAMES, SCRIPT_NAME_COUNT, found_script,
+                    sizeof(found_script)) == 0) {
+      snprintf(gadget, sizeof(gadget), "%s", found_gadget);
+      snprintf(script, sizeof(script), "%s", found_script);
+      have_gadget = 1;
+      have_script = 1;
+    } else {
+      LOGI("no %s + %s pair in %s", GADGET_NAMES[0], SCRIPT_NAMES[0], search[index]);
+    }
   }
 
   if (have_gadget && have_script) {
-    g_gadget = load_staged_gadget(have_own ? own : NULL, gadget, script);
+    LOGI("gadget %s, script %s", gadget, script);
+    g_gadget = load_staged_gadget(mod_root, have_own ? own : NULL, gadget, script);
     if (g_gadget != NULL) {
       return g_gadget;
     }
     LOGE("staging failed; loading the gadget in place (it will not find a config)");
-    g_gadget = dlopen(gadget, RTLD_NOW | RTLD_GLOBAL);
+    g_gadget = dlopen_any_flags(gadget);
     if (g_gadget != NULL) {
       LOGI("loaded %s", gadget);
       return g_gadget;
     }
-    LOGE("dlopen(%s) failed: %s", gadget, dlerror());
-  } else if (have_gadget) {
-    LOGE("the gadget was found but no script was: tried %s, %s", SCRIPT_NAMES[0],
-         SCRIPT_NAMES[1]);
   }
 
   for (int index = 0; index < GADGET_NAME_COUNT; index++) {
-    g_gadget = dlopen(GADGET_NAMES[index], RTLD_NOW | RTLD_GLOBAL);
+    g_gadget = dlopen_any_flags(GADGET_NAMES[index]);
     if (g_gadget != NULL) {
       LOGI("loaded %s from the library path", GADGET_NAMES[index]);
       return g_gadget;
@@ -454,8 +670,59 @@ static void *ensure_gadget(void) {
   return NULL;
 }
 
+/*
+ * Is this library inside a preload-native package — a directory with a manifest.json
+ * that names the type? Then the host owns the load: it dlopens the entry, calls
+ * PLMod_Load, and hands over the package path, which is where the gadget and the
+ * script actually live. Loading from the constructor as well would start a second
+ * gadget in the same process, because a host that copies the package (LeviLauncher
+ * copies it into a cache, loads the copy, then has its preloader dlopen the original)
+ * puts two copies of this library in one process.
+ */
+static int in_package(void) {
+  char own[PATH_MAX];
+  if (own_directory(own, sizeof(own)) != 0) {
+    return 0;
+  }
+  char manifest[PATH_MAX];
+  if (join_path(manifest, sizeof(manifest), own, "manifest.json") != 0) {
+    return 0;
+  }
+  FILE *file = fopen(manifest, "r");
+  if (file == NULL) {
+    return 0;
+  }
+  char buffer[1024];
+  size_t got = fread(buffer, 1, sizeof(buffer) - 1, file);
+  fclose(file);
+  buffer[got] = '\0';
+  return strstr(buffer, "preload-native") != NULL;
+}
+
+/*
+ * The load path for the two entry points a package does not call: a constructor and
+ * JNI_OnLoad, both of which run when a host merely dlopens or System.load()s the
+ * library. Inside a package they stand aside.
+ */
+static void *ensure_gadget_auto(void) {
+  static int deferred = 0;
+  if (in_package()) {
+    if (!deferred) {
+      LOGI("a preload-native package: waiting for PLMod_Load to name the mod folder");
+      deferred = 1;
+    }
+    return NULL;
+  }
+  return ensure_gadget(NULL);
+}
+
 __attribute__((constructor)) static void caramelui_constructor(void) {
-  ensure_gadget();
+  char own[PATH_MAX];
+  if (own_directory(own, sizeof(own)) == 0) {
+    log_set_dir(own);
+    LOGI("loaded from %s", own);
+  }
+  ensure_gadget_auto();
 }
 
 /*
@@ -469,7 +736,7 @@ __attribute__((visibility("default")))
 int32_t JNI_OnLoad(void *vm, void *reserved) {
   (void)vm;
   (void)reserved;
-  ensure_gadget();
+  ensure_gadget_auto();
   return JNI_VERSION_1_6;
 }
 
@@ -493,8 +760,17 @@ _Static_assert(_Generic(&JNI_OnLoad, int32_t (*)(void *, void *): 1, default: 0)
 __attribute__((visibility("default")))
 bool PLMod_Load(void *vm, const void *mod_info) {
   (void)vm;
-  (void)mod_info;
-  if (ensure_gadget() == NULL) {
+  const pl_mod_info *info = (const pl_mod_info *)mod_info;
+  const char *mod_root = NULL;
+  if (info != NULL && info->size >= sizeof(pl_mod_info) && info->mod_root_path != NULL) {
+    mod_root = info->mod_root_path;
+    LOGI("PLMod_Load: %s of %s, package at %s",
+         info->entry_file_name != NULL ? info->entry_file_name : "entry",
+         info->display_name != NULL ? info->display_name : "a mod", mod_root);
+  } else {
+    LOGI("PLMod_Load: no usable mod info; looking beside this library");
+  }
+  if (ensure_gadget(mod_root) == NULL) {
     LOGE("PLMod_Load: the gadget did not load; the mod cannot run");
     return false;
   }
@@ -504,7 +780,7 @@ bool PLMod_Load(void *vm, const void *mod_info) {
 
 __attribute__((visibility("default")))
 bool PLMod_Enable(void) {
-  return ensure_gadget() != NULL;
+  return ensure_gadget(NULL) != NULL;
 }
 
 __attribute__((visibility("default")))
@@ -582,7 +858,7 @@ int32_t universe_init(const void *host) {
     g_universe_log = (universe_log_fn)table->fields[CARAMEL_UNIVERSE_LOG_SLOT];
   }
 
-  if (ensure_gadget() == NULL) {
+  if (ensure_gadget(NULL) == NULL) {
     LOGE("universe_init: the gadget did not load; the mod cannot run");
     return 1;
   }

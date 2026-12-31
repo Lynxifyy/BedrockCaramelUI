@@ -347,8 +347,9 @@ WHAT IT IS
   files are never edited.
 
 WHAT IS IN HERE
-  libcaramelui.so   the loader: finds the gadget beside itself, stages it with a
-                    config of its own making, and loads it
+  libcaramelui.so   the loader: finds the gadget (beside itself, or in the package
+                    the launcher names), stages it with a config of its own making,
+                    and loads it
   gadget.bin        the Frida gadget (frida-gadget, renamed so this is the only .so)
   payload.js        the payload
   manifest.json     what the launchers read
@@ -379,10 +380,13 @@ WHICH GAME BUILDS
   1.26.60.04 and 1.26.33.1, arm64-v8a. The offsets are baked per build; another
   version will not find the UI classes and the skin will not draw.
 
-IF NOTHING HAPPENS
-  adb logcat -s CaramelUI:* frida:*
+IF SOMETHING FAILS
+  The loader writes a log first and reports second: look for loader.log in this
+  folder, and in data/caramelui/ where the gadget is staged. It also goes to
+  logcat (adb logcat -s CaramelUI:* frida:*).
   A line saying the gadget loaded means the loader worked; a line saying the UI
-  signature was not found means the game build is not one of the two above.
+  signature was not found means the game build is not one of the two above; a
+  failed dlopen carries the linker's own reason for it.
 """
 
 

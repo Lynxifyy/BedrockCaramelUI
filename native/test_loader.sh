@@ -29,7 +29,7 @@ cat > "$WORK/gadget.c" <<'C'
 __attribute__((constructor)) static void gadget_loaded(void) {
   const char *marker = getenv("CARAMELUI_TEST_MARKER");
   if (marker != NULL) {
-    FILE *file = fopen(marker, "w");
+    FILE *file = fopen(marker, "a");
     if (file != NULL) {
       fputs("gadget loaded\n", file);
       fclose(file);
@@ -251,7 +251,168 @@ if [ ! -f "$MARKER" ]; then
   exit 1
 fi
 
-echo "ok: the shim loads the gadget next to it, honours CARAMELUI_GADGET, survives a missing gadget, and answers all three loaders' entry points"
+# 8. the launcher sequence: LeviLauncher copies the package into a cache directory,
+#    System.load()s the entry from that copy, and then has its preloader dlopen the
+#    entry *from the package* and call PLMod_Load with a PLModInfo whose mod_root_path
+#    is the package. Two copies of the shim in one process, one gadget, and the staged
+#    files in the package under `data` — the one folder the launcher's copy step skips.
+PACKAGE="$WORK/package"
+mkdir -p "$PACKAGE"
+cp "$WORK/libcaramelui.so" "$WORK/payload.js" "$PACKAGE/"
+cp "$WORK/libgadget.so" "$PACKAGE/gadget.bin"
+cat > "$PACKAGE/manifest.json" <<'JSON'
+{
+  "type": "preload-native",
+  "name": "CaramelUI",
+  "version": "1.0.0",
+  "entry": "libcaramelui.so",
+  "minecraft_versions": ["1.26.60.04", "1.26.33.1"]
+}
+JSON
+CACHE="$WORK/cache/mods/CaramelUI"
+mkdir -p "$CACHE"
+cp "$PACKAGE/libcaramelui.so" "$PACKAGE/gadget.bin" "$PACKAGE/payload.js" \
+   "$PACKAGE/manifest.json" "$CACHE/"
+
+# 8a. PLMod_Load in a process that has not loaded a gadget yet: the mod root is where
+#     the gadget is found and `data/caramelui` is where it is staged.
+rm -f "$MARKER"
+CARAMELUI_TEST_MARKER="$MARKER" python3 - "$PACKAGE" <<'PY'
+import ctypes
+import os
+import sys
+
+package = sys.argv[1]
+lib = ctypes.CDLL(os.path.join(package, "libcaramelui.so"), mode=ctypes.RTLD_GLOBAL)
+
+
+class PLModInfo(ctypes.Structure):
+    _fields_ = [
+        ("size", ctypes.c_uint32),
+        ("mod_id", ctypes.c_char_p),
+        ("display_name", ctypes.c_char_p),
+        ("author", ctypes.c_char_p),
+        ("version", ctypes.c_char_p),
+        ("entry_path", ctypes.c_char_p),
+        ("entry_file_name", ctypes.c_char_p),
+        ("library_path", ctypes.c_char_p),
+        ("icon_path", ctypes.c_char_p),
+        ("manifest_path", ctypes.c_char_p),
+        ("mod_root_path", ctypes.c_char_p),
+    ]
+
+
+def mod_info(package):
+    info = PLModInfo()
+    info.size = ctypes.sizeof(PLModInfo)
+    info.mod_id = b"CaramelUI"
+    info.display_name = b"CaramelUI"
+    info.version = b"1.0.0"
+    info.entry_path = b"libcaramelui.so"
+    info.entry_file_name = b"libcaramelui.so"
+    info.library_path = os.path.join(package, "libcaramelui.so").encode()
+    info.manifest_path = os.path.join(package, "manifest.json").encode()
+    info.mod_root_path = package.encode()
+    return info
+
+
+load = lib.PLMod_Load
+load.restype = ctypes.c_bool
+load.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+info = mod_info(package)
+if not load(None, ctypes.byref(info)):
+    raise SystemExit("FAIL: PLMod_Load returned false with a mod root")
+PY
+
+if [ ! -f "$PACKAGE/data/caramelui/libgadget.config" ]; then
+  echo "FAIL: PLMod_Load did not stage into <package>/data/caramelui" >&2
+  find "$PACKAGE" -name 'libgadget*' >&2
+  exit 1
+fi
+if [ -e "$PACKAGE/.caramelui" ]; then
+  echo "FAIL: the package's constructor staged a second copy beside the entry:" >&2
+  ls -l "$PACKAGE/.caramelui" >&2
+  exit 1
+fi
+if ! grep -q "PLMod_Load" "$PACKAGE/loader.log"; then
+  echo "FAIL: no PLMod_Load line in the package's loader.log:" >&2
+  cat "$PACKAGE/loader.log" >&2
+  exit 1
+fi
+
+# 8b. and the full sequence, gadget already mapped by the cache copy: the second copy
+#     of the shim must reuse it rather than stage and start a second gadget.
+rm -f "$MARKER"
+CARAMELUI_TEST_MARKER="$MARKER" python3 - "$PACKAGE" "$CACHE" <<'PY'
+import ctypes
+import os
+import sys
+
+package, cache = sys.argv[1], sys.argv[2]
+
+# System.load() of the launcher's cache copy, and the preloader's dlopen of the
+# package copy: two instances of the shim in one process, as on a device.
+cache_lib = ctypes.CDLL(os.path.join(cache, "libcaramelui.so"), mode=ctypes.RTLD_GLOBAL)
+lib = ctypes.CDLL(os.path.join(package, "libcaramelui.so"), mode=ctypes.RTLD_GLOBAL)
+
+
+class PLModInfo(ctypes.Structure):
+    _fields_ = [
+        ("size", ctypes.c_uint32),
+        ("mod_id", ctypes.c_char_p),
+        ("display_name", ctypes.c_char_p),
+        ("author", ctypes.c_char_p),
+        ("version", ctypes.c_char_p),
+        ("entry_path", ctypes.c_char_p),
+        ("entry_file_name", ctypes.c_char_p),
+        ("library_path", ctypes.c_char_p),
+        ("icon_path", ctypes.c_char_p),
+        ("manifest_path", ctypes.c_char_p),
+        ("mod_root_path", ctypes.c_char_p),
+    ]
+
+
+info = PLModInfo()
+info.size = ctypes.sizeof(PLModInfo)
+info.mod_id = b"CaramelUI"
+info.display_name = b"CaramelUI"
+info.version = b"1.0.0"
+info.entry_path = b"libcaramelui.so"
+info.entry_file_name = b"libcaramelui.so"
+info.library_path = os.path.join(package, "libcaramelui.so").encode()
+info.manifest_path = os.path.join(package, "manifest.json").encode()
+info.mod_root_path = package.encode()
+
+for handle in (cache_lib, lib):
+    load = handle.PLMod_Load
+    load.restype = ctypes.c_bool
+    load.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    if not load(None, ctypes.byref(info)):
+        raise SystemExit("FAIL: PLMod_Load returned false in the launcher sequence")
+    enable = handle.PLMod_Enable
+    enable.restype = ctypes.c_bool
+    enable.argtypes = []
+    if not enable():
+        raise SystemExit("FAIL: PLMod_Enable returned false in the launcher sequence")
+PY
+
+if [ ! -f "$MARKER" ]; then
+  echo "FAIL: the launcher sequence never loaded a gadget" >&2
+  exit 1
+fi
+loaded=$(wc -l < "$MARKER")
+if [ "$loaded" -ne 1 ]; then
+  echo "FAIL: the launcher sequence loaded $loaded gadgets, expected 1" >&2
+  exit 1
+fi
+if ! grep -q "already loaded in this process" "$PACKAGE/loader.log"; then
+  echo "FAIL: the second copy of the shim did not reuse the gadget:" >&2
+  tail -5 "$PACKAGE/loader.log" >&2
+  exit 1
+fi
+
+echo "ok: the shim loads the gadget next to it, honours CARAMELUI_GADGET, survives a missing gadget, answers all three loaders' entry points, and survives the launcher's load-it-twice sequence with one gadget"
+
 
 # 9. optional, and the only test that proves the config naming against a real gadget:
 #    point CARAMELUI_REAL_GADGET at a Frida gadget built for this host
