@@ -207,47 +207,18 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Build the plain payload
-        run: node tools/build.js
-
+      # Attaches the two zips and their checksums to the tag's release. No `body:`:
+      # softprops/action-gh-release overwrites the description of an existing release,
+      # and the description of a release people read is not something a build should
+      # rewrite. A release that does not exist yet gets generated notes.
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/*.zip
-            artifacts/*.levipack
-            artifacts/*.universe
-            artifacts/*.sha256
-            dist/caramelui.js
+            artifacts/CaramelUI-*-arm64-v8a.zip
+            artifacts/CaramelUI-*-arm64-v8a.zip.sha256
+            artifacts/CaramelUI-*-LeviLauncher-arm64-v8a.zip
+            artifacts/CaramelUI-*-LeviLauncher-arm64-v8a.zip.sha256
+            artifacts/CaramelUI-*-armeabi-v7a.zip
+            artifacts/CaramelUI-*-x86_64.zip
           generate_release_notes: true
-          body: |
-            CaramelUI ${{ github.ref_name }} — Minecraft Bedrock 1.26.60.04 (arm64-v8a).
-
-            Install with your launcher's import button:
-
-            * `CaramelUI-<version>-<abi>.zip` — the mod folder (`manifest.json`,
-              `libcaramelui.so`, `gadget.bin`, `payload.js`, `icon.png`). Import it as
-              a preload-native mod, or copy it into a mod folder by hand.
-            * `CaramelUI.levipack` — the same folder in one file, for LeviLauncher.
-            * `CaramelUI-<version>-LeviLauncher-<abi>.zip` — `CaramelUI.levipack` +
-              `libcaramelui.so` + `manifest.json`, so one download covers both routes.
-            * `CaramelUI-<version>-<abi>.universe` — the engine-mod package for
-              CaramelClient (SweetLoader / RustyLoader).
-            * `CaramelUI-<abi>-apk-libs.zip` — `libcaramelui.so`, `libgadget.so` and
-              `libgadget.script.so` for `lib/<abi>/` of a repacked APK.
-
-            The mod folder carries exactly one `.so` (the loader) because a
-            preload-native package with a second one is refused; the Frida gadget
-            (${{ env.FRIDA_VERSION }}) and the payload travel as `gadget.bin` and
-            `payload.js` and the loader stages them with a config of its own making.
-            Rooted setups can use `caramelui.js` directly with
-            `frida -U -f com.mojang.minecraftpe -l caramelui.js`.
-
-            Offsets are signature-checked at run time; a different game build is
-            refused instead of hooked.
