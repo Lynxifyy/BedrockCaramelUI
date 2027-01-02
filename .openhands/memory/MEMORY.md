@@ -70,6 +70,11 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- **v2.0.3 published** (tag → `9050000`): `caramel.log` now opens through an
+  ordered candidate chain (loader path → library dir → `Android/media` scan →
+  `/data/data/<pkg>`) with every refusal logged, `log_entry()` as the first
+  statement of every entry point, and `caramel.ini` seeded from the example. The
+  Android log layer can be host-tested with a stub `<android/log.h>`.
 - **v2.0.1 published** (tag `v2.0.1` → `ab6bdde`, 12 assets, CI-built). The
   version lives in `mod/core/version.h` and a packaging test pins it to the four
   JSON manifests. `package_native.py` now writes a `.sha256` beside each
