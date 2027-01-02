@@ -27,7 +27,7 @@
 #include <unistd.h>
 
 #include "detect.h"
-#include "engine_shadowhook.h"
+#include "engine_inline.h"
 #include "gles.h"
 #include "probe.h"
 #include "ui_draw.h"
@@ -48,6 +48,10 @@ namespace {
 constexpr const char* kGameLibrary = "libminecraftpe.so";
 constexpr int kMaxHooks = 4;
 constexpr int kWatchIntervalMs = 200;
+// Once the library is found but its prologues are refused, retrying five times a
+// second only fills the log; the retry is for a library that appears late.
+constexpr int kWatchSlowIntervalMs = 2000;
+constexpr int kMaxInstallAttempts = 6;
 constexpr int kWatchTimeoutMs = 180000;  // three minutes: longer than any load
 
 struct HookSlot {
@@ -90,6 +94,7 @@ struct State {
   int overlay_draws;
   int render_hits;
   int bindings_hits;
+  int install_attempts;
   bool frame_menu_logged;
   bool render_installed;
   bool swap_installed;
@@ -304,10 +309,12 @@ bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void
   void* handle = nullptr;
   const caramel::HookOutcome outcome =
       caramel::install_verified(g_state.engine, reader, target, replacement, &trampoline, &handle);
-  caramel::logf(outcome == caramel::HookOutcome::kInstalled ? caramel::Level::kInfo
-                                                           : caramel::Level::kError,
-                "hook %s (%s): target %p, %s", target.name, describe_hook(target.name),
-                target.address, caramel::outcome_name(outcome));
+  if (outcome == caramel::HookOutcome::kInstalled || g_state.install_attempts == 0) {
+    caramel::logf(outcome == caramel::HookOutcome::kInstalled ? caramel::Level::kInfo
+                                                             : caramel::Level::kError,
+                  "hook %s (%s): target %p, %s", target.name, describe_hook(target.name),
+                  target.address, caramel::outcome_name(outcome));
+  }
   if (outcome != caramel::HookOutcome::kInstalled) {
     return false;
   }
@@ -320,6 +327,43 @@ bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void
   g_state.hooks[g_state.hook_count].handle = handle;
   g_state.hook_count += 1;
   return true;
+}
+
+/**
+ * An EGL export, from libEGL rather than the global scope.
+ *
+ * `dlsym(RTLD_DEFAULT, ...)` found nothing inside the launcher's namespace, and
+ * even where it works, libEGL is loaded lazily: a lookup at hook time can
+ * legitimately be too early. RTLD_NOLOAD first keeps a second copy from being
+ * mapped when the game already has one.
+ */
+void* resolve_egl_export(const char* name) {
+  static void* egl = nullptr;
+  static bool tried = false;
+  if (!tried) {
+    tried = true;
+    egl = dlopen("libEGL.so", RTLD_NOW | RTLD_NOLOAD);
+    if (egl == nullptr) {
+      egl = dlopen("libEGL.so", RTLD_NOW);
+    }
+    if (egl == nullptr) {
+      const char* error = dlerror();
+      caramel::logf(caramel::Level::kWarn, "dlopen(libEGL.so) failed: %s",
+                    error != nullptr ? error : "no reason given");
+    }
+  }
+  void* symbol = dlsym(RTLD_DEFAULT, name);
+  if (symbol == nullptr && egl != nullptr) {
+    symbol = dlsym(egl, name);
+  }
+  if (symbol == nullptr && egl != nullptr) {
+    using GetProcAddress = void* (*)(const char*);
+    const auto get_proc = reinterpret_cast<GetProcAddress>(dlsym(egl, "eglGetProcAddress"));
+    if (get_proc != nullptr) {
+      symbol = get_proc(name);
+    }
+  }
+  return symbol;
 }
 
 void install_hooks(const caramel::Reader& reader) {
@@ -336,14 +380,17 @@ void install_hooks(const caramel::Reader& reader) {
   // eglSwapBuffers is an export, not an RVA, so it needs no profile. Exactly one
   // of the two swap names is hooked: the damage-aware one is a superset, and
   // hooking both drew every frame twice.
-  void* swap = dlsym(RTLD_DEFAULT, "eglSwapBuffers");
+  void* swap = resolve_egl_export("eglSwapBuffers");
   const char* swap_name = "swap(eglSwapBuffers)";
   if (swap == nullptr) {
-    swap = dlsym(RTLD_DEFAULT, "eglSwapBuffersWithDamageKHR");
+    swap = resolve_egl_export("eglSwapBuffersWithDamageKHR");
     swap_name = "swap(eglSwapBuffersWithDamageKHR)";
   }
   if (swap == nullptr) {
-    caramel::logf(caramel::Level::kError, "no EGL swap export; the overlay cannot draw");
+    if (g_state.install_attempts == 0) {
+      caramel::logf(caramel::Level::kError,
+                    "no EGL swap export, even from libEGL itself; the overlay cannot draw");
+    }
     return;
   }
   caramel::Target target{swap_name, swap, nullptr};
@@ -429,14 +476,28 @@ bool try_start(const char* reason) {
     g_state.giving_up = true;
     return false;
   }
-  caramel::logf(caramel::Level::kInfo, "using the %s profile (%s)", g_state.profile->label,
-                g_state.profile->versionName);
+  caramel::logf(caramel::Level::kInfo, "using the %s profile (%s), hook engine: built-in",
+                g_state.profile->label, g_state.profile->versionName);
 
   if (!caramel::overlay_load(&g_state.overlay)) {
     caramel::logf(caramel::Level::kWarn, "GLES2 is not available: hooks only, nothing drawn");
   }
   install_hooks(reader);
   g_state.hooks_installed = g_state.hook_count > 0;
+  if (!g_state.hooks_installed) {
+    g_state.install_attempts += 1;
+    if (g_state.install_attempts >= kMaxInstallAttempts) {
+      g_state.giving_up = true;
+      caramel::logf(caramel::Level::kError,
+                    "no hook installed after %d attempts: every prologue was refused, so nothing "
+                    "is hooked and nothing is drawn. The mod stays loaded and keeps logging",
+                    g_state.install_attempts);
+    } else if (g_state.install_attempts == 1) {
+      caramel::logf(caramel::Level::kWarn,
+                    "no hook installed yet: retrying quietly up to %d times, then giving up",
+                    kMaxInstallAttempts);
+    }
+  }
   caramel::logf(g_state.hooks_installed ? caramel::Level::kInfo : caramel::Level::kError,
                 "%d hook(s) installed", g_state.hook_count);
   const char* overlay_state = g_state.overlay.failed
@@ -665,7 +726,7 @@ void* watch_thread(void*) {
                     game ? "; it should have been there" : "");
       return nullptr;
     }
-    usleep(kWatchIntervalMs * 1000);
+    usleep((g_state.install_attempts == 0 ? kWatchIntervalMs : kWatchSlowIntervalMs) * 1000);
   }
   return nullptr;
 }
@@ -696,7 +757,7 @@ bool start(const char* mod_root_path, const char* reason) {
                                    : "no example to copy, so nothing was written");
     }
     caramel::detector_init(&g_state.detector, g_state.theme);
-    g_state.engine = caramel::shadowhook_engine(g_state.debug_build);
+    g_state.engine = caramel::inline_engine();
     g_state.started = true;
   }
   if (try_start(reason)) {
@@ -770,7 +831,7 @@ void shutdown_all() {
   caramel::overlay_end(&g_state.overlay);
   if (g_state.started) {
     unhook_all();
-    caramel::shadowhook_shutdown();
+    caramel::inline_engine_shutdown();
   }
 }
 

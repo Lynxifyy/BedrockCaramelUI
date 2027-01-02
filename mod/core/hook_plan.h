@@ -19,7 +19,7 @@ struct HookEngine {
    *
    * Returns a handle (nullptr when the engine could not hook) and reports the
    * address to call for the original through `trampoline_out`. Those are two
-   * different things: ShadowHook hands back both.
+   * different things: the engine hands back both.
    */
   void* (*install)(void* ctx, void* target, void* replacement, void** trampoline_out);
   /** Undoes `install`; true when the bytes are back. */

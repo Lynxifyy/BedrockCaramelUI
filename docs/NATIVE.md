@@ -6,7 +6,7 @@ libminecraftpe's UI entry points, a GLES2 overlay, no Frida, no script, no gadge
 ```
 mod/core      portable C++17: signatures, profiles, hook policy, layout, glyphs,
               colours, scene building, route detection, config, memory access
-mod/android   the device layer: logcat sink, /proc/self/maps reader, ShadowHook
+mod/android   the device layer: logcat sink, /proc/self/maps reader, the hook engine
               engine, GLES2 renderer, loader entry points
 mod/tests     host tests for everything in core (fake memory, fake hook engine)
 ```
@@ -99,7 +99,7 @@ no caramel.ini at ...: defaults in use (draw.ui_api on, ui.draw_test on); carame
 `nm -D --defined-only dist/native/arm64-v8a/libcaramelui.so` is the whole ABI —
 ten names and nothing else. `native/libcaramelui.map` is the version script that
 makes that true: a preloader loads mods with `RTLD_GLOBAL`, so a stray export
-(ShadowHook's, say) would be visible to every other mod in the process. The CI
+(the engine's own) would be visible to every other mod in the process. The CI
 step in `.github/workflows/build.yml` reads `readelf --dyn-syms` and fails on any
 difference, because a name that is only in `.symtab` cannot be `dlsym`ed.
 
@@ -138,6 +138,44 @@ the interface was never composed. `0 binding(s)` alongside `menu from frame` is
 normal with OreUI off. `detect.override=on` draws regardless, for a build where even
 the compositor slot misses.
 
+## The hook engine
+
+Hooks are installed by a trampoline this mod writes itself
+(`mod/android/engine_inline.cpp`), not by ShadowHook. ShadowHook's `shadowhook_init`
+failed with errno 12 inside `org.levimc.launcher`'s preloaded mod and every hook
+failed with it, so the engine with an init step was the engine with a single point of
+failure. The built-in one has no init: `install` either has a relocated trampoline or
+refuses and names the instruction.
+
+What it does, per target:
+
+1. `mmap` a page within 1 MB of the target, trying hints on both sides — 1 MB is what
+   keeps literal loads and `adrp` in range;
+2. copy the first four instructions into it, fixing every PC-relative form (B, BL,
+   B.cond, CBZ/CBNZ, TBZ/TBNZ, ADR, ADRP, LDR literal of any width) and refusing
+   `prfm (literal)` or anything whose new offset does not fit;
+3. append `ldr x16, #8; br x16; .quad target+16` so the trampoline returns to the
+   instruction after the patch;
+4. `mprotect` the target page writable, write `ldr x16, #8; br x16; .quad replacement`,
+   clear the instruction cache, and put the page back to read-execute.
+
+The relocation arithmetic lives in `mod/core/relocate.cpp` and is host-tested for
+every form, including the range refusals — that is the part that would crash the game
+if it were wrong, so it is the part that runs in CI.
+
+ARM64 only. On armeabi-v7a the engine refuses and logs once: relocating Thumb-2
+prologues is a different problem, and a wrong relocation crashes the game instead of
+reporting itself. That build still logs everything.
+
+`eglSwapBuffers` is resolved through `libEGL.so` itself — `dlopen` with `RTLD_NOLOAD`
+first, then `dlsym`, then `eglGetProcAddress`. `dlsym(RTLD_DEFAULT, ...)` found
+nothing inside the launcher's namespace, and libEGL is loaded lazily, so a lookup at
+hook time can legitimately be too early.
+
+Retries are bounded: the first attempt logs every hook in full, later attempts are
+silent and run every 2 s instead of every 200 ms, and after six the mod says so once
+and stops. It stays loaded and keeps logging.
+
 ## What is verified, and how
 
 | Claim | Evidence |
@@ -154,7 +192,7 @@ the compositor slot misses.
 | The entry points a launcher can ask for are exported | `readelf --dyn-syms` in CI: exactly the ten names in `native/libcaramelui.map`, all `GLOBAL FUNC` |
 | Nothing the library needs is missing at load time | every undefined symbol is `@LIBC`; `NEEDED` is `libc.so libdl.so libm.so` |
 | The profiles match the shipped game | `tools/verify_offsets.py` against the APKs, below |
-| ShadowHook's trampolines work on a real device | **not verified here** — needs a phone |
+| The built-in trampolines work on a real device | **not verified here** — needs a phone |
 
 Run the host tests with `sh mod/run-host-tests.sh`.
 
@@ -255,7 +293,7 @@ unrelated slots name `ui_fill_color` one call down. The tool that did that
 
 ### Probes: watching without calling
 
-`probe.slots = 17,21,22` in `caramel.ini` installs one ShadowHook *interceptor*
+`probe.slots = 17,21,22` in `caramel.ini` installs one *interceptor*
 per slot. An interceptor runs before the slot's own instructions with the
 caller's registers intact, logs the slot index, hit count and the first integer
 and float arguments, and then lets the original run. That is the only safe way to
@@ -272,9 +310,9 @@ is running inside, never from a recorded pointer.
 ### The draw path
 
 `ui.draw_test = on` (the default) draws a tinted rectangle and a label through
-the game's own context. The flush slot is a ShadowHook *replacement* hook, not an
+the game's own context. The flush slot is a *replacement* hook, not an
 interceptor: drawing is a call into the game, and a read-only interceptor runs
-inside ShadowHook's trampoline with the game's registers only borrowed — calling
+inside the engine's trampoline with the game's registers only borrowed — calling
 from there is not what that mechanism is for. The replacement owns the call. It
 draws first, then hands the original the arguments it was given, so the game
 submits a batch that already holds our rectangle and does the flush itself. A

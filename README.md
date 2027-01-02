@@ -9,8 +9,8 @@ into the game's own GL context with Frida. Two builds are supported —
 
 | Route | What it is | Package |
 | --- | --- | --- |
-| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.6-arm64-v8a.levipack` |
-| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.6-arm64-v8a.zip` |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.7-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.7-arm64-v8a.zip` |
 
 Both draw the same skin and neither touches input. The native route is the one
 being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
@@ -31,7 +31,10 @@ the game can always write to — and gives every hook a target, an outcome, a fi
 call and a status line, so the log says whether the hooks fire, whether a route was
 matched, and whether the overlay drew. 2.0.5 gates the skin on the UI compositor
 frame instead of OreUI's route name, so it draws with OreUI disabled, where
-`OnReadyForBindings` never fires. 2.0.6 mirrors every log line, flushed, to
+`OnReadyForBindings` never fires. 2.0.7 replaces ShadowHook with a trampoline of the mod's own (it failed with errno
+12 on device and took every hook with it), resolves `eglSwapBuffers` through
+`libEGL.so` instead of the global scope, and stops retrying a refused prologue every
+200 ms. 2.0.6 mirrors every log line, flushed, to
 `Android/media/<package>/CaramelUI/caramel.log` and to `Download/caramel.log`, so the
 log can be read on the tablet without ADB, and logs one `draw path:` line saying
 whether the render and swap hooks installed and whether anything stopped the
@@ -272,7 +275,7 @@ on libminecraftpe's UI entry points, a GLES2 overlay. No Frida, no script, no ga
 
 ```sh
 sh mod/run-host-tests.sh                                # 192 checks, ASan + UBSan
-sh tools/fetch_shadowhook.sh                            # vendor the hook engine
+sh tools/fetch_shadowhook.sh                            # only needed for the unused engine
 sh native/build_mod.sh /path/to/ndk                     # arm64-v8a + armeabi-v7a
 python3 tools/package_native.py                         # .levipack per ABI
 ```
@@ -281,7 +284,7 @@ Everything portable is tested on the host against fake memory and a fake hook
 engine: signature matching, build identification, the verify-then-hook policy,
 layout maths against `src/layout.js`, the glyph atlas against `src/font.js`,
 frame determinism, route detection, and the libc++ `std::string` reader. What is
-**not** verified is what needs a phone: ShadowHook's trampolines and GLES itself.
+**not** verified is what needs a phone: the built-in trampolines and GLES itself.
 
 The skin is drawn as an overlay on top of the vanilla menu. Painting the real menu
 through `MinecraftUIRenderContext` needs a slot that is *known* to be
@@ -291,7 +294,7 @@ through `MinecraftUIRenderContext` needs a slot that is *known* to be
   declared virtual order, and writes `offsets/ui-slot-map-*.json` and
   `mod/core/ui_slot_map.h`. Every entry is a candidate — `partial` or `exact`,
   never `confirmed`.
-* `probe.slots = 17,21,22` watches those slots through a ShadowHook interceptor,
+* `probe.slots = 17,21,22` watches those slots through an interceptor,
   logging what they are called with and forwarding untouched. A probe never calls
   a slot, so a wrong guess costs a log line.
 * `draw.ui_api = on` (the default) draws through the game's own context, from

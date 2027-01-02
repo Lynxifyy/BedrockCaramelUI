@@ -18,6 +18,7 @@
 #include "layout.h"
 #include "log.h"
 #include "profiles.h"
+#include "relocate.h"
 #include "scene.h"
 #include "sig.h"
 #include "theme.h"
@@ -962,6 +963,122 @@ void test_view_strings() {
   CHECK(!caramel::printable_ascii("bad\nstring", 10));
 }
 
+
+// --- prologue relocation ---------------------------------------------------
+
+int64_t sign_extend_test(uint64_t value, int bits) {
+  const uint64_t sign = 1ull << (bits - 1);
+  return static_cast<int64_t>((value ^ sign) - sign);
+}
+
+/** Where a PC-relative instruction points, decoded independently of the relocator. */
+uint64_t target_of(uint32_t insn, uint64_t at) {
+  if ((insn & 0xFC000000u) == 0x14000000u || (insn & 0xFC000000u) == 0x94000000u) {
+    return at + static_cast<uint64_t>(sign_extend_test(insn & 0x03FFFFFFu, 26) * 4);
+  }
+  if ((insn & 0xFF000010u) == 0x54000000u || (insn & 0x7E000000u) == 0x34000000u) {
+    return at + static_cast<uint64_t>(sign_extend_test((insn >> 5) & 0x7FFFFu, 19) * 4);
+  }
+  if ((insn & 0x7E000000u) == 0x36000000u) {
+    return at + static_cast<uint64_t>(sign_extend_test((insn >> 5) & 0x3FFFu, 14) * 4);
+  }
+  if ((insn & 0x9F000000u) == 0x10000000u) {
+    const int64_t immediate = sign_extend_test(((insn >> 5) & 0x7FFFFu) << 2 | ((insn >> 29) & 0x3u), 21);
+    return at + static_cast<uint64_t>(immediate);
+  }
+  if ((insn & 0x9F000000u) == 0x90000000u) {
+    const int64_t immediate = sign_extend_test(((insn >> 5) & 0x7FFFFu) << 2 | ((insn >> 29) & 0x3u), 21);
+    return (at & ~0xFFFull) + static_cast<uint64_t>(immediate << 12);
+  }
+  if ((insn & 0x3B000000u) == 0x18000000u) {
+    return at + static_cast<uint64_t>(sign_extend_test((insn >> 5) & 0x7FFFFu, 19) * 4);
+  }
+  return at;  // not PC-relative
+}
+
+void test_relocate() {
+  begin("prologue relocation: every PC-relative form keeps its target");
+  const char* problem = nullptr;
+
+  // A plain stack-frame prologue is copied as it is.
+  {
+    const uint32_t source[] = {0xA9BF7BFDu};  // stp x29, x30, [sp, #-16]!
+    uint32_t destination[1] = {0};
+    CHECK(caramel::relocate_prologue(source, destination, 1, 0x1000, 0x2000, &problem));
+    CHECK(destination[0] == source[0]);
+  }
+
+  // B, BL, B.cond, CBZ, TBZ: the target survives the move, backwards or forwards.
+  {
+    const uint32_t instructions[] = {
+        0x14000000u | 0x40u,           // b   +0x100
+        0x94000000u | 0x10u,           // bl  +0x40
+        0x54000000u | (0x20u << 5),    // b.eq +0x80
+        0xB4000000u | (0x08u << 5),    // cbz x0, +0x20
+        0x36000000u | (0x04u << 5),    // tbz x0, #0, +0x10
+        0x14000000u | 0x3FFFFFFu,      // b   -4
+    };
+    // 128 bytes away, not 64 KB: TBZ/TBNZ only reach 32 KB, and a test that asks
+    // the relocator to do the impossible would only prove the range check.
+    for (uint32_t instruction : instructions) {
+      uint32_t destination[1] = {0};
+      CHECK(caramel::relocate_prologue(&instruction, destination, 1, 0x10000, 0x10080, &problem));
+      CHECK(target_of(destination[0], 0x10080) == target_of(instruction, 0x10000));
+    }
+
+    // And the range check itself: TBZ cannot reach 64 KB away, so it is refused.
+    {
+      const uint32_t tbz = 0x36000000u | (0x04u << 5);
+      uint32_t destination[1] = {0};
+      problem = nullptr;
+      CHECK(!caramel::relocate_prologue(&tbz, destination, 1, 0x10000, 0x20000, &problem));
+      CHECK(problem != nullptr && strstr(problem, "test-bit") != nullptr);
+    }
+  }
+
+  // ADR and ADRP.
+  {
+    const uint32_t adr = 0x10000000u | ((0x40u >> 2) << 5) | ((0x40u & 3) << 29);
+    uint32_t destination[1] = {0};
+    CHECK(caramel::relocate_prologue(&adr, destination, 1, 0x1000, 0x2000, &problem));
+    CHECK(target_of(destination[0], 0x2000) == target_of(adr, 0x1000));
+
+    const uint32_t adrp = 0x90000000u | ((0x10u >> 2) << 5) | ((0x10u & 3) << 29);
+    CHECK(caramel::relocate_prologue(&adrp, destination, 1, 0x1000, 0x2000, &problem));
+    CHECK(target_of(destination[0], 0x2000) == target_of(adrp, 0x1000));
+  }
+
+  // Literal loads of every width share the encoding, PRFM (literal) does not
+  // relocate and must be refused rather than copied.
+  {
+    const uint32_t loads[] = {0x18000000u | (0x08u << 5),   // ldr  w0, +0x20
+                              0x58000000u | (0x08u << 5),   // ldr  x0, +0x20
+                              0x1C000000u | (0x08u << 5),   // ldr  s0, +0x20
+                              0x5C000000u | (0x08u << 5),   // ldr  d0, +0x20
+                              0x9C000000u | (0x08u << 5)};  // ldr  q0, +0x20
+    for (uint32_t instruction : loads) {
+      uint32_t destination[1] = {0};
+      CHECK(caramel::relocate_prologue(&instruction, destination, 1, 0x1000, 0x2000, &problem));
+      CHECK(target_of(destination[0], 0x2000) == target_of(instruction, 0x1000));
+    }
+    const uint32_t prfm = 0xD8000000u | (0x08u << 5);
+    uint32_t destination[1] = {0};
+    problem = nullptr;
+    CHECK(!caramel::relocate_prologue(&prfm, destination, 1, 0x1000, 0x2000, &problem));
+    CHECK(problem != nullptr && strstr(problem, "prfm") != nullptr);
+  }
+
+  // Out of range is refused, not silently truncated: an ADRP whose page offset no
+  // longer fits 21 bits means the trampoline is too far away.
+  {
+    const uint32_t adrp = 0x90000000u | (0x7FFFFu << 5);
+    uint32_t destination[1] = {0};
+    problem = nullptr;
+    CHECK(!caramel::relocate_prologue(&adrp, destination, 1, 0x1000, 0x4000000000ull, &problem));
+    CHECK(problem != nullptr && strstr(problem, "adrp") != nullptr);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -976,6 +1093,7 @@ int main() {
   test_scene();
   test_detector();
   test_view_strings();
+  test_relocate();
   printf("\n%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
