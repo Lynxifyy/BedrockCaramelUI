@@ -70,6 +70,10 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- **v2.0.6** (tag `f1a369f`): log lines are mirrored (flushed) to
+  `Android/media/<pkg>/CaramelUI/caramel.log` (FX-visible) and `Download/`; a
+  `draw path:` line reports render/swap hook + overlay state. `process_name()` now
+  takes argv[0] only — joining cmdline NULs with spaces used to poison path building.
 - Slot identities: `render` = `DefaultUIRendererCompositorStage::render` (UI frame,
   classic or OreUI); `bindings` = `OreUI::View::OnReadyForBindings` (route, absent
   when OreUI is off). **v2.0.5** (tag `9ce0739`) made the compositor frame the gate
