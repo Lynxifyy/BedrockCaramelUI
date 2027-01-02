@@ -70,6 +70,11 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- Slot identities: `render` = `DefaultUIRendererCompositorStage::render` (UI frame,
+  classic or OreUI); `bindings` = `OreUI::View::OnReadyForBindings` (route, absent
+  when OreUI is off). **v2.0.5** (tag `9ce0739`) made the compositor frame the gate
+  (`detect.fallback_to_ui_frame` on by default); the route only refines. `menu from
+  frame` in the status line is the healthy case with OreUI off.
 - **v2.0.4 published** (tag → `902ce8d`): log also lands in
   `Android/data/<pkg>/mods/CaramelUI` (scoped storage), hooks log target/outcome/
   first-call and a `status:` line at 2/6/15/30 s. `detect.override=on` bypasses
