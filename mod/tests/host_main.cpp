@@ -622,7 +622,8 @@ void test_theme() {
   CHECK(strcmp(theme.buttons.labels[0], "PLAY") == 0);
   CHECK(strcmp(theme.buttons.labels[3], "MARKETPLACE") == 0);
   CHECK(strcmp(theme.detect.override_mode, "auto") == 0);
-  CHECK(theme.detect.fallback_to_ui_frame == false);
+  // On: the UI compositor frame is the gate; OreUI's route is optional.
+  CHECK(theme.detect.fallback_to_ui_frame == true);
   // On, and with no index typed: the map decides. Off is one line in the ini.
   CHECK(theme.ui_api.enabled == true);
   CHECK(theme.ui_api.draw_test == true);
@@ -850,15 +851,27 @@ void test_detector() {
   caramel::detector_init(&detector, theme);
 
   CHECK(!caramel::detector_is_menu(detector, 0));
+  CHECK(caramel::detector_menu_source(detector, 0) == caramel::MenuSource::kNone);
   caramel::detector_note_ui_frame(&detector, 0);
-  // fallbackToUiFrame is off by default: a UI frame alone is not the menu.
-  CHECK(!caramel::detector_is_menu(detector, 10));
+  // fallbackToUiFrame is on by default: the UI compositor renders every frame any
+  // interface is visible, classic or OreUI, and OreUI's route name is the part that
+  // never arrives with OreUI off. A frame alone is enough to draw.
+  CHECK(caramel::detector_is_menu(detector, 10));
+  CHECK(caramel::detector_menu_source(detector, 10) == caramel::MenuSource::kFrame);
+  CHECK(strcmp(caramel::menu_source_name(caramel::MenuSource::kFrame), "frame") == 0);
 
   const char* strings[] = {"oreui:play", "vanilla"};
   const char* match = caramel::detector_note_strings(&detector, strings, 2, 100);
   CHECK(match != nullptr && strcmp(match, "oreui:play") == 0);
   CHECK(caramel::detector_is_menu(detector, 200));
+  CHECK(caramel::detector_menu_source(detector, 200) == caramel::MenuSource::kRoute);
+  // The route expires and the only frame was at t=0, so both signals are stale.
   CHECK(!caramel::detector_is_menu(detector, 100 + 1501));
+  CHECK(caramel::detector_menu_source(detector, 100 + 1501) == caramel::MenuSource::kNone);
+  // A fresh compositor frame is enough on its own once the route is gone.
+  caramel::detector_note_ui_frame(&detector, 1600);
+  CHECK(caramel::detector_is_menu(detector, 1601));
+  CHECK(caramel::detector_menu_source(detector, 1601) == caramel::MenuSource::kFrame);
   CHECK(detector.route_count == 2);
 
   CHECK(caramel::detect_matches(detector, "MAIN_MENU"));
@@ -866,14 +879,22 @@ void test_detector() {
 
   CHECK(caramel::detector_set_override(&detector, "on"));
   CHECK(caramel::detector_is_menu(detector, 100000));
+  CHECK(caramel::detector_menu_source(detector, 100000) == caramel::MenuSource::kOverrideOn);
   CHECK(caramel::detector_set_override(&detector, "off"));
   CHECK(!caramel::detector_is_menu(detector, 200));
   CHECK(!caramel::detector_set_override(&detector, "sometimes"));
   CHECK(caramel::detector_set_override(&detector, "auto"));
 
-  // fallbackToUiFrame is the documented escape hatch.
-  theme.detect.fallback_to_ui_frame = true;
+  // Turning it off restores "only a matched route draws", which is the setting that
+  // kept the skin invisible on a build where OnReadyForBindings never fires.
+  theme.detect.fallback_to_ui_frame = false;
   theme.detect.frame_ttl_ms = 400;
+  caramel::Detector route_only{};
+  caramel::detector_init(&route_only, theme);
+  caramel::detector_note_ui_frame(&route_only, 0);
+  CHECK(!caramel::detector_is_menu(route_only, 10));
+  CHECK(caramel::detector_menu_source(route_only, 10) == caramel::MenuSource::kNone);
+  theme.detect.fallback_to_ui_frame = true;
   caramel::Detector fallback{};
   caramel::detector_init(&fallback, theme);
   caramel::detector_note_ui_frame(&fallback, 0);

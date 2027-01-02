@@ -41,7 +41,7 @@ harmless. Every entry point opens the log and says who called before it decides
 anything, so a launch that reaches this library at all leaves a trace:
 
 ```
-CaramelUI 2.0.4: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
+CaramelUI 2.0.5: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
 ```
 
 `tests/exports.test.js` fails if an entry point is added without that first line.
@@ -103,13 +103,16 @@ hook swap: first call (display=0x... surface=0x...)
 and then a status line at 2, 6, 15 and 30 seconds, which is the line to read first:
 
 ```
-status: 120 ui frame(s), 3 binding(s), 240 swap(s), 240 overlay draw(s), 0 failure(s), route start_screen
+status: 120 ui frame(s), 0 binding(s), 240 swap(s), 240 overlay draw(s), 0 failure(s), menu from frame, route not matched
 ```
 
-`route not matched` with `0 binding(s)` means the bindings slot never fired, so only
-the badge is drawn; `detect.override=on` in `caramel.ini` draws the menu skin
-regardless of routing, which is the switch to reach for when the build's menu is not
-what the slot map assumed.
+`menu from` is the signal that decided to draw: `frame` (the UI compositor ran and
+nothing else was needed), `route` (OreUI matched a menu route — a refinement), or
+`override-on` / `override-off` from `caramel.ini`. `menu from none` is the only state
+that draws nothing, and it means no UI frame and no route: the hooks never fired or
+the interface was never composed. `0 binding(s)` alongside `menu from frame` is
+normal with OreUI off. `detect.override=on` draws regardless, for a build where even
+the compositor slot misses.
 
 ## What is verified, and how
 
@@ -165,9 +168,14 @@ That is the list of offsets that touch Minecraft's interface — see
 3. Hooks go in one at a time, each after its own signature check:
    `DefaultUIRendererCompositorStage::render` (a UI frame happened),
    `OreUI::View` bindings (the route name), and `eglSwapBuffers` (where to draw).
-4. `detector_is_menu` is true while a menu-looking route is fresh. `detect.override`
-   forces it on or off; `detect.fallback_to_ui_frame` falls back to "the compositor
-   ran recently".
+4. `detector_is_menu` is true while a compositor frame is fresh — the UI stage
+   renders every frame *any* interface is visible, classic JSON UI or OreUI, so it
+   does not depend on OreUI being on. A matched route refines the decision and is
+   reported in the log, but never blocks it: with OreUI disabled,
+   `OnReadyForBindings` never fires, and 2.0.4 and earlier drew nothing there.
+   `detect.override` forces the decision on or off; `detect.fallback_to_ui_frame`
+   (on by default) is what makes the frame sufficient, and turning it off restores
+   "only a matched route draws".
 5. `scene_menu` builds two vertex batches, `overlay_draw` saves the game's GL state,
    draws them with client-side vertex arrays, and puts the state back — viewport,
    program, active texture, texture/array bindings, and the four enables.

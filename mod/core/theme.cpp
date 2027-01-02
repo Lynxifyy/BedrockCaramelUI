@@ -208,7 +208,10 @@ void theme_defaults(Theme* out) {
   copy_text(out->detect.override_mode, sizeof(out->detect.override_mode), "auto");
   out->detect.route_ttl_ms = 1500;
   out->detect.frame_ttl_ms = 400;
-  out->detect.fallback_to_ui_frame = false;
+  // On: the compositor frame *is* the gate. OreUI's route name only says which
+  // screen it is, and it never arrives when OreUI is off or not driving the title
+  // screen, which is exactly the setups UI mods are used in.
+  out->detect.fallback_to_ui_frame = true;
 
   // On by default: the draw path only ever uses an index from the generated slot
   // map, and the gate refuses a build that is not in it, so there is no build on

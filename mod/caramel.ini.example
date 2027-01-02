@@ -32,7 +32,12 @@ badge.show = on
 detect.override = auto      # auto | on | off (forced)
 detect.route_ttl_ms = 1500
 detect.frame_ttl_ms = 400
-detect.fallback_to_ui_frame = off
+# The UI compositor renders every frame any interface is on screen, classic or
+# OreUI, so it is the gate. On: the skin is drawn from those frames even when
+# OreUI never publishes a route (OreUI off, or a screen it does not own). Off:
+# only a matched route draws, which is what kept the skin invisible with OreUI
+# disabled.
+detect.fallback_to_ui_frame = on
 
 # On: the mod also draws through Minecraft's own UI context, inside the game's
 # flush calls, where the context is live. The indices come from the generated

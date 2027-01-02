@@ -9,8 +9,8 @@ into the game's own GL context with Frida. Two builds are supported —
 
 | Route | What it is | Package |
 | --- | --- | --- |
-| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.4-arm64-v8a.levipack` |
-| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.4-arm64-v8a.zip` |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.5-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.5-arm64-v8a.zip` |
 
 Both draw the same skin and neither touches input. The native route is the one
 being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
@@ -29,7 +29,9 @@ leaving the defaults invisible. 2.0.4 adds the app's own
 `Android/data/<package>/mods/CaramelUI` to that list — the one a mod running inside
 the game can always write to — and gives every hook a target, an outcome, a first
 call and a status line, so the log says whether the hooks fire, whether a route was
-matched, and whether the overlay drew. The rest of this page describes
+matched, and whether the overlay drew. 2.0.5 gates the skin on the UI compositor
+frame instead of OreUI's route name, so it draws with OreUI disabled, where
+`OnReadyForBindings` never fires. The rest of this page describes
 the Frida route, which is the one with a device-tested install path.
 
 The target is the title screen: the logo band and the four vanilla buttons

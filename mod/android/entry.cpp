@@ -90,6 +90,7 @@ struct State {
   int overlay_draws;
   int render_hits;
   int bindings_hits;
+  bool frame_menu_logged;
   double status_started_ms;
   int status_marks;
 };
@@ -195,16 +196,18 @@ void report_status() {
   const caramel::Detector& detector = g_state.detector;
   caramel::logf(caramel::Level::kInfo,
                 "status: %d ui frame(s), %d binding(s), %d swap(s), %d overlay draw(s), %d "
-                "failure(s), route %s",
+                "failure(s), menu from %s, route %s",
                 g_state.render_hits, g_state.bindings_hits, g_state.swap_calls,
                 g_state.overlay_draws, g_state.draw_failures,
+                caramel::menu_source_name(caramel::detector_menu_source(detector, now)),
                 detector.has_route ? detector.last_route : "not matched");
-  // The one guess the log can make: no route and no binding call means the badge
-  // is all that is drawn, and detect.override is the switch that stops waiting.
-  if (g_state.bindings_hits == 0 && !detector.has_route && g_state.status_marks == marks - 1) {
+  // OreUI's route is optional now, so its silence is not a failure: the frame gate
+  // covers it. What is a failure is no frame and no route, which draws nothing.
+  if (caramel::detector_menu_source(detector, now) == caramel::MenuSource::kNone &&
+      g_state.status_marks == marks - 1) {
     caramel::logf(caramel::Level::kWarn,
-                  "no menu route in %d s: the bindings slot never fired, so only the badge draws. "
-                  "Set detect.override=on in caramel.ini to draw the menu skin anyway",
+                  "no UI frame and no route in %d s: nothing is drawn. Set detect.override=on in "
+                  "caramel.ini to draw the menu skin anyway",
                   kStatusMarksMs[marks - 1] / 1000);
   }
 }
@@ -238,7 +241,14 @@ void draw_menu_or_badge() {
   const double now = now_ms();
   const float seconds = static_cast<float>(now / 1000.0);
 
-  if (caramel::detector_is_menu(g_state.detector, now)) {
+  const caramel::MenuSource source = caramel::detector_menu_source(g_state.detector, now);
+  if (source == caramel::MenuSource::kFrame && !g_state.frame_menu_logged) {
+    g_state.frame_menu_logged = true;
+    caramel::logf(caramel::Level::kInfo,
+                  "menu skin: drawn from the UI compositor frame; no OreUI route needed");
+  }
+  if (source == caramel::MenuSource::kOverrideOn || source == caramel::MenuSource::kRoute ||
+      source == caramel::MenuSource::kFrame) {
     caramel::MenuLayout layout;
     if (!caramel::menu_layout(&layout, width, height, g_state.theme)) {
       return;
@@ -274,6 +284,16 @@ void draw_frame() {
 
 // --- hooking ---------------------------------------------------------------
 
+const char* describe_hook(const char* name) {
+  if (strcmp(name, "render") == 0) {
+    return "DefaultUIRendererCompositorStage::render, the UI frame";
+  }
+  if (strcmp(name, "bindings") == 0) {
+    return "OreUI::View::OnReadyForBindings, the route name; optional";
+  }
+  return "export";
+}
+
 bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void* replacement) {
   if (g_state.hook_count >= kMaxHooks) {
     return false;
@@ -284,8 +304,8 @@ bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void
       caramel::install_verified(g_state.engine, reader, target, replacement, &trampoline, &handle);
   caramel::logf(outcome == caramel::HookOutcome::kInstalled ? caramel::Level::kInfo
                                                            : caramel::Level::kError,
-                "hook %s: target %p, %s", target.name, target.address,
-                caramel::outcome_name(outcome));
+                "hook %s (%s): target %p, %s", target.name, describe_hook(target.name),
+                target.address, caramel::outcome_name(outcome));
   if (outcome != caramel::HookOutcome::kInstalled) {
     return false;
   }

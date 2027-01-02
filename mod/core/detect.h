@@ -4,12 +4,15 @@
 
 // Decides whether the overlay should draw. Port of src/detect.js.
 //
-// Two independent signals say "the menu is on screen":
-//  * the UI compositor stage renders every frame the interface is visible, and
-//  * OreUI publishes a route name when a view binds (the main menu is one such
-//    route; in-game there is no UI view, so its route goes stale).
-// The overlay draws only while a route that looks like a menu is fresh, and falls
-// back to "the UI stage ran recently" only when configured to.
+// Two independent signals say "the interface is on screen":
+//  * the UI compositor stage renders every frame any interface is visible — classic
+//    JSON UI or OreUI, it is the same stage — and
+//  * OreUI publishes a route name when a view binds, which says *which* screen it
+//    is but only exists while OreUI is driving the UI.
+//
+// The compositor frame is the gate. The route only refines it, so a build where
+// OnReadyForBindings never fires (OreUI off, or a screen OreUI does not own) still
+// draws. `detect.override` forces the decision either way.
 
 namespace caramel {
 
@@ -50,6 +53,14 @@ void detector_note_ui_frame(Detector* detector, double now_ms);
  */
 const char* detector_note_strings(Detector* detector, const char* const* strings, int count,
                                   double now_ms);
+
+/** What put the overlay in (or out of) the menu state. */
+enum class MenuSource { kNone, kOverrideOn, kOverrideOff, kRoute, kFrame };
+
+MenuSource detector_menu_source(const Detector& detector, double now_ms);
+
+/** "override-on", "override-off", "route", "frame" or "none", for the log. */
+const char* menu_source_name(MenuSource source);
 
 bool detector_is_menu(const Detector& detector, double now_ms);
 

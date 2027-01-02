@@ -107,20 +107,42 @@ const char* detector_note_strings(Detector* detector, const char* const* strings
   return match;
 }
 
-bool detector_is_menu(const Detector& detector, double now_ms) {
+MenuSource detector_menu_source(const Detector& detector, double now_ms) {
   if (detector.override_mode == Override::kOn) {
-    return true;
+    return MenuSource::kOverrideOn;
   }
   if (detector.override_mode == Override::kOff) {
-    return false;
+    return MenuSource::kOverrideOff;
   }
   if (detector.has_route && now_ms - detector.last_route_ms <= detector.route_ttl_ms) {
-    return true;
+    return MenuSource::kRoute;
   }
-  if (!detector.fallback_to_ui_frame) {
-    return false;
+  if (detector.fallback_to_ui_frame && detector.has_frame &&
+      now_ms - detector.last_frame_ms <= detector.frame_ttl_ms) {
+    return MenuSource::kFrame;
   }
-  return detector.has_frame && now_ms - detector.last_frame_ms <= detector.frame_ttl_ms;
+  return MenuSource::kNone;
+}
+
+const char* menu_source_name(MenuSource source) {
+  switch (source) {
+    case MenuSource::kOverrideOn:
+      return "override-on";
+    case MenuSource::kOverrideOff:
+      return "override-off";
+    case MenuSource::kRoute:
+      return "route";
+    case MenuSource::kFrame:
+      return "frame";
+    default:
+      return "none";
+  }
+}
+
+bool detector_is_menu(const Detector& detector, double now_ms) {
+  const MenuSource source = detector_menu_source(detector, now_ms);
+  return source == MenuSource::kOverrideOn || source == MenuSource::kRoute ||
+         source == MenuSource::kFrame;
 }
 
 bool detector_set_override(Detector* detector, const char* mode) {
