@@ -61,6 +61,15 @@
   `__android_log_print` so ShadowHook's `SH_LOG_*` calls bind locally.
 - CI `native` job builds `mod/` per ABI and asserts the readelf conditions;
   `release` needs it. See `docs/NATIVE.md` and 2026-12-31.md.
+- **LeviLauncher load contract (verified 2027-01-02)**: preloader tries
+  `PLGetModRegistration` → `PLMod_Load/Enable/Disable/Unload` → `LeviMod_Load`.
+  Ground truth = `LiteLDev/preloader-android` (`NativeModLifecycle.cpp`) and the
+  strings in `libpreloader.so` from the official APK. The launcher `System.load`s
+  the mod in its own process *and* the preloader loads it into the game — hence
+  "entry point X, process Y" in `caramel.log`. "ForceCloseOreUI" is an inbuilt
+  launcher module, not a preload-native example. Details in 2026-12-31.md.
+- **v2.0.2 published** (tag → `4cf448b`): exports pinned by
+  `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
 - **v2.0.1 published** (tag `v2.0.1` → `ab6bdde`, 12 assets, CI-built). The
   version lives in `mod/core/version.h` and a packaging test pins it to the four
   JSON manifests. `package_native.py` now writes a `.sha256` beside each
