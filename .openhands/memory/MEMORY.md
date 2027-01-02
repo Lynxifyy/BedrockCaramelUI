@@ -70,6 +70,10 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- **v2.0.4 published** (tag → `902ce8d`): log also lands in
+  `Android/data/<pkg>/mods/CaramelUI` (scoped storage), hooks log target/outcome/
+  first-call and a `status:` line at 2/6/15/30 s. `detect.override=on` bypasses
+  route detection — the quick test for "overlay broken" vs "routing wrong".
 - **v2.0.3 published** (tag → `9050000`): `caramel.log` now opens through an
   ordered candidate chain (loader path → library dir → `Android/media` scan →
   `/data/data/<pkg>`) with every refusal logged, `log_entry()` as the first
