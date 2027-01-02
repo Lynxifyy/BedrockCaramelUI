@@ -91,6 +91,8 @@ struct State {
   int render_hits;
   int bindings_hits;
   bool frame_menu_logged;
+  bool render_installed;
+  bool swap_installed;
   double status_started_ms;
   int status_marks;
 };
@@ -325,8 +327,9 @@ void install_hooks(const caramel::Reader& reader) {
   // Each game hook stands on its own: a verified compositor with a refused
   // bindings still leaves the frame signal, and a refused compositor still lets
   // the swap hook draw the badge.
-  add_hook(reader, caramel::target_of(g_state.profile->render, "render", base),
-           reinterpret_cast<void*>(&render_hook));
+  g_state.render_installed =
+      add_hook(reader, caramel::target_of(g_state.profile->render, "render", base),
+               reinterpret_cast<void*>(&render_hook));
   add_hook(reader, caramel::target_of(g_state.profile->bindings, "bindings", base),
            reinterpret_cast<void*>(&bindings_hook));
 
@@ -350,6 +353,7 @@ void install_hooks(const caramel::Reader& reader) {
   // available for a libc/EGL symbol. See install_export in core/hook_plan.h.
   if (caramel::install_export(g_state.engine, target, reinterpret_cast<void*>(&swap_hook),
                               &trampoline, &handle) == caramel::HookOutcome::kInstalled) {
+    g_state.swap_installed = true;
     g_swap_original = reinterpret_cast<SwapFn>(trampoline);
     g_state.hooks[g_state.hook_count].name = swap_name;
     g_state.hooks[g_state.hook_count].handle = handle;
@@ -435,6 +439,19 @@ bool try_start(const char* reason) {
   g_state.hooks_installed = g_state.hook_count > 0;
   caramel::logf(g_state.hooks_installed ? caramel::Level::kInfo : caramel::Level::kError,
                 "%d hook(s) installed", g_state.hook_count);
+  const char* overlay_state = g_state.overlay.failed
+                                  ? "FAILED to initialise"
+                                  : (g_state.overlay.ready ? "ready" : "not loaded");
+  caramel::logf(caramel::Level::kInfo,
+                "draw path: render hook %s, swap hook %s, overlay %s, overlay_draw errors %d",
+                g_state.render_installed ? "installed" : "NOT installed",
+                g_state.swap_installed ? "installed" : "NOT installed", overlay_state,
+                g_state.draw_failures);
+  if (!g_state.swap_installed) {
+    caramel::logf(caramel::Level::kError,
+                  "no swap hook, so overlay_draw() cannot run at all: the skin will not appear "
+                  "however the detector decides");
+  }
   start_probes();
   report_ui_api_gate();
   return g_state.hooks_installed;

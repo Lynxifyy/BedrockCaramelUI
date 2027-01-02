@@ -41,7 +41,7 @@ harmless. Every entry point opens the log and says who called before it decides
 anything, so a launch that reaches this library at all leaves a trace:
 
 ```
-CaramelUI 2.0.5: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
+CaramelUI 2.0.6: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
 ```
 
 `tests/exports.test.js` fails if an entry point is added without that first line.
@@ -66,7 +66,25 @@ takes a write; each failure is reported on logcat with its errno:
    `/proc/self/cmdline` — the one place an app can always write.
 
 If all five refuse, every line still goes to logcat under the tag `CaramelUI`,
-and one `E` line says so. `caramel.ini` is read from the first of (1), (3) that
+and one `E` line says so.
+
+### The copies a file manager can open
+
+`Android/data` is invisible to file managers on Android 11 and later, and
+`/data/data` is invisible to everything, so the primary file can easily be the one
+place you cannot reach. Every line is therefore also written, and flushed, to up to
+two mirrors, each announced with `mirror log: <path>`:
+
+1. `/storage/emulated/0/Android/media/<package>/CaramelUI/caramel.log` — this app's
+   own media directory. Writable with no permission, and browsable in FX File
+   Manager and every other file manager, unlike `Android/data`;
+2. `/storage/emulated/0/Download/caramel.log`, then `/sdcard/Download/caramel.log` —
+   the familiar location. On Android 11 and later this needs all-files access, so it
+   is allowed to fail; the errno is logged with `no mirror log:` when nothing opened.
+
+A mirror is skipped when it resolves to the same path as the primary, so the file is
+never written twice. Every line is `fflush`ed on every stream, so a crash loses
+nothing after the line that killed it. `caramel.ini` is read from the first of (1), (3) that
 exists; when there is none, `theme_defaults` is used — which has `draw.ui_api` and
 `ui.draw_test` on, so a missing config draws rather than turning the UI off — and
 `caramel.ini.example` is copied to `caramel.ini` so the next launch has a file to
@@ -89,6 +107,12 @@ difference, because a name that is only in `.symtab` cannot be `dlsym`ed.
 
 The three questions a "the mod did nothing" report cannot answer are whether the
 hooks fired, whether a menu route was ever recognised, and whether the overlay drew.
+One line answers "can it draw at all", before any frame arrives:
+
+```
+draw path: render hook installed, swap hook installed, overlay ready, overlay_draw errors 0
+```
+
 Each hook reports its target, its outcome, and its first call:
 
 ```
