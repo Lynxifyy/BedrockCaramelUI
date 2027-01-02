@@ -150,10 +150,17 @@ refuses and names the instruction.
 What it does, per target:
 
 1. `mmap` a page within 1 MB of the target, trying hints on both sides — 1 MB is what
-   keeps literal loads and `adrp` in range;
+   keeps literal loads and `adrp` in range. If no page lands that close, one is taken
+   from anywhere in the address space and the relocator decides: the 16-byte jump back
+   to the target works at any 64-bit address, so a far page is only fatal for a
+   prologue that is PC-relative, and that is the relocator's call to make;
 2. copy the first four instructions into it, fixing every PC-relative form (B, BL,
    B.cond, CBZ/CBNZ, TBZ/TBNZ, ADR, ADRP, LDR literal of any width) and refusing
-   `prfm (literal)` or anything whose new offset does not fit;
+   `prfm (literal)`, anything whose new offset does not fit, and a prologue that
+   returns or branches through a register inside those 16 bytes — a stub that short
+   would put the patch into the next function. A refusal logs the four words:
+   `inline hook: 0x… cannot be relocated (short stub / branch-register in first 4
+   instructions): refused; prologue d65f03c0 …`;
 3. append `ldr x16, #8; br x16; .quad target+16` so the trampoline returns to the
    instruction after the patch;
 4. `mprotect` the target page writable, write `ldr x16, #8; br x16; .quad replacement`,
@@ -162,6 +169,16 @@ What it does, per target:
 The relocation arithmetic lives in `mod/core/relocate.cpp` and is host-tested for
 every form, including the range refusals — that is the part that would crash the game
 if it were wrong, so it is the part that runs in CI.
+
+The hook table holds 16, so render, bindings, swap, flush and the probe slots never
+exhaust it.
+
+Probes and the flush hook go through the same engine (`mod/android/probe.cpp`). A
+probe is a replacement that reports the hit and then forwards x0..x3 and s0..s3 to the
+slot's own instructions, so the slot runs exactly as it would have; a slot whose
+prologue is refused is skipped with a warning instead of being watched halfway. No
+path in this mod calls ShadowHook any more, so nothing can report "(2: Not
+initialized)", and the vendored library is no longer linked into the output.
 
 ARM64 only. On armeabi-v7a the engine refuses and logs once: relocating Thumb-2
 prologues is a different problem, and a wrong relocation crashes the game instead of

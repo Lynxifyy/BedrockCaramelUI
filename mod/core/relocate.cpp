@@ -32,6 +32,15 @@ bool relocate_impl(const uint32_t* source, uint32_t* destination, int count, uin
     const uintptr_t there = to + static_cast<uintptr_t>(index) * 4;
     uint32_t out = instruction;
 
+    // A function this short returns (or jumps through a register) inside the 16
+    // bytes the patch overwrites. Overwriting there would run into the next
+    // function, so it is refused before anything is written.
+    if (instruction == 0xD65F03C0u || (instruction & 0xFFFFFC1Fu) == 0xD61F0000u ||
+        (instruction & 0xFFFFFC1Fu) == 0xD63F0000u) {
+      *problem = "short stub / branch-register in first 4 instructions";
+      return false;
+    }
+
     if ((instruction & 0xFC000000u) == 0x14000000u || (instruction & 0xFC000000u) == 0x94000000u) {
       // B / BL: signed 26-bit word offset.
       const int64_t target = static_cast<int64_t>(here) + sign_extend(instruction & 0x03FFFFFFu, 26) * 4;

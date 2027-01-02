@@ -9,8 +9,8 @@ into the game's own GL context with Frida. Two builds are supported —
 
 | Route | What it is | Package |
 | --- | --- | --- |
-| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.7-arm64-v8a.levipack` |
-| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.7-arm64-v8a.zip` |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.8-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.8-arm64-v8a.zip` |
 
 Both draw the same skin and neither touches input. The native route is the one
 being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
@@ -31,7 +31,10 @@ the game can always write to — and gives every hook a target, an outcome, a fi
 call and a status line, so the log says whether the hooks fire, whether a route was
 matched, and whether the overlay drew. 2.0.5 gates the skin on the UI compositor
 frame instead of OreUI's route name, so it draws with OreUI disabled, where
-`OnReadyForBindings` never fires. 2.0.7 replaces ShadowHook with a trampoline of the mod's own (it failed with errno
+`OnReadyForBindings` never fires. 2.0.8 lets the trampoline live far from the target when the kernel gives no nearby
+page (the relocator decides range, not the allocator), refuses to patch a stub that
+returns inside the 16 bytes, and routes the probes and the flush hook through the same
+engine. 2.0.7 replaces ShadowHook with a trampoline of the mod's own (it failed with errno
 12 on device and took every hook with it), resolves `eglSwapBuffers` through
 `libEGL.so` instead of the global scope, and stops retrying a refused prologue every
 200 ms. 2.0.6 mirrors every log line, flushed, to

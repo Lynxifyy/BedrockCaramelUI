@@ -1068,6 +1068,29 @@ void test_relocate() {
     CHECK(problem != nullptr && strstr(problem, "prfm") != nullptr);
   }
 
+  // A function short enough to return inside the 16 bytes the patch overwrites is
+  // refused, or the patch would run into the next function.
+  {
+    const uint32_t stubs[] = {
+        0xD65F03C0u,                    // ret
+        0xD61F0000u | (16u << 5),       // br  x16
+        0xD63F0000u | (16u << 5),       // blr x16
+    };
+    for (uint32_t instruction : stubs) {
+      uint32_t destination[1] = {0};
+      problem = nullptr;
+      CHECK(!caramel::relocate_prologue(&instruction, destination, 1, 0x1000, 0x2000, &problem));
+      CHECK(problem != nullptr && strstr(problem, "short stub") != nullptr);
+    }
+    // The same instructions are fine when they are not in the way, and a frame
+    // setup that ends in a return is still a stub: the check is on the bytes.
+    const uint32_t frame_then_ret[] = {0xA9BF7BFDu, 0xD65F03C0u};
+    uint32_t destination[2] = {0};
+    problem = nullptr;
+    CHECK(!caramel::relocate_prologue(frame_then_ret, destination, 2, 0x1000, 0x2000, &problem));
+    CHECK(problem != nullptr && strstr(problem, "short stub") != nullptr);
+  }
+
   // Out of range is refused, not silently truncated: an ADRP whose page offset no
   // longer fits 21 bits means the trampoline is too far away.
   {

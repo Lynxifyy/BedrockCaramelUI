@@ -25,7 +25,7 @@ namespace {
 
 constexpr size_t kPatchBytes = 16;       // ldr x16, #8; br x16; .quad replacement
 constexpr size_t kTrampolineBytes = 64;  // relocated prologue + jump back
-constexpr int kMaxHooks = 8;
+constexpr int kMaxHooks = 16;
 
 /** `ldr x16, #8` — the literal follows the two instructions. */
 constexpr uint32_t kLdrX16Literal8 = 0x58000050u;
@@ -52,7 +52,14 @@ size_t page_size() {
   return size;
 }
 
-/** A page of executable memory as close to `target` as the kernel will allow. */
+/**
+ * A page of executable memory as close to `target` as the kernel will allow, and
+ * failing that, anywhere: the 16-byte jump back to the target works at any 64-bit
+ * address, and relocate_prologue() is the thing that decides whether the four
+ * instructions it copied can reach this page. A page that is merely far away is
+ * only fatal if those instructions are PC-relative, and that is the relocator's
+ * call to make, not this one's.
+ */
 uint8_t* map_near(void* target, size_t size) {
   static const intptr_t steps[] = {0x10000,  -0x10000, 0x20000,  -0x20000, 0x40000,  -0x40000,
                                    0x80000,  -0x80000, 0x100000, -0x100000, 0x400000, -0x400000};
@@ -70,7 +77,16 @@ uint8_t* map_near(void* target, size_t size) {
     }
     munmap(mapped, size);
   }
-  return nullptr;
+  // No page near the target: take one anywhere. Refusing here would refuse a
+  // prologue that relocates perfectly well, which is what 2.0.7 did.
+  void* anywhere = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (anywhere == MAP_FAILED) {
+    logf(Level::kError, "inline hook: no executable page at all: %s", strerror(errno));
+    return nullptr;
+  }
+  logf(Level::kInfo, "inline hook: no page within 1 MB of %p; trampoline at %p instead", target,
+       anywhere);
+  return static_cast<uint8_t*>(anywhere);
 }
 
 bool make_executable(void* address, size_t size) {
@@ -122,11 +138,13 @@ void* install(void*, void* target, void* replacement, void** trampoline_out) {
 
   const char* problem = nullptr;
   uint32_t relocated[kPatchBytes / 4];
-  if (!relocate_prologue(static_cast<const uint32_t*>(target), relocated, 4,
-                         reinterpret_cast<uintptr_t>(target), reinterpret_cast<uintptr_t>(page),
-                         &problem)) {
-    logf(Level::kError, "inline hook: %p cannot be relocated (%s): refused", target,
-         problem != nullptr ? problem : "unknown instruction");
+  const uint32_t* prologue = static_cast<const uint32_t*>(target);
+  if (!relocate_prologue(prologue, relocated, 4, reinterpret_cast<uintptr_t>(target),
+                         reinterpret_cast<uintptr_t>(page), &problem)) {
+    logf(Level::kError,
+         "inline hook: %p cannot be relocated (%s): refused; prologue %08x %08x %08x %08x", target,
+         problem != nullptr ? problem : "unknown instruction", prologue[0], prologue[1],
+         prologue[2], prologue[3]);
     munmap(page, page_size());
     return nullptr;
   }

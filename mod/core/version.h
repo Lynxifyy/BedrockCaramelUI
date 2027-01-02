@@ -8,6 +8,6 @@ namespace caramel {
  * shows — `mod/manifest.json` and `manifest.json` carry it too, and the packaging
  * tests refuse a release where they disagree.
  */
-inline constexpr char kVersion[] = "2.0.7";
+inline constexpr char kVersion[] = "2.0.8";
 
 }  // namespace caramel
