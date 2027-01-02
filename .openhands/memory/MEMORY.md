@@ -70,6 +70,12 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- **v2.0.7** (tag `4c48fbf`): ShadowHook abandoned (init fails errno 12 in the
+  launcher's process). `mod/android/engine_inline.cpp` patches 16 bytes
+  (`ldr x16,#8; br x16; .quad`) with a trampoline mmap'd within 1 MB; relocation math
+  in `mod/core/relocate.cpp` is host-tested (341 checks). EGL resolved via
+  `dlopen("libEGL.so")`+dlsym+`eglGetProcAddress` — `RTLD_DEFAULT` finds nothing there.
+  Retries bounded (6, 2 s apart). v7a refuses hooks but logs.
 - **v2.0.6** (tag `f1a369f`): log lines are mirrored (flushed) to
   `Android/media/<pkg>/CaramelUI/caramel.log` (FX-visible) and `Download/`; a
   `draw path:` line reports render/swap hook + overlay state. `process_name()` now
