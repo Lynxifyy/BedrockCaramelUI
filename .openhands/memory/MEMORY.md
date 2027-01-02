@@ -70,6 +70,10 @@
   launcher module, not a preload-native example. Details in 2026-12-31.md.
 - **v2.0.2 published** (tag → `4cf448b`): exports pinned by
   `native/libcaramelui.map` + strict `readelf --dyn-syms` CI check.
+- **v2.0.8** (tag `77b285a`): trampoline may map anywhere (relocator decides range),
+  `ret`/`br`/`blr` stubs refused, probes+flush hook on `inline_engine()` (no ShadowHook
+  call anywhere → the vendored lib is GC'd out of the .so, 421008 bytes). `kMaxHooks`
+  16.
 - **v2.0.7** (tag `4c48fbf`): ShadowHook abandoned (init fails errno 12 in the
   launcher's process). `mod/android/engine_inline.cpp` patches 16 bytes
   (`ldr x16,#8; br x16; .quad`) with a trampoline mmap'd within 1 MB; relocation math
