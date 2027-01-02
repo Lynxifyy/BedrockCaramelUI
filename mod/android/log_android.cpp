@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "log.h"
@@ -17,6 +18,7 @@ namespace {
 constexpr const char* kTag = "CaramelUI";
 constexpr const char* kLogName = "caramel.log";
 constexpr const char* kLibraryName = "libcaramelui.so";
+constexpr const char* kModFolder = "CaramelUI";
 constexpr int kPathSize = 512;
 
 char g_log_path[kPathSize];
@@ -147,6 +149,54 @@ bool scan_launcher(const char* launcher_dir, char* out, int size) {
   }
   closedir(games);
   return found;
+}
+
+void make_directories(const char* path) {
+  char buffer[kPathSize];
+  snprintf(buffer, sizeof(buffer), "%s", path);
+  for (char* cursor = buffer + 1; *cursor != '\0'; cursor += 1) {
+    if (*cursor != '/') {
+      continue;
+    }
+    *cursor = '\0';
+    mkdir(buffer, 0770);
+    *cursor = '/';
+  }
+  mkdir(buffer, 0770);
+}
+
+/**
+ * `<storage>/Android/data/<package>/mods/CaramelUI`: the app's own external
+ * directory. A mod that runs inside the game cannot write to another app's
+ * Android/media folder — that is the scoped-storage wall — but it can always
+ * write here, and a file manager shows it.
+ */
+bool external_app_directory(char* out, int size) {
+  static const char* roots[] = {"/storage/emulated/0", "/sdcard", "/storage/self/primary"};
+  const char* process = caramel::process_name();
+  char package[128];
+  snprintf(package, sizeof(package), "%s", process);
+  char* colon = strchr(package, ':');
+  if (colon != nullptr) {
+    *colon = '\0';
+  }
+  if (package[0] == '\0') {
+    return false;
+  }
+  for (const char* root : roots) {
+    const int written =
+        snprintf(out, static_cast<size_t>(size), "%s/Android/data/%s/mods/%s", root, package,
+                 kModFolder);
+    if (written <= 0 || written >= size) {
+      continue;
+    }
+    make_directories(out);
+    if (access(out, W_OK) == 0) {
+      return true;
+    }
+  }
+  out[0] = '\0';
+  return false;
 }
 
 /** This app's own data directory, derived from the process name in cmdline. */
@@ -299,6 +349,12 @@ void install_log_sink(const char* directory) {
   }
   char package[kPathSize];
   if (find_package_directory(package, sizeof(package)) && try_open(package, "the package folder")) {
+    logf(Level::kInfo, "log file: %s", g_log_path);
+    return;
+  }
+  char external[kPathSize];
+  if (external_app_directory(external, sizeof(external)) &&
+      try_open(external, "the app's own external directory")) {
     logf(Level::kInfo, "log file: %s", g_log_path);
     return;
   }

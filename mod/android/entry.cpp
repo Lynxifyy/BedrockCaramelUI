@@ -87,6 +87,11 @@ struct State {
   int hook_count;
   int swap_calls;
   int draw_failures;
+  int overlay_draws;
+  int render_hits;
+  int bindings_hits;
+  double status_started_ms;
+  int status_marks;
 };
 
 State g_state;
@@ -122,6 +127,11 @@ void draw_frame();
 
 uintptr_t render_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4,
                       uintptr_t a5, uintptr_t a6, uintptr_t a7) {
+  g_state.render_hits += 1;
+  if (g_state.render_hits == 1) {
+    caramel::logf(caramel::Level::kInfo, "hook render: first call (this=%p)",
+                  reinterpret_cast<const void*>(a0));
+  }
   caramel::detector_note_ui_frame(&g_state.detector, now_ms());
   if (g_render_original != nullptr) {
     return g_render_original(a0, a1, a2, a3, a4, a5, a6, a7);
@@ -131,6 +141,11 @@ uintptr_t render_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, ui
 
 uintptr_t bindings_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4,
                         uintptr_t a5, uintptr_t a6, uintptr_t a7) {
+  g_state.bindings_hits += 1;
+  if (g_state.bindings_hits == 1) {
+    caramel::logf(caramel::Level::kInfo, "hook bindings: first call (this=%p) after %d ui frame(s)",
+                  reinterpret_cast<const void*>(a0), g_state.render_hits);
+  }
   // `this` is the OreUI view; its route name is a libc++ string inside it, which
   // is why the scanner reads inline strings as well as pointers.
   if (a0 != 0) {
@@ -156,8 +171,51 @@ uintptr_t bindings_hook(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3, 
   return 0;
 }
 
+/** How long after the hooks went in the status line is repeated. */
+constexpr int kStatusMarksMs[] = {2000, 6000, 15000, 30000};
+
+/**
+ * One line per mark, then silence. It answers the question a "the mod did
+ * nothing" report cannot: whether the frame hooks fire at all, whether a route
+ * was ever matched, and whether the overlay drew.
+ */
+void report_status() {
+  const double now = now_ms();
+  if (g_state.status_started_ms == 0) {
+    g_state.status_started_ms = now;
+  }
+  const int marks = static_cast<int>(sizeof(kStatusMarksMs) / sizeof(kStatusMarksMs[0]));
+  if (g_state.status_marks >= marks) {
+    return;
+  }
+  if (now - g_state.status_started_ms < kStatusMarksMs[g_state.status_marks]) {
+    return;
+  }
+  g_state.status_marks += 1;
+  const caramel::Detector& detector = g_state.detector;
+  caramel::logf(caramel::Level::kInfo,
+                "status: %d ui frame(s), %d binding(s), %d swap(s), %d overlay draw(s), %d "
+                "failure(s), route %s",
+                g_state.render_hits, g_state.bindings_hits, g_state.swap_calls,
+                g_state.overlay_draws, g_state.draw_failures,
+                detector.has_route ? detector.last_route : "not matched");
+  // The one guess the log can make: no route and no binding call means the badge
+  // is all that is drawn, and detect.override is the switch that stops waiting.
+  if (g_state.bindings_hits == 0 && !detector.has_route && g_state.status_marks == marks - 1) {
+    caramel::logf(caramel::Level::kWarn,
+                  "no menu route in %d s: the bindings slot never fired, so only the badge draws. "
+                  "Set detect.override=on in caramel.ini to draw the menu skin anyway",
+                  kStatusMarksMs[marks - 1] / 1000);
+  }
+}
+
 int swap_hook(void* display, void* surface) {
   g_state.swap_calls += 1;
+  if (g_state.swap_calls == 1) {
+    caramel::logf(caramel::Level::kInfo, "hook swap: first call (display=%p surface=%p)",
+                  display, surface);
+  }
+  report_status();
   draw_frame();
   if (g_swap_original != nullptr) {
     return g_swap_original(display, surface);
@@ -197,7 +255,9 @@ void draw_menu_or_badge() {
     return;
   }
 
-  if (!caramel::overlay_draw(&g_state.overlay, solid, glyphs, width, height)) {
+  if (caramel::overlay_draw(&g_state.overlay, solid, glyphs, width, height)) {
+    g_state.overlay_draws += 1;
+  } else {
     g_state.draw_failures += 1;
     if (g_state.draw_failures == 1) {
       caramel::logf(caramel::Level::kError, "the overlay refused to draw; the skin is off");
@@ -222,6 +282,10 @@ bool add_hook(const caramel::Reader& reader, const caramel::Target& target, void
   void* handle = nullptr;
   const caramel::HookOutcome outcome =
       caramel::install_verified(g_state.engine, reader, target, replacement, &trampoline, &handle);
+  caramel::logf(outcome == caramel::HookOutcome::kInstalled ? caramel::Level::kInfo
+                                                           : caramel::Level::kError,
+                "hook %s: target %p, %s", target.name, target.address,
+                caramel::outcome_name(outcome));
   if (outcome != caramel::HookOutcome::kInstalled) {
     return false;
   }

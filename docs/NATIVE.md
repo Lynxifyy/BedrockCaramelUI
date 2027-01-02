@@ -41,7 +41,7 @@ harmless. Every entry point opens the log and says who called before it decides
 anything, so a launch that reaches this library at all leaves a trace:
 
 ```
-CaramelUI 2.0.3: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
+CaramelUI 2.0.4: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
 ```
 
 `tests/exports.test.js` fails if an entry point is added without that first line.
@@ -58,10 +58,14 @@ takes a write; each failure is reported on logcat with its errno:
    `Android/media/<launcher>/minecraft/<game>/mods/*` for one holding
    `libcaramelui.so` — needed on the `PLGetModRegistration` path, where the
    loader passes no path at all;
-4. this app's own data directory, `/data/data/<package>` from
+4. `<storage>/Android/data/<package>/mods/CaramelUI`, created if missing — the
+   app's own external directory. A mod running inside the game cannot write to
+   another app's `Android/media` folder, so this is the writable copy that a file
+   manager still shows;
+5. this app's own data directory, `/data/data/<package>` from
    `/proc/self/cmdline` — the one place an app can always write.
 
-If all four refuse, every line still goes to logcat under the tag `CaramelUI`,
+If all five refuse, every line still goes to logcat under the tag `CaramelUI`,
 and one `E` line says so. `caramel.ini` is read from the first of (1), (3) that
 exists; when there is none, `theme_defaults` is used — which has `draw.ui_api` and
 `ui.draw_test` on, so a missing config draws rather than turning the UI off — and
@@ -80,6 +84,32 @@ makes that true: a preloader loads mods with `RTLD_GLOBAL`, so a stray export
 (ShadowHook's, say) would be visible to every other mod in the process. The CI
 step in `.github/workflows/build.yml` reads `readelf --dyn-syms` and fails on any
 difference, because a name that is only in `.symtab` cannot be `dlsym`ed.
+
+## What the log answers on its own
+
+The three questions a "the mod did nothing" report cannot answer are whether the
+hooks fired, whether a menu route was ever recognised, and whether the overlay drew.
+Each hook reports its target, its outcome, and its first call:
+
+```
+hook render: target 0x...a2a8198, installed
+hook bindings: target 0x...a2a8xxx, installed
+hook swap(eglSwapBuffers): target 0x..., installed
+hook render: first call (this=0x...)
+hook bindings: first call (this=0x...) after 12 ui frame(s)
+hook swap: first call (display=0x... surface=0x...)
+```
+
+and then a status line at 2, 6, 15 and 30 seconds, which is the line to read first:
+
+```
+status: 120 ui frame(s), 3 binding(s), 240 swap(s), 240 overlay draw(s), 0 failure(s), route start_screen
+```
+
+`route not matched` with `0 binding(s)` means the bindings slot never fired, so only
+the badge is drawn; `detect.override=on` in `caramel.ini` draws the menu skin
+regardless of routing, which is the switch to reach for when the build's menu is not
+what the slot map assumed.
 
 ## What is verified, and how
 
