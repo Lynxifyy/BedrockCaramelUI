@@ -1,9 +1,15 @@
 // Entry points for every loader this mod can be loaded by, and the glue between
 // them and the portable core.
 //
+//   PLGetModRegistration()              preloader-android's C++ path (asked for first)
+//   PLMod_Load/Enable/Disable/Unload    preloader-android's C lifecycle path
+//   LeviMod_Load(JavaVM *, PLModInfo*)  the older LeviLauncher entry
 //   JNI_OnLoad(JavaVM *, void *)        System.load / System.loadLibrary
-//   PLMod_Load/Enable/Disable/Unload    LeviLauncher and CaramelClient `preload-native`
 //   universe_init/tick/shutdown         CaramelClient `.universe` (SweetLoader, RustyLoader)
+//
+// The preloader tries them in the order above and stops at the first one it finds,
+// so all of them exist and all of them end in start(): a launcher can take
+// whichever entry it knows, and being called twice is harmless.
 //
 // Why a watcher instead of hooking in PLMod_Load: a preload-native mod is loaded
 // before the game library is mapped, so there is nothing to hook yet. Load
@@ -68,6 +74,7 @@ struct State {
   bool debug_build;
   bool watch_running;
   char mod_root[512];
+  bool entry_logged;
   caramel::Theme theme;
   caramel::Detector detector;
   caramel::ModuleInfo module;
@@ -296,6 +303,34 @@ const char* mod_root() {
     }
   }
   return own;
+}
+
+/**
+ * The process this library woke up in, from /proc/self/cmdline. LeviLauncher
+ * `System.load`s a mod's entry in the launcher process to check it and loads it a
+ * second time, through the preloader, in the game; a log line that names the
+ * process is how the two are told apart afterwards.
+ */
+const char* process_name() {
+  static char name[128];
+  if (name[0] != '\0') {
+    return name;
+  }
+  FILE* file = fopen("/proc/self/cmdline", "r");
+  if (file != nullptr) {
+    const size_t read = fread(name, 1, sizeof(name) - 1, file);
+    fclose(file);
+    name[read] = '\0';
+    for (size_t index = 0; index < read; index += 1) {
+      if (name[index] == '\0') {
+        name[index] = ' ';
+      }
+    }
+  }
+  if (name[0] == '\0') {
+    snprintf(name, sizeof(name), "pid %d", getpid());
+  }
+  return name;
 }
 
 /**
@@ -541,10 +576,11 @@ void* watch_thread(void*) {
       return nullptr;
     }
     if (now_ms() - started > kWatchTimeoutMs) {
-      caramel::logf(caramel::Level::kError,
-                    "%s did not appear within %d s; if the game was running, this launcher loads "
-                    "mods into the wrong process",
-                    kGameLibrary, kWatchTimeoutMs / 1000);
+      const bool game = strstr(process_name(), "minecraft") != nullptr;
+      caramel::logf(game ? caramel::Level::kError : caramel::Level::kInfo,
+                    "%s did not appear in process %s within %d s%s",
+                    kGameLibrary, process_name(), kWatchTimeoutMs / 1000,
+                    game ? "; it should have been there" : "");
       return nullptr;
     }
     usleep(kWatchIntervalMs * 1000);
@@ -587,9 +623,87 @@ bool start(const char* mod_root_path, const char* reason) {
   return true;
 }
 
+/**
+ * start(), plus one line naming the entry point that led here. The preloader
+ * asks for one of six symbols, and which one answered decides what the launcher
+ * does next, so it is worth a line of its own.
+ */
+bool start_from(const char* mod_root_path, const char* entry) {
+  const bool started = start(mod_root_path, entry);
+  if (!g_state.entry_logged) {
+    g_state.entry_logged = true;
+    caramel::logf(caramel::Level::kInfo, "entry point %s, process %s", entry, process_name());
+  }
+  return started;
+}
+
+bool disable_all() {
+  caramel::probe_uninstall();
+  caramel::flush_hook_uninstall();
+  if (g_state.started) {
+    caramel::overlay_end(&g_state.overlay);
+    unhook_all();
+    caramel::logf(caramel::Level::kInfo, "disabled: every hook is out");
+  }
+  return true;
+}
+
+void shutdown_all() {
+  g_state.stop_watch = true;
+  caramel::probe_uninstall();
+  caramel::flush_hook_uninstall();
+  caramel::overlay_end(&g_state.overlay);
+  if (g_state.started) {
+    unhook_all();
+    caramel::shadowhook_shutdown();
+  }
+}
+
 }  // namespace
 
-// --- preload-native (LeviLauncher, CaramelClient) --------------------------
+// --- preload-native: the C++ registration (preloader-android pl/Mod.hpp) ----
+
+/*
+ * The preloader looks for PLGetModRegistration first and, when it finds it,
+ * never asks for PLMod_Load. ModContext is the preloader's own object: only its
+ * address is ever handled here, so the type is declared incomplete and no field
+ * of it is read. The layout below is pl::mod::ModRegistration as that header
+ * declares it — a struct of five pointers, in this order.
+ */
+namespace plapi {
+
+struct ModContext;
+
+using LifecycleFunction = bool (*)(void* instance, ModContext& context);
+
+struct ModRegistration {
+  void* instance;
+  LifecycleFunction load;
+  LifecycleFunction enable;
+  LifecycleFunction disable;
+  LifecycleFunction unload;
+};
+
+bool on_load(void*, ModContext&) { return start_from(nullptr, "PLGetModRegistration.load"); }
+
+bool on_enable(void*, ModContext&) { return start_from(nullptr, "PLGetModRegistration.enable"); }
+
+bool on_disable(void*, ModContext&) { return disable_all(); }
+
+bool on_unload(void*, ModContext&) {
+  shutdown_all();
+  return true;
+}
+
+}  // namespace plapi
+
+extern "C" __attribute__((visibility("default"))) plapi::ModRegistration* PLGetModRegistration(void) {
+  static plapi::ModRegistration registration{nullptr, plapi::on_load, plapi::on_enable,
+                                             plapi::on_disable, plapi::on_unload};
+  return &registration;
+}
+
+// --- preload-native: the C lifecycle (preloader-android LegacyMod.h) -------
 
 /*
  * The loader's PLModInfo, from preloader-android src/pl/legacy/LegacyMod.h. Only
@@ -612,40 +726,43 @@ typedef struct {
   const char* mod_root_path;
 } pl_mod_info;
 
+/*
+ * The root the launcher keeps the package in, when it passes one. The preloader
+ * copies the package to its cache and loads the entry from there, so mod_root()
+ * falls back to the directory the library itself sits in — which is that copy,
+ * next to manifest.json.
+ */
+const char* root_of(const void* mod_info) {
+  const pl_mod_info* info = static_cast<const pl_mod_info*>(mod_info);
+  if (info != nullptr && info->size >= sizeof(pl_mod_info) && info->mod_root_path != nullptr) {
+    return info->mod_root_path;
+  }
+  return nullptr;
+}
+
 extern "C" __attribute__((visibility("default"))) bool PLMod_Load(void* vm, const void* mod_info) {
   (void)vm;
-  const pl_mod_info* info = static_cast<const pl_mod_info*>(mod_info);
-  const char* root = nullptr;
-  if (info != nullptr && info->size >= sizeof(pl_mod_info) && info->mod_root_path != nullptr) {
-    root = info->mod_root_path;
-  }
-  return start(root, "PLMod_Load");
+  return start_from(root_of(mod_info), "PLMod_Load");
 }
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
-  return start(nullptr, "PLMod_Enable");
+  return start_from(nullptr, "PLMod_Enable");
 }
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
-  caramel::probe_uninstall();
-  caramel::flush_hook_uninstall();
-  if (g_state.started) {
-    caramel::overlay_end(&g_state.overlay);
-    unhook_all();
-    caramel::logf(caramel::Level::kInfo, "disabled: every hook is out");
-  }
+  return disable_all();
+}
+
+/* bool: preloader-android's PLModLifecycleFunc returns whether the phase ran. */
+extern "C" __attribute__((visibility("default"))) bool PLMod_Unload(void) {
+  shutdown_all();
   return true;
 }
 
-extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
-  g_state.stop_watch = true;
-  caramel::probe_uninstall();
-  caramel::flush_hook_uninstall();
-  caramel::overlay_end(&g_state.overlay);
-  if (g_state.started) {
-    unhook_all();
-    caramel::shadowhook_shutdown();
-  }
+/* void, two arguments: the older LeviLauncher entry, still asked for first. */
+extern "C" __attribute__((visibility("default"))) void LeviMod_Load(void* vm, const void* mod_info) {
+  (void)vm;
+  start_from(root_of(mod_info), "LeviMod_Load");
 }
 
 // --- JNI -------------------------------------------------------------------
@@ -654,7 +771,7 @@ extern "C" __attribute__((visibility("default"))) void PLMod_Unload(void) {
 extern "C" __attribute__((visibility("default"))) int32_t JNI_OnLoad(void* vm, void* reserved) {
   (void)vm;
   (void)reserved;
-  start(nullptr, "JNI_OnLoad");
+  start_from(nullptr, "JNI_OnLoad");
   return 0x00010006;  // JNI_VERSION_1_6
 }
 
@@ -676,7 +793,7 @@ extern "C" __attribute__((visibility("default"))) void universe_init(const void*
       return;
     }
   }
-  start(nullptr, "universe_init");
+  start_from(nullptr, "universe_init");
 }
 
 extern "C" __attribute__((visibility("default"))) void universe_tick(void) {

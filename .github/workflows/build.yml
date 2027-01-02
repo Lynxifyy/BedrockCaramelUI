@@ -248,12 +248,21 @@ jobs:
           if readelf -sW "$so" | awk '$7 == "UND" {print $8}' | grep -q '__android_log'; then
             echo "libcaramelui.so imports a liblog symbol"; exit 1
           fi
-          # The entry points the launchers call.
-          for symbol in PLMod_Load PLMod_Enable PLMod_Disable PLMod_Unload \
-                         universe_tick universe_shutdown; do
-            readelf -sW "$so" | grep -qw "$symbol" ||
-              { echo "missing entry point: $symbol"; exit 1; }
-          done
+          # The dynamic symbol table is the whole of a loader's view: a name that
+          # is in .symtab but not in .dynsym cannot be dlsym()ed, and `readelf -s`
+          # prints both. preloader-android asks for PLGetModRegistration first,
+          # then the PLMod_* lifecycle, then LeviMod_Load.
+          dyn=$(readelf --dyn-syms -W "$so" |
+            awk '$4 == "FUNC" && $5 == "GLOBAL" && $7 != "UND" { print $8 }' | sort)
+          echo "dynamic exports:"; echo "$dyn" | sed 's/^/  /'
+          expected=$(printf '%s\n' LeviMod_Load JNI_OnLoad PLGetModRegistration \
+                       PLMod_Disable PLMod_Enable PLMod_Load PLMod_Unload \
+                       universe_init universe_shutdown universe_tick | sort)
+          if [ "$dyn" != "$expected" ]; then
+            echo "the exported symbol set is not the ABI native/libcaramelui.map declares:"
+            diff <(echo "$expected") <(echo "$dyn") || true
+            exit 1
+          fi
           case "${{ matrix.abi }}" in
             arm64-v8a) readelf -h "$so" | grep -q AArch64 ;;
             armeabi-v7a) readelf -h "$so" | grep -q 'ARM' ;;

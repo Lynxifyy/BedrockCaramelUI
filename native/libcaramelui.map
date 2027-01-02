@@ -1,0 +1,24 @@
+/*
+ * The library's whole ABI. Everything else — ShadowHook included — is local.
+ *
+ * A preloader dlopens a mod with RTLD_GLOBAL, so every exported name becomes
+ * visible to every other mod in the process. Two mods that both vendor ShadowHook
+ * would then export the same symbols, and the second one's internal calls could
+ * bind to the first one's copy. Only the entry points the launchers ask for are
+ * exported, and .github/workflows/build.yml fails the build if anything else is.
+ */
+{
+  global:
+    PLGetModRegistration;
+    PLMod_Load;
+    PLMod_Enable;
+    PLMod_Disable;
+    PLMod_Unload;
+    LeviMod_Load;
+    JNI_OnLoad;
+    universe_init;
+    universe_tick;
+    universe_shutdown;
+  local:
+    *;
+};

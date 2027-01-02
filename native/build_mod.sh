@@ -126,6 +126,7 @@ for abi in $ABIS; do
     -Wall -Wextra -Wno-unused-parameter \
     -static-libstdc++ \
     -Wl,--exclude-libs,ALL -Wl,--gc-sections -Wl,-z,max-page-size=16384 \
+    -Wl,-soname,libcaramelui.so -Wl,--version-script="$ROOT/native/libcaramelui.map" \
     -I "$ROOT/mod/core" -I "$ROOT/mod/android" -I "$HOOK_ROOT/include" \
     "$ROOT"/mod/core/*.cpp "$ROOT"/mod/android/*.cpp "$OBJECTS"/*.o \
     -ldl \

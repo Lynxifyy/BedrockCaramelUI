@@ -11,6 +11,45 @@ mod/android   the device layer: logcat sink, /proc/self/maps reader, ShadowHook
 mod/tests     host tests for everything in core (fake memory, fake hook engine)
 ```
 
+## What a launcher asks for
+
+A `preload-native` mod is a library that a launcher `dlopen`s and looks up by
+name. Which names it looks for is not guesswork: `preloader-android` asks in a
+fixed order and stops at the first one it finds, and the same strings are in the
+`libpreloader.so` that ships inside LeviLauncher's APK
+(`grep -a 'PLMod_\|LeviMod_' libpreloader.so`).
+
+| Symbol | Signature | Asked for by |
+| --- | --- | --- |
+| `PLGetModRegistration` | `pl::mod::ModRegistration *()` | preloader-android, first |
+| `PLMod_Load` | `bool (JavaVM *, const PLModInfo *)` | preloader-android, second |
+| `PLMod_Enable` / `PLMod_Disable` / `PLMod_Unload` | `bool ()` | preloader-android, with `PLMod_Load` |
+| `LeviMod_Load` | `void (JavaVM *, const PLModInfo *)` | older LeviLauncher builds |
+| `JNI_OnLoad` | `jint (JavaVM *, void *)` | `System.load`, which the launcher runs on every mod before the preloader sees it |
+| `universe_init` / `universe_tick` / `universe_shutdown` | see `entry.cpp` | CaramelClient's `.universe` engines |
+
+`pl::mod::ModRegistration` is `{void *instance; bool (*load/enable/disable/unload)(void *, ModContext &);}`
+(`preloader-android/include/pl/Mod.hpp`). `ModContext` belongs to the preloader and
+is only ever passed along here, so `entry.cpp` declares it incomplete and reads no
+field of it. `PLModInfo` is `{uint32_t size; …10 char *…}` and only `size` and
+`mod_root_path` are read.
+
+All of them end in the same idempotent `start()`, so it does not matter which one
+a given launcher finds, and being loaded twice (the launcher `System.load`s the
+entry in its own process, then the preloader loads it again in the game) is
+harmless. The log records which one ran and in which process:
+
+```
+entry point PLMod_Load, process com.mojang.minecraftpe
+```
+
+`nm -D --defined-only dist/native/arm64-v8a/libcaramelui.so` is the whole ABI —
+ten names and nothing else. `native/libcaramelui.map` is the version script that
+makes that true: a preloader loads mods with `RTLD_GLOBAL`, so a stray export
+(ShadowHook's, say) would be visible to every other mod in the process. The CI
+step in `.github/workflows/build.yml` reads `readelf --dyn-syms` and fails on any
+difference, because a name that is only in `.symtab` cannot be `dlsym`ed.
+
 ## What is verified, and how
 
 | Claim | Evidence |
@@ -23,7 +62,9 @@ mod/tests     host tests for everything in core (fake memory, fake hook engine)
 | Frame building is pure and cannot overflow its buffers | same, byte-for-byte determinism |
 | Route detection, TTLs, override | same |
 | libc++ `std::string` reading (SSO, heap, `char *`) | same |
-| The library builds for arm64-v8a and armeabi-v7a | `native/build_mod.sh`, ~170 KB each, no `libc++_shared.so` |
+| The library builds for arm64-v8a and armeabi-v7a | `native/build_mod.sh`, ~175 KB each, no `libc++_shared.so` |
+| The entry points a launcher can ask for are exported | `readelf --dyn-syms` in CI: exactly the ten names in `native/libcaramelui.map`, all `GLOBAL FUNC` |
+| Nothing the library needs is missing at load time | every undefined symbol is `@LIBC`; `NEEDED` is `libc.so libdl.so libm.so` |
 | The profiles match the shipped game | `tools/verify_offsets.py` against the APKs, below |
 | ShadowHook's trampolines work on a real device | **not verified here** — needs a phone |
 
@@ -188,7 +229,7 @@ happened, in `<mod dir>/caramel.log`, which is flushed after every line so it
 survives the process dying mid-frame:
 
 ```
-CaramelUI native 2.0.1 (with config at …/caramel.ini)
+CaramelUI native 2.0.2 (with config at …/caramel.ini)
 using the 1.26.33.1 profile (…)
 draw.ui_api: gate passed (all three slots are in the map and match it)
 probe slot 20 hit 1: this=0x… x1=0x… x2=0x… x3=0x… s0=0.000 s1=0.000 s2=0.000 s3=0.000
