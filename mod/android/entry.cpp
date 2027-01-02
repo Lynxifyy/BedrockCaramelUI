@@ -55,8 +55,10 @@ struct HookSlot {
   void* handle;
 };
 
-// Defined below; the hook installer calls them once the profile is known.
+// Defined below; the hook installer calls them once the profile is known, and
+// start() seeds the config before the first hook.
 void start_probes();
+bool seed_config(const char* root);
 void report_ui_api_gate();
 void start_draw_probes();
 void on_probe_hit(int slot, void* x0, void* x1);
@@ -74,7 +76,7 @@ struct State {
   bool debug_build;
   bool watch_running;
   char mod_root[512];
-  bool entry_logged;
+  char package_root[512];
   caramel::Theme theme;
   caramel::Detector detector;
   caramel::ModuleInfo module;
@@ -288,49 +290,28 @@ void unhook_all() {
 
 // --- startup ---------------------------------------------------------------
 
-/** The mod root: the package path the loader named, else this library's folder. */
+/**
+ * The mod root, in order of preference:
+ *
+ *   1. the package path the loader named (PLModInfo.mod_root_path) — the folder
+ *      the user can see and edit;
+ *   2. the same folder found by scanning Android/media, for the C++ registration
+ *      path, where the launcher passes no path at all;
+ *   3. this library's own directory — the launcher's cache copy, which is where
+ *      caramel.log and caramel.ini end up if nothing else can be written.
+ */
 const char* mod_root() {
   if (g_state.mod_root[0] != '\0') {
     return g_state.mod_root;
   }
-  static char own[512];
-  Dl_info info;
-  if (dladdr(reinterpret_cast<void*>(&mod_root), &info) != 0 && info.dli_fname != nullptr) {
-    snprintf(own, sizeof(own), "%s", info.dli_fname);
-    char* slash = strrchr(own, '/');
-    if (slash != nullptr) {
-      *slash = '\0';
-    }
+  if (g_state.package_root[0] != '\0') {
+    return g_state.package_root;
   }
-  return own;
-}
-
-/**
- * The process this library woke up in, from /proc/self/cmdline. LeviLauncher
- * `System.load`s a mod's entry in the launcher process to check it and loads it a
- * second time, through the preloader, in the game; a log line that names the
- * process is how the two are told apart afterwards.
- */
-const char* process_name() {
-  static char name[128];
-  if (name[0] != '\0') {
-    return name;
+  if (caramel::find_package_directory(g_state.package_root,
+                                      static_cast<int>(sizeof(g_state.package_root)))) {
+    return g_state.package_root;
   }
-  FILE* file = fopen("/proc/self/cmdline", "r");
-  if (file != nullptr) {
-    const size_t read = fread(name, 1, sizeof(name) - 1, file);
-    fclose(file);
-    name[read] = '\0';
-    for (size_t index = 0; index < read; index += 1) {
-      if (name[index] == '\0') {
-        name[index] = ' ';
-      }
-    }
-  }
-  if (name[0] == '\0') {
-    snprintf(name, sizeof(name), "pid %d", getpid());
-  }
-  return name;
+  return caramel::library_directory();
 }
 
 /**
@@ -576,10 +557,10 @@ void* watch_thread(void*) {
       return nullptr;
     }
     if (now_ms() - started > kWatchTimeoutMs) {
-      const bool game = strstr(process_name(), "minecraft") != nullptr;
+      const bool game = strstr(caramel::process_name(), "minecraft") != nullptr;
       caramel::logf(game ? caramel::Level::kError : caramel::Level::kInfo,
                     "%s did not appear in process %s within %d s%s",
-                    kGameLibrary, process_name(), kWatchTimeoutMs / 1000,
+                    kGameLibrary, caramel::process_name(), kWatchTimeoutMs / 1000,
                     game ? "; it should have been there" : "");
       return nullptr;
     }
@@ -595,11 +576,24 @@ bool start(const char* mod_root_path, const char* reason) {
     }
     caramel::install_log_sink(mod_root());
     const char* root = mod_root();
+    caramel::logf(caramel::Level::kInfo, "mod root: %s (%s)", root,
+                  g_state.mod_root[0] != '\0' ? "named by the loader"
+                                              : "found on device, the loader named none");
     char config[600];
     snprintf(config, sizeof(config), "%s/caramel.ini", root);
     const bool configured = caramel::theme_load(&g_state.theme, config);
-    caramel::logf(caramel::Level::kInfo, "CaramelUI native %s (%s config at %s)",
-                  caramel::kVersion, configured ? "with" : "default", config);
+    if (configured) {
+      caramel::logf(caramel::Level::kInfo, "config: %s", config);
+    } else {
+      // Defaults, not "off": draw.ui_api and ui.draw_test are on in theme_defaults,
+      // so a missing caramel.ini still draws. The example the package ships is
+      // copied into place so the next launch has a file to edit.
+      const bool seeded = seed_config(root);
+      caramel::logf(caramel::Level::kInfo,
+                    "no caramel.ini at %s: defaults in use (draw.ui_api on, ui.draw_test on); %s",
+                    config, seeded ? "caramel.ini.example was copied to caramel.ini for editing"
+                                   : "no example to copy, so nothing was written");
+    }
     caramel::detector_init(&g_state.detector, g_state.theme);
     g_state.engine = caramel::shadowhook_engine(g_state.debug_build);
     g_state.started = true;
@@ -624,17 +618,37 @@ bool start(const char* mod_root_path, const char* reason) {
 }
 
 /**
- * start(), plus one line naming the entry point that led here. The preloader
- * asks for one of six symbols, and which one answered decides what the launcher
- * does next, so it is worth a line of its own.
+ * Copies caramel.ini.example to caramel.ini next to it, so that a first launch
+ * leaves a file to edit instead of only the example. Returns whether it wrote.
  */
-bool start_from(const char* mod_root_path, const char* entry) {
-  const bool started = start(mod_root_path, entry);
-  if (!g_state.entry_logged) {
-    g_state.entry_logged = true;
-    caramel::logf(caramel::Level::kInfo, "entry point %s, process %s", entry, process_name());
+bool seed_config(const char* root) {
+  char from[600];
+  char to[600];
+  snprintf(from, sizeof(from), "%s/caramel.ini.example", root);
+  snprintf(to, sizeof(to), "%s/caramel.ini", root);
+  FILE* source = fopen(from, "r");
+  if (source == nullptr) {
+    return false;
   }
-  return started;
+  FILE* target = fopen(to, "w");
+  if (target == nullptr) {
+    fclose(source);
+    return false;
+  }
+  bool written = true;
+  char buffer[512];
+  size_t read = 0;
+  while ((read = fread(buffer, 1, sizeof(buffer), source)) > 0) {
+    if (fwrite(buffer, 1, read, target) != read) {
+      written = false;
+      break;
+    }
+  }
+  fclose(source);
+  if (fclose(target) != 0) {
+    written = false;
+  }
+  return written;
 }
 
 bool disable_all() {
@@ -657,6 +671,19 @@ void shutdown_all() {
     unhook_all();
     caramel::shadowhook_shutdown();
   }
+}
+
+/**
+ * The unconditional first line of every entry point: it opens the log sink and
+ * then says who called and where it is running. No decision is taken and nothing
+ * can return early before this, so a launch that reaches this library at all
+ * leaves either caramel.log or a logcat line explaining the file.
+ */
+void log_entry(const char* entry) {
+  caramel::install_log_sink(mod_root());
+  const char* path = caramel::log_file_path();
+  caramel::logf(caramel::Level::kInfo, "CaramelUI %s: %s in %s (pid %d), log %s", caramel::kVersion,
+                entry, caramel::process_name(), getpid(), path[0] != '\0' ? path : "logcat only");
 }
 
 }  // namespace
@@ -684,13 +711,23 @@ struct ModRegistration {
   LifecycleFunction unload;
 };
 
-bool on_load(void*, ModContext&) { return start_from(nullptr, "PLGetModRegistration.load"); }
+bool on_load(void*, ModContext&) {
+  log_entry("PLGetModRegistration.load");
+  return start(nullptr, "PLGetModRegistration.load");
+}
 
-bool on_enable(void*, ModContext&) { return start_from(nullptr, "PLGetModRegistration.enable"); }
+bool on_enable(void*, ModContext&) {
+  log_entry("PLGetModRegistration.enable");
+  return start(nullptr, "PLGetModRegistration.enable");
+}
 
-bool on_disable(void*, ModContext&) { return disable_all(); }
+bool on_disable(void*, ModContext&) {
+  log_entry("PLGetModRegistration.disable");
+  return disable_all();
+}
 
 bool on_unload(void*, ModContext&) {
+  log_entry("PLGetModRegistration.unload");
   shutdown_all();
   return true;
 }
@@ -700,6 +737,7 @@ bool on_unload(void*, ModContext&) {
 extern "C" __attribute__((visibility("default"))) plapi::ModRegistration* PLGetModRegistration(void) {
   static plapi::ModRegistration registration{nullptr, plapi::on_load, plapi::on_enable,
                                              plapi::on_disable, plapi::on_unload};
+  log_entry("PLGetModRegistration");
   return &registration;
 }
 
@@ -742,19 +780,23 @@ const char* root_of(const void* mod_info) {
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Load(void* vm, const void* mod_info) {
   (void)vm;
-  return start_from(root_of(mod_info), "PLMod_Load");
+  log_entry("PLMod_Load");
+  return start(root_of(mod_info), "PLMod_Load");
 }
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Enable(void) {
-  return start_from(nullptr, "PLMod_Enable");
+  log_entry("PLMod_Enable");
+  return start(nullptr, "PLMod_Enable");
 }
 
 extern "C" __attribute__((visibility("default"))) bool PLMod_Disable(void) {
+  log_entry("PLMod_Disable");
   return disable_all();
 }
 
 /* bool: preloader-android's PLModLifecycleFunc returns whether the phase ran. */
 extern "C" __attribute__((visibility("default"))) bool PLMod_Unload(void) {
+  log_entry("PLMod_Unload");
   shutdown_all();
   return true;
 }
@@ -762,7 +804,8 @@ extern "C" __attribute__((visibility("default"))) bool PLMod_Unload(void) {
 /* void, two arguments: the older LeviLauncher entry, still asked for first. */
 extern "C" __attribute__((visibility("default"))) void LeviMod_Load(void* vm, const void* mod_info) {
   (void)vm;
-  start_from(root_of(mod_info), "LeviMod_Load");
+  log_entry("LeviMod_Load");
+  start(root_of(mod_info), "LeviMod_Load");
 }
 
 // --- JNI -------------------------------------------------------------------
@@ -771,7 +814,8 @@ extern "C" __attribute__((visibility("default"))) void LeviMod_Load(void* vm, co
 extern "C" __attribute__((visibility("default"))) int32_t JNI_OnLoad(void* vm, void* reserved) {
   (void)vm;
   (void)reserved;
-  start_from(nullptr, "JNI_OnLoad");
+  log_entry("JNI_OnLoad");
+  start(nullptr, "JNI_OnLoad");
   return 0x00010006;  // JNI_VERSION_1_6
 }
 
@@ -787,24 +831,32 @@ extern "C" __attribute__((visibility("default"))) void universe_init(const void*
   if (table != nullptr) {
     const uint32_t* header = static_cast<const uint32_t*>(table);
     if (header[0] < CARAMEL_UNIVERSE_TABLE_SIZE || header[1] != CARAMEL_UNIVERSE_ABI_VERSION) {
-      caramel::install_log_sink(nullptr);
+      log_entry("universe_init");
       caramel::logf(caramel::Level::kError, "universe host table %u/%u is not one this mod knows",
                     header[0], header[1]);
       return;
     }
   }
-  start_from(nullptr, "universe_init");
+  log_entry("universe_init");
+  start(nullptr, "universe_init");
 }
 
 extern "C" __attribute__((visibility("default"))) void universe_tick(void) {
   // Engines that drive a mod per frame call this, and it is the cheapest place to
-  // notice the game library appearing if no watcher thread was started.
+  // notice the game library appearing if no watcher thread was started. Only the
+  // first call is logged: it is the one that says this loader is alive.
+  static bool announced = false;
+  if (!announced) {
+    announced = true;
+    log_entry("universe_tick");
+  }
   if (g_state.started && !g_state.hooks_installed && !g_state.giving_up) {
     try_start("universe_tick");
   }
 }
 
 extern "C" __attribute__((visibility("default"))) void universe_shutdown(void) {
+  log_entry("universe_shutdown");
   g_state.stop_watch = true;
   caramel::probe_uninstall();
   caramel::flush_hook_uninstall();

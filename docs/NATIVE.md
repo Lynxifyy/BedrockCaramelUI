@@ -37,10 +37,41 @@ field of it. `PLModInfo` is `{uint32_t size; …10 char *…}` and only `size` a
 All of them end in the same idempotent `start()`, so it does not matter which one
 a given launcher finds, and being loaded twice (the launcher `System.load`s the
 entry in its own process, then the preloader loads it again in the game) is
-harmless. The log records which one ran and in which process:
+harmless. Every entry point opens the log and says who called before it decides
+anything, so a launch that reaches this library at all leaves a trace:
 
 ```
-entry point PLMod_Load, process com.mojang.minecraftpe
+CaramelUI 2.0.3: PLMod_Load in com.mojang.minecraftpe (pid 12345), log /storage/emulated/0/Android/media/.../caramel.log
+```
+
+`tests/exports.test.js` fails if an entry point is added without that first line.
+
+### Where the log and the config live
+
+`caramel.log` is opened on the first entry point, trying these in order until one
+takes a write; each failure is reported on logcat with its errno:
+
+1. the directory the loader named — `PLModInfo.mod_root_path`, the package folder
+   on shared storage;
+2. the directory this library was loaded from — the launcher's cache copy;
+3. the package folder found by scanning
+   `Android/media/<launcher>/minecraft/<game>/mods/*` for one holding
+   `libcaramelui.so` — needed on the `PLGetModRegistration` path, where the
+   loader passes no path at all;
+4. this app's own data directory, `/data/data/<package>` from
+   `/proc/self/cmdline` — the one place an app can always write.
+
+If all four refuse, every line still goes to logcat under the tag `CaramelUI`,
+and one `E` line says so. `caramel.ini` is read from the first of (1), (3) that
+exists; when there is none, `theme_defaults` is used — which has `draw.ui_api` and
+`ui.draw_test` on, so a missing config draws rather than turning the UI off — and
+`caramel.ini.example` is copied to `caramel.ini` so the next launch has a file to
+edit. The log says which of the three happened:
+
+```
+mod root: /storage/.../mods/CaramelUI (named by the loader)
+config: /storage/.../mods/CaramelUI/caramel.ini
+no caramel.ini at ...: defaults in use (draw.ui_api on, ui.draw_test on); caramel.ini.example was copied to caramel.ini for editing
 ```
 
 `nm -D --defined-only dist/native/arm64-v8a/libcaramelui.so` is the whole ABI —

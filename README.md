@@ -9,8 +9,8 @@ into the game's own GL context with Frida. Two builds are supported —
 
 | Route | What it is | Package |
 | --- | --- | --- |
-| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.2-arm64-v8a.levipack` |
-| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.2-arm64-v8a.zip` |
+| **native mod** — new in 2.0.0 | `libcaramelui.so` hooks the game's own UI entry points and draws through its `MinecraftUIRenderContext`; no Frida, no gadget, no script | `CaramelUI-native-2.0.3-arm64-v8a.levipack` |
+| **Frida loader** — the 1.x line, updated here | the loader stages a gadget and runs the JS payload that paints a GLES2 overlay | `CaramelUI-2.0.3-arm64-v8a.zip` |
 
 Both draw the same skin and neither touches input. The native route is the one
 being developed: it carries the offsets work in [docs/NATIVE.md](docs/NATIVE.md)
@@ -21,7 +21,11 @@ context is used instead of the first one ever seen, and the native package is
 built and checked in CI. 2.0.2 exports the entry points the launchers actually
 look up — `PLGetModRegistration` first, then `PLMod_Load` and its lifecycle, then
 `LeviMod_Load` — and nothing else, and the log says which one ran and in which
-process. The rest of this page describes
+process. 2.0.3 makes that log reachable: it is opened at the first entry point and
+falls back through the loader's path, the library's own directory, the package
+folder under `Android/media`, and the app's data directory, reporting every refusal
+on logcat, and a missing `caramel.ini` is copied from the example instead of
+leaving the defaults invisible. The rest of this page describes
 the Frida route, which is the one with a device-tested install path.
 
 The target is the title screen: the logo band and the four vanilla buttons
